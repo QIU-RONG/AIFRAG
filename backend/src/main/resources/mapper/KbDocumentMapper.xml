@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kb.persistence.mapper.KbDocumentMapper">
+
+    <update id="claimForParse">
+        UPDATE kb_document
+        SET parse_status = 1,
+            error_msg = NULL,
+            task_updated_at = #{now},
+            updated_at = #{now}
+        WHERE id = #{id}
+          AND parse_status = 0
+          AND deleted = 0
+    </update>
+
+    <update id="markCompleted">
+        UPDATE kb_document
+        SET parse_status = 2,
+            chunk_count = #{chunkCount},
+            error_msg = NULL,
+            task_updated_at = #{now},
+            updated_at = #{now}
+        WHERE id = #{id}
+          AND parse_status = 1
+          AND deleted = 0
+    </update>
+
+    <update id="markFailed">
+        UPDATE kb_document
+        SET parse_status = 3,
+            retry_count = retry_count + 1,
+            error_msg = #{errorMsg},
+            task_updated_at = #{now},
+            updated_at = #{now}
+        WHERE id = #{id}
+          AND parse_status = 1
+          AND deleted = 0
+    </update>
+
+    <update id="resetFailedForRetry">
+        UPDATE kb_document
+        SET parse_status = 0,
+            retry_count = 0,
+            error_msg = NULL,
+            task_updated_at = #{now},
+            updated_at = #{now}
+        WHERE id = #{id}
+          AND deleted = 0
+          AND parse_status IN (0, 3)
+    </update>
+
+    <update id="resetForReparse">
+        UPDATE kb_document
+        SET parse_status = 0,
+            retry_count = 0,
+            error_msg = NULL,
+            task_updated_at = #{now},
+            updated_at = #{now}
+        WHERE id = #{id}
+          AND deleted = 0
+          AND parse_status IN (0, 2, 3)
+    </update>
+
+    <update id="softDelete">
+        UPDATE kb_document
+        SET deleted = 1,
+            updated_at = #{now}
+        WHERE id = #{id}
+          AND deleted = 0
+    </update>
+
+    <!-- Heartbeat for an actively processed task so recovery does not steal it. -->
+    <update id="touchTask">
+        UPDATE kb_document
+        SET task_updated_at = #{now}
+        WHERE id = #{id}
+          AND parse_status = 1
+          AND deleted = 0
+    </update>
+
+    <select id="recoverStaleParsing" resultType="long">
+        UPDATE kb_document
+        SET parse_status = CASE WHEN retry_count + 1 &gt;= #{maxRetries} THEN 3 ELSE 0 END,
+            retry_count = retry_count + 1,
+            error_msg = #{errorMsg},
+            task_updated_at = #{now},
+            updated_at = #{now}
+        WHERE parse_status = 1
+          AND deleted = 0
+          AND task_updated_at &lt;= #{deadline}
+        RETURNING id
+    </select>
+
+    <select id="requeueRetryableFailures" resultType="long">
+        UPDATE kb_document
+        SET parse_status = 0,
+            task_updated_at = #{now},
+            updated_at = #{now}
+        WHERE deleted = 0
+          AND parse_status = 3
+          AND retry_count &lt; #{maxRetries}
+          AND task_updated_at &lt;= #{deadline}
+        RETURNING id
+    </select>
+
+    <select id="listStalePending" resultType="long">
+        SELECT id
+        FROM kb_document
+        WHERE deleted = 0
+          AND parse_status = 0
+          AND task_updated_at &lt;= #{before}
+        ORDER BY task_updated_at
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectByIdForUpdate" resultType="com.kb.persistence.entity.KbDocument">
+        SELECT *
+        FROM kb_document
+        WHERE id = #{id}
+        FOR UPDATE
+    </select>
+
+    <select id="selectActiveByKbAndMd5" resultType="com.kb.persistence.entity.KbDocument">
+        SELECT *
+        FROM kb_document
+        WHERE kb_id = #{kbId}
+          AND file_md5 = #{md5}
+          AND deleted = 0
+        LIMIT 1
+    </select>
+</mapper>

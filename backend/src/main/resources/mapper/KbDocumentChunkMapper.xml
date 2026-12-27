@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kb.persistence.mapper.KbDocumentChunkMapper">
+
+    <resultMap id="candidateMap" type="com.kb.rag.model.ChunkCandidate">
+        <id property="chunkId" column="chunk_id"/>
+        <result property="kbId" column="kb_id"/>
+        <result property="docId" column="doc_id"/>
+        <result property="parentChunkId" column="parent_chunk_id"/>
+        <result property="content" column="content"/>
+        <result property="metadata" column="metadata"
+                typeHandler="com.kb.persistence.typehandler.JsonNodeTypeHandler"/>
+        <result property="vecScore" column="vec_score"/>
+        <result property="kwScore" column="kw_score"/>
+        <result property="rrfScore" column="rrf_score"/>
+        <result property="vecRank" column="vec_rank"/>
+        <result property="kwRank" column="kw_rank"/>
+    </resultMap>
+
+    <resultMap id="chunkMap" type="com.kb.persistence.entity.KbDocumentChunk">
+        <id property="id" column="id"/>
+        <result property="kbId" column="kb_id"/>
+        <result property="docId" column="doc_id"/>
+        <result property="parentChunkId" column="parent_chunk_id"/>
+        <result property="chunkType" column="chunk_type"/>
+        <result property="chunkIndex" column="chunk_index"/>
+        <result property="tokenCount" column="token_count"/>
+        <result property="content" column="content"/>
+        <result property="metadata" column="metadata"
+                typeHandler="com.kb.persistence.typehandler.JsonNodeTypeHandler"/>
+        <result property="embedding" column="embedding"
+                typeHandler="com.kb.persistence.typehandler.PgVectorTypeHandler"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <delete id="deleteByDocId">
+        DELETE FROM kb_document_chunk WHERE doc_id = #{docId}
+    </delete>
+
+    <insert id="insertBatch">
+        INSERT INTO kb_document_chunk
+            (id, kb_id, doc_id, parent_chunk_id, chunk_type, chunk_index, token_count,
+             content, metadata, embedding, created_at)
+        VALUES
+        <foreach collection="list" item="c" separator=",">
+            (#{c.id}, #{c.kbId}, #{c.docId}, #{c.parentChunkId}, #{c.chunkType}, #{c.chunkIndex},
+             #{c.tokenCount}, #{c.content},
+             #{c.metadata, jdbcType=OTHER, typeHandler=com.kb.persistence.typehandler.JsonNodeTypeHandler},
+             #{c.embedding, jdbcType=OTHER, typeHandler=com.kb.persistence.typehandler.PgVectorTypeHandler},
+             #{c.createdAt})
+        </foreach>
+    </insert>
+
+    <select id="setConfig" resultType="string">
+        SELECT set_config(#{name}, #{value}, true)
+    </select>
+
+    <select id="vectorExtensionVersion" resultType="string">
+        SELECT extversion FROM pg_extension WHERE extname = 'vector'
+    </select>
+
+    <!-- Pure vector recall: vector top-k, scored with reciprocal rank only. -->
+    <select id="vectorSearch" resultMap="candidateMap">
+        WITH vector_recall AS (
+            SELECT
+                c.id AS chunk_id,
+                c.kb_id,
+                c.doc_id,
+                c.parent_chunk_id,
+                c.content,
+                c.metadata,
+                1 - (c.embedding &lt;=&gt; CAST(#{queryVector} AS vector)) AS vec_score,
+                ROW_NUMBER() OVER (
+                    ORDER BY c.embedding &lt;=&gt; CAST(#{queryVector} AS vector), c.id
+                ) AS vec_rank
+            FROM kb_document_chunk c
+            JOIN kb_document d ON d.id = c.doc_id AND d.deleted = 0 AND d.parse_status = 2
+            WHERE c.kb_id = ANY(#{kbIds, jdbcType=ARRAY, typeHandler=com.kb.persistence.typehandler.LongArrayTypeHandler})
+              AND c.chunk_type = 1
+              AND c.embedding IS NOT NULL
+              AND (1 - (c.embedding &lt;=&gt; CAST(#{queryVector} AS vector))) &gt;= #{vecMinScore}
+            ORDER BY c.embedding &lt;=&gt; CAST(#{queryVector} AS vector), c.id
+            LIMIT #{vectorTopK}
+        )
+        SELECT
+            chunk_id,
+            kb_id,
+            doc_id,
+            parent_chunk_id,
+            content,
+            metadata,
+            vec_score::double precision AS vec_score,
+            0.0::double precision AS kw_score,
+            (1.0 / (60 + vec_rank))::double precision AS rrf_score,
+            vec_rank,
+            0::bigint AS kw_rank
+        FROM vector_recall
+        ORDER BY rrf_score DESC, chunk_id
+        LIMIT #{fusionTopK}
+    </select>
+
+    <!-- Hybrid recall: pgvector + pg_trgm, fused with Reciprocal Rank Fusion (k=60). -->
+    <select id="hybridSearch" resultMap="candidateMap">
+        WITH vector_recall AS (
+            SELECT
+                c.id AS chunk_id,
+                c.kb_id,
+                c.doc_id,
+                c.parent_chunk_id,
+                c.content,
+                c.metadata,
+                1 - (c.embedding &lt;=&gt; CAST(#{queryVector} AS vector)) AS vec_score,
+                ROW_NUMBER() OVER (
+                    ORDER BY c.embedding &lt;=&gt; CAST(#{queryVector} AS vector), c.id
+                ) AS vec_rank
+            FROM kb_document_chunk c
+            JOIN kb_document d ON d.id = c.doc_id AND d.deleted = 0 AND d.parse_status = 2
+            WHERE c.kb_id = ANY(#{kbIds, jdbcType=ARRAY, typeHandler=com.kb.persistence.typehandler.LongArrayTypeHandler})
+              AND c.chunk_type = 1
+              AND c.embedding IS NOT NULL
+              AND (1 - (c.embedding &lt;=&gt; CAST(#{queryVector} AS vector))) &gt;= #{vecMinScore}
+            ORDER BY c.embedding &lt;=&gt; CAST(#{queryVector} AS vector), c.id
+            LIMIT #{vectorTopK}
+        ),
+        keyword_recall AS (
+            SELECT
+                c.id AS chunk_id,
+                c.kb_id,
+                c.doc_id,
+                c.parent_chunk_id,
+                c.content,
+                c.metadata,
+                similarity(c.content, #{keywordText}) AS kw_score,
+                ROW_NUMBER() OVER (
+                    ORDER BY similarity(c.content, #{keywordText}) DESC, c.id
+                ) AS kw_rank
+            FROM kb_document_chunk c
+            JOIN kb_document d ON d.id = c.doc_id AND d.deleted = 0 AND d.parse_status = 2
+            WHERE c.kb_id = ANY(#{kbIds, jdbcType=ARRAY, typeHandler=com.kb.persistence.typehandler.LongArrayTypeHandler})
+              AND c.chunk_type = 1
+              AND c.content % #{keywordText}
+            ORDER BY similarity(c.content, #{keywordText}) DESC, c.id
+            LIMIT #{keywordTopK}
+        )
+        SELECT
+            COALESCE(v.chunk_id, k.chunk_id) AS chunk_id,
+            COALESCE(v.kb_id, k.kb_id) AS kb_id,
+            COALESCE(v.doc_id, k.doc_id) AS doc_id,
+            COALESCE(v.parent_chunk_id, k.parent_chunk_id) AS parent_chunk_id,
+            COALESCE(v.content, k.content) AS content,
+            COALESCE(v.metadata, k.metadata) AS metadata,
+            COALESCE(v.vec_score, 0.0)::double precision AS vec_score,
+            COALESCE(k.kw_score, 0.0)::double precision AS kw_score,
+            (COALESCE(1.0 / (60 + v.vec_rank), 0.0)
+             + COALESCE(1.0 / (60 + k.kw_rank), 0.0))::double precision AS rrf_score,
+            v.vec_rank,
+            k.kw_rank
+        FROM vector_recall v
+        FULL OUTER JOIN keyword_recall k ON v.chunk_id = k.chunk_id
+        ORDER BY rrf_score DESC, chunk_id
+        LIMIT #{fusionTopK}
+    </select>
+
+    <select id="selectParentsByIds" resultMap="chunkMap">
+        SELECT id, kb_id, doc_id, parent_chunk_id, chunk_type, chunk_index, token_count,
+               content, metadata, embedding, created_at
+        FROM kb_document_chunk
+        WHERE chunk_type = 0
+          AND id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="selectByDocId" resultMap="chunkMap">
+        SELECT id, kb_id, doc_id, parent_chunk_id, chunk_type, chunk_index, token_count,
+               content, metadata, embedding, created_at
+        FROM kb_document_chunk
+        WHERE doc_id = #{docId}
+        ORDER BY chunk_index
+    </select>
+</mapper>

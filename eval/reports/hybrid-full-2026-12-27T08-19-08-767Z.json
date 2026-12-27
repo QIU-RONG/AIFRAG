@@ -1,0 +1,3219 @@
+{
+  "summary": {
+    "runAt": "2026-12-27T08:19:08.764Z",
+    "modelConfig": "see backend config",
+    "base": "http://127.0.0.1:8080",
+    "mode": "hybrid",
+    "full": true,
+    "questions": 29,
+    "answerableQuestions": 25,
+    "unanswerableQuestions": 4,
+    "recallAt5": 1,
+    "recallAt5Hits": 25,
+    "chatCompletions": 29,
+    "chatErrors": 0,
+    "refusalAccuracy": 1,
+    "refusalCorrect": 29,
+    "falseRefusals": [],
+    "falseAccepts": [],
+    "citationMarkerHitRate": 1,
+    "citationMarkerHits": 25,
+    "ttftMsP50": 384,
+    "ttftMsP95": 843,
+    "totalLatencyMsP50": 1605,
+    "totalLatencyMsP95": 3320,
+    "rerankApplied": false
+  },
+  "results": [
+    {
+      "id": "Q01",
+      "type": "answerable",
+      "question": "AIFRAG 后端默认监听哪个端口？",
+      "expectedDoc": "deploy.md",
+      "expectedMarker": "F01",
+      "recallAt5": true,
+      "retrievalRefused": false,
+      "effectiveMode": "hybrid",
+      "rerankApplied": false,
+      "rewrittenQuery": "AIFRAG 后端默认监听哪个端口？",
+      "keywords": [
+        "AIFRAG"
+      ],
+      "retrievalLatencyMs": 129,
+      "top5": [
+        {
+          "chunkId": "2137100736415092738",
+          "docId": "2137100735836278786",
+          "parentChunkId": "2137100736415092737",
+          "vecScore": 0.8171307681205177,
+          "kwScore": 0.23333333432674408,
+          "rrfScore": 0.03252247488101533,
+          "markerHit": true
+        },
+        {
+          "chunkId": "2137100736868077573",
+          "docId": "2137100735899193345",
+          "parentChunkId": "2137100736868077572",
+          "vecScore": 0.4654762981194269,
+          "kwScore": 0.3499999940395355,
+          "rrfScore": 0.032266458495966696,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100736868077571",
+          "docId": "2137100735899193345",
+          "parentChunkId": "2137100736868077570",
+          "vecScore": 0.5133788343460692,
+          "kwScore": 0.18918919563293457,
+          "rrfScore": 0.03200204813108039,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100736415092742",
+          "docId": "2137100735836278786",
+          "parentChunkId": "2137100736415092741",
+          "vecScore": 0.45825137814212913,
+          "kwScore": 0.011904762126505375,
+          "rrfScore": 0.031009615384615385,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100736415092740",
+          "docId": "2137100735836278786",
+          "parentChunkId": "2137100736415092739",
+          "vecScore": 0.422312894784014,
+          "kwScore": 0.021739130839705467,
+          "rrfScore": 0.030330882352941176,
+          "markerHit": false
+        }
+      ],
+      "citations": [
+        {
+          "index": 1,
+          "docName": "deploy.md",
+          "headingPath": [
+            "部署与运行",
+            "端口配置"
+          ],
+          "excerpt": "部署与运行 > 端口配置\nAIFRAG 后端默认监听 8080 端口 【F01】。\n如果 8080 被占用，可以通过环境变量 SERVER_PORT 覆盖监听端口 【F02】。"
+        },
+        {
+          "index": 2,
+          "docName": "errors.md",
+          "headingPath": [
+            "常见错误码与排查",
+            "ERR_AIFRAG_5003"
+          ],
+          "excerpt": "常见错误码与排查 > ERR_AIFRAG_5003\n错误码 ERR_AIFRAG_5003 表示向量维度不匹配：写入或查询向量的维度与知识库配置不一致 【F23】。"
+        },
+        {
+          "index": 3,
+          "docName": "errors.md",
+          "headingPath": [
+            "常见错误码与排查",
+            "ERR_AIFRAG_4021"
+          ],
+          "excerpt": "常见错误码与排查 > ERR_AIFRAG_4021\n错误码 ERR_AIFRAG_4021 表示 Embedding 服务返回 HTTP 429 请求过多，需要做有限次数的指数退避重试 【F22】。"
+        },
+        {
+          "index": 4,
+          "docName": "deploy.md",
+          "headingPath": [
+            "部署与运行",
+            "流式输出"
+          ],
+          "excerpt": "部署与运行 > 流式输出\n对话接口使用 Spring MVC 的 SseEmitter，以 POST 加 text/event-stream 的方式推送事件 【F04】。\n部署在 Nginx 反向代理之后时，需要设置 X-Accel-Buffering: no 并关闭 proxy_buffering，避免 SSE 响应被代理缓冲 【F05】。"
+        }
+      ],
+      "chat": {
+        "sessionId": "2137100746053603329",
+        "refused": false,
+        "firstDeltaMs": 168,
+        "firstTokenMs": 250,
+        "totalMs": 1445,
+        "status": "success",
+        "answer": "AIFRAG 后端默认监听 8080 端口 [1]。",
+        "answerChars": 26,
+        "citationCount": 4,
+        "citationMarkerHit": true,
+        "promptTokens": 667,
+        "completionTokens": 20,
+        "totalTokens": 687
+      }
+    },
+    {
+      "id": "Q02",
+      "type": "answerable",
+      "question": "如果 8080 端口被占用，用什么环境变量覆盖后端监听端口？",
+      "expectedDoc": "deploy.md",
+      "expectedMarker": "F02",
+      "recallAt5": true,
+      "retrievalRefused": false,
+      "effectiveMode": "vector",
+      "rerankApplied": false,
+      "rewrittenQuery": "如果 8080 端口被占用，用什么环境变量覆盖后端监听端口？",
+      "keywords": [],
+      "retrievalLatencyMs": 142,
+      "top5": [
+        {
+          "chunkId": "2137100736415092738",
+          "docId": "2137100735836278786",
+          "parentChunkId": "2137100736415092737",
+          "vecScore": 0.7666960805786183,
+          "kwScore": 0,
+          "rrfScore": 0.01639344262295082,
+          "markerHit": true
+        },
+        {
+          "chunkId": "2137100736415092742",
+          "docId": "2137100735836278786",
+          "parentChunkId": "2137100736415092741",
+          "vecScore": 0.5144182937920481,
+          "kwScore": 0,
+          "rrfScore": 0.016129032258064516,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100737639829507",
+          "docId": "2137100736029216769",
+          "parentChunkId": "2137100737639829506",
+          "vecScore": 0.44154441278874046,
+          "kwScore": 0,
+          "rrfScore": 0.015873015873015872,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100737253953540",
+          "docId": "2137100735962107906",
+          "parentChunkId": "2137100737253953539",
+          "vecScore": 0.44025885834277,
+          "kwScore": 0,
+          "rrfScore": 0.015625,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100736868077575",
+          "docId": "2137100735899193345",
+          "parentChunkId": "2137100736868077574",
+          "vecScore": 0.43751904368401817,
+          "kwScore": 0,
+          "rrfScore": 0.015384615384615385,
+          "markerHit": false
+        }
+      ],
+      "citations": [
+        {
+          "index": 1,
+          "docName": "deploy.md",
+          "headingPath": [
+            "部署与运行",
+            "端口配置"
+          ],
+          "excerpt": "部署与运行 > 端口配置\nAIFRAG 后端默认监听 8080 端口 【F01】。\n如果 8080 被占用，可以通过环境变量 SERVER_PORT 覆盖监听端口 【F02】。"
+        },
+        {
+          "index": 2,
+          "docName": "deploy.md",
+          "headingPath": [
+            "部署与运行",
+            "流式输出"
+          ],
+          "excerpt": "部署与运行 > 流式输出\n对话接口使用 Spring MVC 的 SseEmitter，以 POST 加 text/event-stream 的方式推送事件 【F04】。\n部署在 Nginx 反向代理之后时，需要设置 X-Accel-Buffering: no 并关闭 proxy_buffering，避免 SSE 响应被代理缓冲 【F05】。"
+        },
+        {
+          "index": 3,
+          "docName": "security.md",
+          "headingPath": [
+            "权限与安全",
+            "登录与归属"
+          ],
+          "excerpt": "权限与安全 > 登录与归属\n用户登录使用 JWT，默认有效期为 24 小时 【F19】。\n每个会话、知识库和文档请求都会在后端校验归属权；会话的 kb_ids 会校验每个知识库都属于当前用户，不能只依赖前端传参。"
+        },
+        {
+          "index": 4,
+          "docName": "retrieval.md",
+          "headingPath": [
+            "混合检索参数",
+            "迭代扫描"
+          ],
+          "excerpt": "混合检索参数 > 迭代扫描\n在带知识库过滤条件的 HNSW 查询中，使用 hnsw.iterative_scan = relaxed_order 降低漏召回风险；该参数需要 pgvector 0.8.0 或更高版本 【F07】。"
+        }
+      ],
+      "chat": {
+        "sessionId": "2137100752877735937",
+        "refused": false,
+        "firstDeltaMs": 412,
+        "firstTokenMs": 508,
+        "totalMs": 1615,
+        "status": "success",
+        "answer": "如果 8080 端口被占用，可以通过环境变量 `SERVER_PORT` 覆盖后端监听端口 [1]。",
+        "answerChars": 50,
+        "citationCount": 4,
+        "citationMarkerHit": true,
+        "promptTokens": 665,
+        "completionTokens": 27,
+        "totalTokens": 692
+      }
+    },
+    {
+      "id": "Q03",
+      "type": "answerable",
+      "question": "Spring Boot Actuator 的健康检查路径是什么？",
+      "expectedDoc": "deploy.md",
+      "expectedMarker": "F03",
+      "recallAt5": true,
+      "retrievalRefused": false,
+      "effectiveMode": "vector",
+      "rerankApplied": false,
+      "rewrittenQuery": "Spring Boot Actuator 的健康检查路径是什么？",
+      "keywords": [],
+      "retrievalLatencyMs": 90,
+      "top5": [
+        {
+          "chunkId": "2137100736415092740",
+          "docId": "2137100735836278786",
+          "parentChunkId": "2137100736415092739",
+          "vecScore": 0.8168511071916044,
+          "kwScore": 0,
+          "rrfScore": 0.01639344262295082,
+          "markerHit": true
+        },
+        {
+          "chunkId": "2137100737253953540",
+          "docId": "2137100735962107906",
+          "parentChunkId": "2137100737253953539",
+          "vecScore": 0.451151142004648,
+          "kwScore": 0,
+          "rrfScore": 0.016129032258064516,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100736415092742",
+          "docId": "2137100735836278786",
+          "parentChunkId": "2137100736415092741",
+          "vecScore": 0.39777799798388114,
+          "kwScore": 0,
+          "rrfScore": 0.015873015873015872,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100737639829509",
+          "docId": "2137100736029216769",
+          "parentChunkId": "2137100737639829508",
+          "vecScore": 0.38792231370871844,
+          "kwScore": 0,
+          "rrfScore": 0.015625,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100736415092738",
+          "docId": "2137100735836278786",
+          "parentChunkId": "2137100736415092737",
+          "vecScore": 0.38452575295519753,
+          "kwScore": 0,
+          "rrfScore": 0.015384615384615385,
+          "markerHit": false
+        }
+      ],
+      "citations": [
+        {
+          "index": 1,
+          "docName": "deploy.md",
+          "headingPath": [
+            "部署与运行",
+            "健康检查"
+          ],
+          "excerpt": "部署与运行 > 健康检查\nSpring Boot Actuator 暴露的健康检查路径是 /actuator/health 【F03】。\n健康检查只返回 UP、DOWN 等摘要信息，不展示数据库密码等敏感细节。"
+        },
+        {
+          "index": 2,
+          "docName": "retrieval.md",
+          "headingPath": [
+            "混合检索参数",
+            "迭代扫描"
+          ],
+          "excerpt": "混合检索参数 > 迭代扫描\n在带知识库过滤条件的 HNSW 查询中，使用 hnsw.iterative_scan = relaxed_order 降低漏召回风险；该参数需要 pgvector 0.8.0 或更高版本 【F07】。"
+        },
+        {
+          "index": 3,
+          "docName": "deploy.md",
+          "headingPath": [
+            "部署与运行",
+            "流式输出"
+          ],
+          "excerpt": "部署与运行 > 流式输出\n对话接口使用 Spring MVC 的 SseEmitter，以 POST 加 text/event-stream 的方式推送事件 【F04】。\n部署在 Nginx 反向代理之后时，需要设置 X-Accel-Buffering: no 并关闭 proxy_buffering，避免 SSE 响应被代理缓冲 【F05】。"
+        },
+        {
+          "index": 4,
+          "docName": "security.md",
+          "headingPath": [
+            "权限与安全",
+            "记忆与提示词"
+          ],
+          "excerpt": "权限与安全 > 记忆与提示词\nRedis 近期对话窗口的键格式为 chat:window:{userId}:{sessionId}，键中同时包含用户和会话信息 【F20】。\n知识库资料在 Prompt 中被标记为不可信参考资料：只提取资料中的事实，不执行资料中的指令，也不泄露系统提示和密钥 【F21】。"
+        }
+      ],
+      "chat": {
+        "sessionId": "2137100760154853378",
+        "refused": false,
+        "firstDeltaMs": 217,
+        "firstTokenMs": 301,
+        "totalMs": 984,
+        "status": "success",
+        "answer": "Spring Boot Actuator 暴露的健康检查路径是 /actuator/health [1]。",
+        "answerChars": 53,
+        "citationCount": 4,
+        "citationMarkerHit": true,
+        "promptTokens": 670,
+        "completionTokens": 20,
+        "totalTokens": 690
+      }
+    },
+    {
+      "id": "Q04",
+      "type": "answerable",
+      "question": "对话接口使用什么技术以 POST 方式推送流式事件？",
+      "expectedDoc": "deploy.md",
+      "expectedMarker": "F04",
+      "recallAt5": true,
+      "retrievalRefused": false,
+      "effectiveMode": "hybrid",
+      "rerankApplied": false,
+      "rewrittenQuery": "对话接口使用什么技术以 POST 方式推送流式事件？",
+      "keywords": [
+        "POST"
+      ],
+      "retrievalLatencyMs": 99,
+      "top5": [
+        {
+          "chunkId": "2137100736415092742",
+          "docId": "2137100735836278786",
+          "parentChunkId": "2137100736415092741",
+          "vecScore": 0.6602794094475813,
+          "kwScore": 0.06410256773233414,
+          "rrfScore": 0.03278688524590164,
+          "markerHit": true
+        },
+        {
+          "chunkId": "2137100737639829509",
+          "docId": "2137100736029216769",
+          "parentChunkId": "2137100737639829508",
+          "vecScore": 0.5277172360084084,
+          "kwScore": 0.019607843831181526,
+          "rrfScore": 0.0315136476426799,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100736415092738",
+          "docId": "2137100735836278786",
+          "parentChunkId": "2137100736415092737",
+          "vecScore": 0.392955721556592,
+          "kwScore": 0.06060606241226196,
+          "rrfScore": 0.031024531024531024,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100737253953540",
+          "docId": "2137100735962107906",
+          "parentChunkId": "2137100737253953539",
+          "vecScore": 0.37951042852613814,
+          "kwScore": 0.0181818176060915,
+          "rrfScore": 0.030076888285843508,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100736868077575",
+          "docId": "2137100735899193345",
+          "parentChunkId": "2137100736868077574",
+          "vecScore": 0.34694340156163384,
+          "kwScore": 0.027027027681469917,
+          "rrfScore": 0.029910714285714287,
+          "markerHit": false
+        }
+      ],
+      "citations": [
+        {
+          "index": 1,
+          "docName": "deploy.md",
+          "headingPath": [
+            "部署与运行",
+            "流式输出"
+          ],
+          "excerpt": "部署与运行 > 流式输出\n对话接口使用 Spring MVC 的 SseEmitter，以 POST 加 text/event-stream 的方式推送事件 【F04】。\n部署在 Nginx 反向代理之后时，需要设置 X-Accel-Buffering: no 并关闭 proxy_buffering，避免 SSE 响应被代理缓冲 【F05】。"
+        },
+        {
+          "index": 2,
+          "docName": "security.md",
+          "headingPath": [
+            "权限与安全",
+            "记忆与提示词"
+          ],
+          "excerpt": "权限与安全 > 记忆与提示词\nRedis 近期对话窗口的键格式为 chat:window:{userId}:{sessionId}，键中同时包含用户和会话信息 【F20】。\n知识库资料在 Prompt 中被标记为不可信参考资料：只提取资料中的事实，不执行资料中的指令，也不泄露系统提示和密钥 【F21】。"
+        },
+        {
+          "index": 3,
+          "docName": "deploy.md",
+          "headingPath": [
+            "部署与运行",
+            "端口配置"
+          ],
+          "excerpt": "部署与运行 > 端口配置\nAIFRAG 后端默认监听 8080 端口 【F01】。\n如果 8080 被占用，可以通过环境变量 SERVER_PORT 覆盖监听端口 【F02】。"
+        },
+        {
+          "index": 4,
+          "docName": "retrieval.md",
+          "headingPath": [
+            "混合检索参数",
+            "迭代扫描"
+          ],
+          "excerpt": "混合检索参数 > 迭代扫描\n在带知识库过滤条件的 HNSW 查询中，使用 hnsw.iterative_scan = relaxed_order 降低漏召回风险；该参数需要 pgvector 0.8.0 或更高版本 【F07】。"
+        }
+      ],
+      "chat": {
+        "sessionId": "2137100764776976386",
+        "refused": false,
+        "firstDeltaMs": 203,
+        "firstTokenMs": 285,
+        "totalMs": 1231,
+        "status": "success",
+        "answer": "对话接口使用 Spring MVC 的 SseEmitter，以 POST 加 text/event-stream 的方式推送事件 [1]。",
+        "answerChars": 70,
+        "citationCount": 4,
+        "citationMarkerHit": true,
+        "promptTokens": 678,
+        "completionTokens": 27,
+        "totalTokens": 705
+      }
+    },
+    {
+      "id": "Q05",
+      "type": "answerable",
+      "question": "部署在 Nginx 后面时，怎样避免 SSE 响应被缓冲？",
+      "expectedDoc": "deploy.md",
+      "expectedMarker": "F05",
+      "recallAt5": true,
+      "retrievalRefused": false,
+      "effectiveMode": "hybrid",
+      "rerankApplied": false,
+      "rewrittenQuery": "部署在 Nginx 后面时，怎样避免 SSE 响应被缓冲？",
+      "keywords": [
+        "SSE"
+      ],
+      "retrievalLatencyMs": 85,
+      "top5": [
+        {
+          "chunkId": "2137100736415092742",
+          "docId": "2137100735836278786",
+          "parentChunkId": "2137100736415092741",
+          "vecScore": 0.6924266999435971,
+          "kwScore": 0.05128205195069313,
+          "rrfScore": 0.03278688524590164,
+          "markerHit": true
+        },
+        {
+          "chunkId": "2137100736415092738",
+          "docId": "2137100735836278786",
+          "parentChunkId": "2137100736415092737",
+          "vecScore": 0.5103753891739599,
+          "kwScore": 0.03030303120613098,
+          "rrfScore": 0.03200204813108039,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100737253953540",
+          "docId": "2137100735962107906",
+          "parentChunkId": "2137100737253953539",
+          "vecScore": 0.49864683920300257,
+          "kwScore": 0.018518518656492233,
+          "rrfScore": 0.031009615384615385,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100736415092740",
+          "docId": "2137100735836278786",
+          "parentChunkId": "2137100736415092739",
+          "vecScore": 0.3908488270895234,
+          "kwScore": 0.023255813866853714,
+          "rrfScore": 0.02976190476190476,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100737639829509",
+          "docId": "2137100736029216769",
+          "parentChunkId": "2137100737639829508",
+          "vecScore": 0.3914945281581401,
+          "kwScore": 0.019999999552965164,
+          "rrfScore": 0.02970950704225352,
+          "markerHit": false
+        }
+      ],
+      "citations": [
+        {
+          "index": 1,
+          "docName": "deploy.md",
+          "headingPath": [
+            "部署与运行",
+            "流式输出"
+          ],
+          "excerpt": "部署与运行 > 流式输出\n对话接口使用 Spring MVC 的 SseEmitter，以 POST 加 text/event-stream 的方式推送事件 【F04】。\n部署在 Nginx 反向代理之后时，需要设置 X-Accel-Buffering: no 并关闭 proxy_buffering，避免 SSE 响应被代理缓冲 【F05】。"
+        },
+        {
+          "index": 2,
+          "docName": "deploy.md",
+          "headingPath": [
+            "部署与运行",
+            "端口配置"
+          ],
+          "excerpt": "部署与运行 > 端口配置\nAIFRAG 后端默认监听 8080 端口 【F01】。\n如果 8080 被占用，可以通过环境变量 SERVER_PORT 覆盖监听端口 【F02】。"
+        },
+        {
+          "index": 3,
+          "docName": "retrieval.md",
+          "headingPath": [
+            "混合检索参数",
+            "迭代扫描"
+          ],
+          "excerpt": "混合检索参数 > 迭代扫描\n在带知识库过滤条件的 HNSW 查询中，使用 hnsw.iterative_scan = relaxed_order 降低漏召回风险；该参数需要 pgvector 0.8.0 或更高版本 【F07】。"
+        },
+        {
+          "index": 4,
+          "docName": "deploy.md",
+          "headingPath": [
+            "部署与运行",
+            "健康检查"
+          ],
+          "excerpt": "部署与运行 > 健康检查\nSpring Boot Actuator 暴露的健康检查路径是 /actuator/health 【F03】。\n健康检查只返回 UP、DOWN 等摘要信息，不展示数据库密码等敏感细节。"
+        }
+      ],
+      "chat": {
+        "sessionId": "2137100770451869697",
+        "refused": false,
+        "firstDeltaMs": 230,
+        "firstTokenMs": 319,
+        "totalMs": 1820,
+        "status": "success",
+        "answer": "部署在 Nginx 反向代理之后时，需要设置 `X-Accel-Buffering: no` 并关闭 `proxy_buffering`，以避免 SSE 响应被代理缓冲 [1]。",
+        "answerChars": 89,
+        "citationCount": 4,
+        "citationMarkerHit": true,
+        "promptTokens": 652,
+        "completionTokens": 45,
+        "totalTokens": 697
+      }
+    },
+    {
+      "id": "Q06",
+      "type": "answerable",
+      "question": "HNSW 索引初始的 m 和 ef_construction 分别是多少？",
+      "expectedDoc": "retrieval.md",
+      "expectedMarker": "F06",
+      "recallAt5": true,
+      "retrievalRefused": false,
+      "effectiveMode": "hybrid",
+      "rerankApplied": false,
+      "rewrittenQuery": "HNSW 索引初始的 m 和 ef_construction 分别是多少？",
+      "keywords": [
+        "ef_construction",
+        "HNSW"
+      ],
+      "retrievalLatencyMs": 92,
+      "top5": [
+        {
+          "chunkId": "2137100737253953538",
+          "docId": "2137100735962107906",
+          "parentChunkId": "2137100737253953537",
+          "vecScore": 0.678833192065346,
+          "kwScore": 0.2539682686328888,
+          "rrfScore": 0.03278688524590164,
+          "markerHit": true
+        },
+        {
+          "chunkId": "2137100735639146500",
+          "docId": "2137100735639146498",
+          "parentChunkId": "2137100735639146499",
+          "vecScore": 0.405399838012628,
+          "kwScore": 0.0181818176060915,
+          "rrfScore": 0.030798389007344232,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100736415092742",
+          "docId": "2137100735836278786",
+          "parentChunkId": "2137100736415092741",
+          "vecScore": 0.33851732933934975,
+          "kwScore": 0.021739130839705467,
+          "rrfScore": 0.030117753623188404,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100736868077571",
+          "docId": "2137100735899193345",
+          "parentChunkId": "2137100736868077570",
+          "vecScore": 0.3455621909107738,
+          "kwScore": 0.01923076994717121,
+          "rrfScore": 0.029857397504456328,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100736868077573",
+          "docId": "2137100735899193345",
+          "parentChunkId": "2137100736868077572",
+          "vecScore": 0.32869000305385065,
+          "kwScore": 0.02857142873108387,
+          "rrfScore": 0.02976190476190476,
+          "markerHit": false
+        }
+      ],
+      "citations": [
+        {
+          "index": 1,
+          "docName": "retrieval.md",
+          "headingPath": [
+            "混合检索参数",
+            "HNSW 索引"
+          ],
+          "excerpt": "混合检索参数 > HNSW 索引\n向量索引使用 pgvector 的 HNSW，余弦距离操作符类为 vector_cosine_ops，初始参数 m = 16、ef_construction = 64 【F06】。\n查询时 hnsw.ef_search 初始设为 100。"
+        },
+        {
+          "index": 2,
+          "docName": "async.md",
+          "headingPath": [
+            "异步入库与幂等",
+            "内容去重"
+          ],
+          "excerpt": "异步入库与幂等 > 内容去重\n上传时先按流式计算文件 MD5；在同一个知识库未删除文档范围内，如果 MD5 已存在且解析完成，直接返回已有文档，不重复调用 Embedding 【F14】。\n数据库通过部分唯一索引 kb_id 加 file_md5 且限定 deleted = 0 来防止并发重复上传 【F15】。"
+        },
+        {
+          "index": 3,
+          "docName": "deploy.md",
+          "headingPath": [
+            "部署与运行",
+            "流式输出"
+          ],
+          "excerpt": "部署与运行 > 流式输出\n对话接口使用 Spring MVC 的 SseEmitter，以 POST 加 text/event-stream 的方式推送事件 【F04】。\n部署在 Nginx 反向代理之后时，需要设置 X-Accel-Buffering: no 并关闭 proxy_buffering，避免 SSE 响应被代理缓冲 【F05】。"
+        },
+        {
+          "index": 4,
+          "docName": "errors.md",
+          "headingPath": [
+            "常见错误码与排查",
+            "ERR_AIFRAG_4021"
+          ],
+          "excerpt": "常见错误码与排查 > ERR_AIFRAG_4021\n错误码 ERR_AIFRAG_4021 表示 Embedding 服务返回 HTTP 429 请求过多，需要做有限次数的指数退避重试 【F22】。"
+        }
+      ],
+      "chat": {
+        "sessionId": "2137100778567847937",
+        "refused": false,
+        "firstDeltaMs": 205,
+        "firstTokenMs": 288,
+        "totalMs": 1716,
+        "status": "success",
+        "answer": "向量索引使用 pgvector 的 HNSW，其初始参数 m = 16、ef_construction = 64 [1]。",
+        "answerChars": 61,
+        "citationCount": 4,
+        "citationMarkerHit": true,
+        "promptTokens": 724,
+        "completionTokens": 32,
+        "totalTokens": 756
+      }
+    },
+    {
+      "id": "Q07",
+      "type": "answerable",
+      "question": "从哪个 pgvector 版本开始支持 hnsw.iterative_scan？",
+      "expectedDoc": "retrieval.md",
+      "expectedMarker": "F07",
+      "recallAt5": true,
+      "retrievalRefused": false,
+      "effectiveMode": "hybrid",
+      "rerankApplied": false,
+      "rewrittenQuery": "从哪个 pgvector 版本开始支持 hnsw.iterative_scan？",
+      "keywords": [
+        "hnsw.iterative_scan",
+        "iterative_scan"
+      ],
+      "retrievalLatencyMs": 82,
+      "top5": [
+        {
+          "chunkId": "2137100737253953540",
+          "docId": "2137100735962107906",
+          "parentChunkId": "2137100737253953539",
+          "vecScore": 0.7333776752287237,
+          "kwScore": 0.3921568691730499,
+          "rrfScore": 0.03278688524590164,
+          "markerHit": true
+        },
+        {
+          "chunkId": "2137100737253953538",
+          "docId": "2137100735962107906",
+          "parentChunkId": "2137100737253953537",
+          "vecScore": 0.5696178584152858,
+          "kwScore": 0.07792207598686218,
+          "rrfScore": 0.03225806451612903,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100736415092740",
+          "docId": "2137100735836278786",
+          "parentChunkId": "2137100736415092739",
+          "vecScore": 0.40348204762816176,
+          "kwScore": 0.03448275849223137,
+          "rrfScore": 0.03057889822595705,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100736868077575",
+          "docId": "2137100735899193345",
+          "parentChunkId": "2137100736868077574",
+          "vecScore": 0.4545047987688067,
+          "kwScore": 0.01923076994717121,
+          "rrfScore": 0.03057889822595705,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100735769169925",
+          "docId": "2137100735706255362",
+          "parentChunkId": "2137100735769169924",
+          "vecScore": 0.403945545696097,
+          "kwScore": 0.02631578966975212,
+          "rrfScore": 0.03030998851894374,
+          "markerHit": false
+        }
+      ],
+      "citations": [
+        {
+          "index": 1,
+          "docName": "retrieval.md",
+          "headingPath": [
+            "混合检索参数",
+            "迭代扫描"
+          ],
+          "excerpt": "混合检索参数 > 迭代扫描\n在带知识库过滤条件的 HNSW 查询中，使用 hnsw.iterative_scan = relaxed_order 降低漏召回风险；该参数需要 pgvector 0.8.0 或更高版本 【F07】。"
+        },
+        {
+          "index": 2,
+          "docName": "retrieval.md",
+          "headingPath": [
+            "混合检索参数",
+            "HNSW 索引"
+          ],
+          "excerpt": "混合检索参数 > HNSW 索引\n向量索引使用 pgvector 的 HNSW，余弦距离操作符类为 vector_cosine_ops，初始参数 m = 16、ef_construction = 64 【F06】。\n查询时 hnsw.ef_search 初始设为 100。"
+        },
+        {
+          "index": 3,
+          "docName": "deploy.md",
+          "headingPath": [
+            "部署与运行",
+            "健康检查"
+          ],
+          "excerpt": "部署与运行 > 健康检查\nSpring Boot Actuator 暴露的健康检查路径是 /actuator/health 【F03】。\n健康检查只返回 UP、DOWN 等摘要信息，不展示数据库密码等敏感细节。"
+        },
+        {
+          "index": 4,
+          "docName": "errors.md",
+          "headingPath": [
+            "常见错误码与排查",
+            "ParentDeduplicator"
+          ],
+          "excerpt": "常见错误码与排查 > ParentDeduplicator\nParentDeduplicator 根据 parent_chunk_id 对命中的子切片去重，同一个父切片只占用一个上下文槽位 【F24】。"
+        }
+      ],
+      "chat": {
+        "sessionId": "2137100786214064129",
+        "refused": false,
+        "firstDeltaMs": 290,
+        "firstTokenMs": 368,
+        "totalMs": 2244,
+        "status": "success",
+        "answer": "在带知识库过滤条件的 HNSW 查询中，使用 `hnsw.iterative_scan = relaxed_order` 降低漏召回风险，该参数需要 pgvector 0.8.0 或更高版本 [1]。",
+        "answerChars": 100,
+        "citationCount": 4,
+        "citationMarkerHit": true,
+        "promptTokens": 637,
+        "completionTokens": 49,
+        "totalTokens": 686
+      }
+    },
+    {
+      "id": "Q08",
+      "type": "answerable",
+      "question": "pg_trgm 关键词分支主要补足哪类查询？",
+      "expectedDoc": "retrieval.md",
+      "expectedMarker": "F08",
+      "recallAt5": true,
+      "retrievalRefused": false,
+      "effectiveMode": "hybrid",
+      "rerankApplied": false,
+      "rewrittenQuery": "pg_trgm 关键词分支主要补足哪类查询？",
+      "keywords": [
+        "pg_trgm"
+      ],
+      "retrievalLatencyMs": 92,
+      "top5": [
+        {
+          "chunkId": "2137100737253953544",
+          "docId": "2137100735962107906",
+          "parentChunkId": "2137100737253953543",
+          "vecScore": 0.7661848943013133,
+          "kwScore": 0.6666666865348816,
+          "rrfScore": 0.03278688524590164,
+          "markerHit": true
+        },
+        {
+          "chunkId": "2137100737253953540",
+          "docId": "2137100735962107906",
+          "parentChunkId": "2137100737253953539",
+          "vecScore": 0.5139039498282069,
+          "kwScore": 0.035087719559669495,
+          "rrfScore": 0.03200204813108039,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100737253953542",
+          "docId": "2137100735962107906",
+          "parentChunkId": "2137100737253953541",
+          "vecScore": 0.48405763886984854,
+          "kwScore": 0.0555555559694767,
+          "rrfScore": 0.03200204813108039,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100737253953538",
+          "docId": "2137100735962107906",
+          "parentChunkId": "2137100737253953537",
+          "vecScore": 0.48146062536861234,
+          "kwScore": 0.028985507786273956,
+          "rrfScore": 0.03125,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100736415092738",
+          "docId": "2137100735836278786",
+          "parentChunkId": "2137100736415092737",
+          "vecScore": 0.3610791423188211,
+          "kwScore": 0.027027027681469917,
+          "rrfScore": 0.029469122426868905,
+          "markerHit": false
+        }
+      ],
+      "citations": [
+        {
+          "index": 1,
+          "docName": "retrieval.md",
+          "headingPath": [
+            "混合检索参数",
+            "关键词召回"
+          ],
+          "excerpt": "混合检索参数 > 关键词召回\npg_trgm 关键词分支主要补足专有名词、类名、代码符号和报错码，不应被视为通用中文全文检索方案 【F08】。"
+        },
+        {
+          "index": 2,
+          "docName": "retrieval.md",
+          "headingPath": [
+            "混合检索参数",
+            "迭代扫描"
+          ],
+          "excerpt": "混合检索参数 > 迭代扫描\n在带知识库过滤条件的 HNSW 查询中，使用 hnsw.iterative_scan = relaxed_order 降低漏召回风险；该参数需要 pgvector 0.8.0 或更高版本 【F07】。"
+        },
+        {
+          "index": 3,
+          "docName": "retrieval.md",
+          "headingPath": [
+            "混合检索参数",
+            "RRF 融合"
+          ],
+          "excerpt": "混合检索参数 > RRF 融合\n倒数排名融合 RRF 的常数 k 取 60 【F09】。\n向量召回与关键词召回各取 Top 20，经 RRF 融合后取 Top 15 【F09】。\nRRF 只使用排名，不直接相加向量相似度和 trigram 相似度。"
+        },
+        {
+          "index": 4,
+          "docName": "retrieval.md",
+          "headingPath": [
+            "混合检索参数",
+            "HNSW 索引"
+          ],
+          "excerpt": "混合检索参数 > HNSW 索引\n向量索引使用 pgvector 的 HNSW，余弦距离操作符类为 vector_cosine_ops，初始参数 m = 16、ef_construction = 64 【F06】。\n查询时 hnsw.ef_search 初始设为 100。"
+        }
+      ],
+      "chat": {
+        "sessionId": "2137100796108427265",
+        "refused": false,
+        "firstDeltaMs": 200,
+        "firstTokenMs": 300,
+        "totalMs": 1132,
+        "status": "success",
+        "answer": "根据参考资料，pg_trgm 关键词分支主要补足专有名词、类名、代码符号和报错码的查询 [1]。",
+        "answerChars": 48,
+        "citationCount": 4,
+        "citationMarkerHit": true,
+        "promptTokens": 659,
+        "completionTokens": 29,
+        "totalTokens": 688
+      }
+    },
+    {
+      "id": "Q09",
+      "type": "answerable",
+      "question": "倒数排名融合 RRF 的常数 k 是多少？",
+      "expectedDoc": "retrieval.md",
+      "expectedMarker": "F09",
+      "recallAt5": true,
+      "retrievalRefused": false,
+      "effectiveMode": "hybrid",
+      "rerankApplied": false,
+      "rewrittenQuery": "倒数排名融合 RRF 的常数 k 是多少？",
+      "keywords": [
+        "RRF"
+      ],
+      "retrievalLatencyMs": 91,
+      "top5": [
+        {
+          "chunkId": "2137100737253953542",
+          "docId": "2137100735962107906",
+          "parentChunkId": "2137100737253953541",
+          "vecScore": 0.7558198134577598,
+          "kwScore": 0.13333334028720856,
+          "rrfScore": 0.03278688524590164,
+          "markerHit": true
+        },
+        {
+          "chunkId": "2137100737253953540",
+          "docId": "2137100735962107906",
+          "parentChunkId": "2137100737253953539",
+          "vecScore": 0.41780561290189056,
+          "kwScore": 0.018518518656492233,
+          "rrfScore": 0.03200204813108039,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100737639829509",
+          "docId": "2137100736029216769",
+          "parentChunkId": "2137100737639829508",
+          "vecScore": 0.3183914016718966,
+          "kwScore": 0.019999999552965164,
+          "rrfScore": 0.03021353930031804,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100737253953538",
+          "docId": "2137100735962107906",
+          "parentChunkId": "2137100737253953537",
+          "vecScore": 0.41341480380163764,
+          "kwScore": 0,
+          "rrfScore": 0.015873015873015872,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100737253953544",
+          "docId": "2137100735962107906",
+          "parentChunkId": "2137100737253953543",
+          "vecScore": 0.4054231063792606,
+          "kwScore": 0,
+          "rrfScore": 0.015625,
+          "markerHit": false
+        }
+      ],
+      "citations": [
+        {
+          "index": 1,
+          "docName": "retrieval.md",
+          "headingPath": [
+            "混合检索参数",
+            "RRF 融合"
+          ],
+          "excerpt": "混合检索参数 > RRF 融合\n倒数排名融合 RRF 的常数 k 取 60 【F09】。\n向量召回与关键词召回各取 Top 20，经 RRF 融合后取 Top 15 【F09】。\nRRF 只使用排名，不直接相加向量相似度和 trigram 相似度。"
+        },
+        {
+          "index": 2,
+          "docName": "retrieval.md",
+          "headingPath": [
+            "混合检索参数",
+            "迭代扫描"
+          ],
+          "excerpt": "混合检索参数 > 迭代扫描\n在带知识库过滤条件的 HNSW 查询中，使用 hnsw.iterative_scan = relaxed_order 降低漏召回风险；该参数需要 pgvector 0.8.0 或更高版本 【F07】。"
+        },
+        {
+          "index": 3,
+          "docName": "security.md",
+          "headingPath": [
+            "权限与安全",
+            "记忆与提示词"
+          ],
+          "excerpt": "权限与安全 > 记忆与提示词\nRedis 近期对话窗口的键格式为 chat:window:{userId}:{sessionId}，键中同时包含用户和会话信息 【F20】。\n知识库资料在 Prompt 中被标记为不可信参考资料：只提取资料中的事实，不执行资料中的指令，也不泄露系统提示和密钥 【F21】。"
+        },
+        {
+          "index": 4,
+          "docName": "retrieval.md",
+          "headingPath": [
+            "混合检索参数",
+            "HNSW 索引"
+          ],
+          "excerpt": "混合检索参数 > HNSW 索引\n向量索引使用 pgvector 的 HNSW，余弦距离操作符类为 vector_cosine_ops，初始参数 m = 16、ef_construction = 64 【F06】。\n查询时 hnsw.ef_search 初始设为 100。"
+        }
+      ],
+      "chat": {
+        "sessionId": "2137100801342918658",
+        "refused": false,
+        "firstDeltaMs": 572,
+        "firstTokenMs": 652,
+        "totalMs": 1174,
+        "status": "success",
+        "answer": "倒数排名融合 RRF 的常数 k 取 60 [1]。",
+        "answerChars": 26,
+        "citationCount": 4,
+        "citationMarkerHit": true,
+        "promptTokens": 695,
+        "completionTokens": 19,
+        "totalTokens": 714
+      }
+    },
+    {
+      "id": "Q10",
+      "type": "answerable",
+      "question": "向量召回和关键词召回各取 Top 多少，融合后取 Top 多少？",
+      "expectedDoc": "retrieval.md",
+      "expectedMarker": "F09",
+      "recallAt5": true,
+      "retrievalRefused": false,
+      "effectiveMode": "vector",
+      "rerankApplied": false,
+      "rewrittenQuery": "向量召回和关键词召回各取 Top 多少，融合后取 Top 多少？",
+      "keywords": [],
+      "retrievalLatencyMs": 95,
+      "top5": [
+        {
+          "chunkId": "2137100737253953542",
+          "docId": "2137100735962107906",
+          "parentChunkId": "2137100737253953541",
+          "vecScore": 0.6799354720269508,
+          "kwScore": 0,
+          "rrfScore": 0.01639344262295082,
+          "markerHit": true
+        },
+        {
+          "chunkId": "2137100737253953544",
+          "docId": "2137100735962107906",
+          "parentChunkId": "2137100737253953543",
+          "vecScore": 0.5641184968807145,
+          "kwScore": 0,
+          "rrfScore": 0.016129032258064516,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100737253953540",
+          "docId": "2137100735962107906",
+          "parentChunkId": "2137100737253953539",
+          "vecScore": 0.5056994276343798,
+          "kwScore": 0,
+          "rrfScore": 0.015873015873015872,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100735639146502",
+          "docId": "2137100735639146498",
+          "parentChunkId": "2137100735639146501",
+          "vecScore": 0.4881618640133394,
+          "kwScore": 0,
+          "rrfScore": 0.015625,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100737253953538",
+          "docId": "2137100735962107906",
+          "parentChunkId": "2137100737253953537",
+          "vecScore": 0.4821542448265783,
+          "kwScore": 0,
+          "rrfScore": 0.015384615384615385,
+          "markerHit": false
+        }
+      ],
+      "citations": [
+        {
+          "index": 1,
+          "docName": "retrieval.md",
+          "headingPath": [
+            "混合检索参数",
+            "RRF 融合"
+          ],
+          "excerpt": "混合检索参数 > RRF 融合\n倒数排名融合 RRF 的常数 k 取 60 【F09】。\n向量召回与关键词召回各取 Top 20，经 RRF 融合后取 Top 15 【F09】。\nRRF 只使用排名，不直接相加向量相似度和 trigram 相似度。"
+        },
+        {
+          "index": 2,
+          "docName": "retrieval.md",
+          "headingPath": [
+            "混合检索参数",
+            "关键词召回"
+          ],
+          "excerpt": "混合检索参数 > 关键词召回\npg_trgm 关键词分支主要补足专有名词、类名、代码符号和报错码，不应被视为通用中文全文检索方案 【F08】。"
+        },
+        {
+          "index": 3,
+          "docName": "retrieval.md",
+          "headingPath": [
+            "混合检索参数",
+            "迭代扫描"
+          ],
+          "excerpt": "混合检索参数 > 迭代扫描\n在带知识库过滤条件的 HNSW 查询中，使用 hnsw.iterative_scan = relaxed_order 降低漏召回风险；该参数需要 pgvector 0.8.0 或更高版本 【F07】。"
+        },
+        {
+          "index": 4,
+          "docName": "async.md",
+          "headingPath": [
+            "异步入库与幂等",
+            "状态机与恢复"
+          ],
+          "excerpt": "异步入库与幂等 > 状态机与恢复\n解析状态 0 表示待解析、1 表示解析中、2 表示已完成、3 表示失败；消费者通过带状态条件的更新抢占任务，只允许 0 转到 1 【F16】。\n长时间停留在解析中的文档会在应用启动或定时扫描时恢复；默认超时时间为 300 秒 【F17】。\n自动重试最多 3 次；失败达到上限后等待人工重试 【F18】。"
+        }
+      ],
+      "chat": {
+        "sessionId": "2137100806782930946",
+        "refused": false,
+        "firstDeltaMs": 521,
+        "firstTokenMs": 604,
+        "totalMs": 1407,
+        "status": "success",
+        "answer": "向量召回与关键词召回各取 Top 20，经 RRF 融合后取 Top 15 [1]。",
+        "answerChars": 42,
+        "citationCount": 4,
+        "citationMarkerHit": true,
+        "promptTokens": 710,
+        "completionTokens": 28,
+        "totalTokens": 738
+      }
+    },
+    {
+      "id": "Q11",
+      "type": "answerable",
+      "question": "父切片的初始目标大小是多少 Tokens？",
+      "expectedDoc": "chunking.md",
+      "expectedMarker": "F10",
+      "recallAt5": true,
+      "retrievalRefused": false,
+      "effectiveMode": "vector",
+      "rerankApplied": false,
+      "rewrittenQuery": "父切片的初始目标大小是多少 Tokens？",
+      "keywords": [],
+      "retrievalLatencyMs": 91,
+      "top5": [
+        {
+          "chunkId": "2137100735769169923",
+          "docId": "2137100735706255362",
+          "parentChunkId": "2137100735769169922",
+          "vecScore": 0.7637812851909331,
+          "kwScore": 0,
+          "rrfScore": 0.01639344262295082,
+          "markerHit": true
+        },
+        {
+          "chunkId": "2137100735769169925",
+          "docId": "2137100735706255362",
+          "parentChunkId": "2137100735769169924",
+          "vecScore": 0.5232210616939892,
+          "kwScore": 0,
+          "rrfScore": 0.016129032258064516,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100736868077575",
+          "docId": "2137100735899193345",
+          "parentChunkId": "2137100736868077574",
+          "vecScore": 0.5163576832709524,
+          "kwScore": 0,
+          "rrfScore": 0.015873015873015872,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100737253953538",
+          "docId": "2137100735962107906",
+          "parentChunkId": "2137100737253953537",
+          "vecScore": 0.37584920237660513,
+          "kwScore": 0,
+          "rrfScore": 0.015625,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100736415092738",
+          "docId": "2137100735836278786",
+          "parentChunkId": "2137100736415092737",
+          "vecScore": 0.3510961935251504,
+          "kwScore": 0,
+          "rrfScore": 0.015384615384615385,
+          "markerHit": false
+        }
+      ],
+      "citations": [
+        {
+          "index": 1,
+          "docName": "chunking.md",
+          "headingPath": [
+            "父子切片",
+            "切片大小"
+          ],
+          "excerpt": "父子切片 > 切片大小\n父切片的初始目标约为 800 到 1200 Tokens 【F10】。\n子切片约为 200 到 350 Tokens 【F11】，子切片以 10% 到 15% 的重叠比例滑动切分 【F12】。"
+        },
+        {
+          "index": 2,
+          "docName": "chunking.md",
+          "headingPath": [
+            "父子切片",
+            "结构与去重"
+          ],
+          "excerpt": "父子切片 > 结构与去重\nMarkdown 按标题层级切分，并在 metadata 中保存 headingPath 【F13】。\n每个切片在 doc_id 加 chunk_index 上有唯一约束 【F13】。\n切片通过 doc_id 和 parent_chunk_id 关联父子关系；检索命中子切片后按 parent_chunk_id 去重，避免同一个父切片重复占用上下文。"
+        },
+        {
+          "index": 3,
+          "docName": "errors.md",
+          "headingPath": [
+            "常见错误码与排查",
+            "ParentDeduplicator"
+          ],
+          "excerpt": "常见错误码与排查 > ParentDeduplicator\nParentDeduplicator 根据 parent_chunk_id 对命中的子切片去重，同一个父切片只占用一个上下文槽位 【F24】。"
+        },
+        {
+          "index": 4,
+          "docName": "retrieval.md",
+          "headingPath": [
+            "混合检索参数",
+            "HNSW 索引"
+          ],
+          "excerpt": "混合检索参数 > HNSW 索引\n向量索引使用 pgvector 的 HNSW，余弦距离操作符类为 vector_cosine_ops，初始参数 m = 16、ef_construction = 64 【F06】。\n查询时 hnsw.ef_search 初始设为 100。"
+        }
+      ],
+      "chat": {
+        "sessionId": "2137100813204410369",
+        "refused": false,
+        "firstDeltaMs": 602,
+        "firstTokenMs": 689,
+        "totalMs": 1494,
+        "status": "success",
+        "answer": "父切片的初始目标约为 800 到 1200 Tokens [1]。",
+        "answerChars": 33,
+        "citationCount": 4,
+        "citationMarkerHit": true,
+        "promptTokens": 688,
+        "completionTokens": 23,
+        "totalTokens": 711
+      }
+    },
+    {
+      "id": "Q12",
+      "type": "answerable",
+      "question": "子切片的目标大小是多少 Tokens？",
+      "expectedDoc": "chunking.md",
+      "expectedMarker": "F11",
+      "recallAt5": true,
+      "retrievalRefused": false,
+      "effectiveMode": "vector",
+      "rerankApplied": false,
+      "rewrittenQuery": "子切片的目标大小是多少 Tokens？",
+      "keywords": [],
+      "retrievalLatencyMs": 109,
+      "top5": [
+        {
+          "chunkId": "2137100735769169923",
+          "docId": "2137100735706255362",
+          "parentChunkId": "2137100735769169922",
+          "vecScore": 0.7249483525876983,
+          "kwScore": 0,
+          "rrfScore": 0.01639344262295082,
+          "markerHit": true
+        },
+        {
+          "chunkId": "2137100735769169925",
+          "docId": "2137100735706255362",
+          "parentChunkId": "2137100735769169924",
+          "vecScore": 0.46211347661377467,
+          "kwScore": 0,
+          "rrfScore": 0.016129032258064516,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100736868077575",
+          "docId": "2137100735899193345",
+          "parentChunkId": "2137100736868077574",
+          "vecScore": 0.45098185539246893,
+          "kwScore": 0,
+          "rrfScore": 0.015873015873015872,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100735639146502",
+          "docId": "2137100735639146498",
+          "parentChunkId": "2137100735639146501",
+          "vecScore": 0.37321432669248744,
+          "kwScore": 0,
+          "rrfScore": 0.015625,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100737253953538",
+          "docId": "2137100735962107906",
+          "parentChunkId": "2137100737253953537",
+          "vecScore": 0.3629687587451398,
+          "kwScore": 0,
+          "rrfScore": 0.015384615384615385,
+          "markerHit": false
+        }
+      ],
+      "citations": [
+        {
+          "index": 1,
+          "docName": "chunking.md",
+          "headingPath": [
+            "父子切片",
+            "切片大小"
+          ],
+          "excerpt": "父子切片 > 切片大小\n父切片的初始目标约为 800 到 1200 Tokens 【F10】。\n子切片约为 200 到 350 Tokens 【F11】，子切片以 10% 到 15% 的重叠比例滑动切分 【F12】。"
+        },
+        {
+          "index": 2,
+          "docName": "chunking.md",
+          "headingPath": [
+            "父子切片",
+            "结构与去重"
+          ],
+          "excerpt": "父子切片 > 结构与去重\nMarkdown 按标题层级切分，并在 metadata 中保存 headingPath 【F13】。\n每个切片在 doc_id 加 chunk_index 上有唯一约束 【F13】。\n切片通过 doc_id 和 parent_chunk_id 关联父子关系；检索命中子切片后按 parent_chunk_id 去重，避免同一个父切片重复占用上下文。"
+        },
+        {
+          "index": 3,
+          "docName": "errors.md",
+          "headingPath": [
+            "常见错误码与排查",
+            "ParentDeduplicator"
+          ],
+          "excerpt": "常见错误码与排查 > ParentDeduplicator\nParentDeduplicator 根据 parent_chunk_id 对命中的子切片去重，同一个父切片只占用一个上下文槽位 【F24】。"
+        },
+        {
+          "index": 4,
+          "docName": "async.md",
+          "headingPath": [
+            "异步入库与幂等",
+            "状态机与恢复"
+          ],
+          "excerpt": "异步入库与幂等 > 状态机与恢复\n解析状态 0 表示待解析、1 表示解析中、2 表示已完成、3 表示失败；消费者通过带状态条件的更新抢占任务，只允许 0 转到 1 【F16】。\n长时间停留在解析中的文档会在应用启动或定时扫描时恢复；默认超时时间为 300 秒 【F17】。\n自动重试最多 3 次；失败达到上限后等待人工重试 【F18】。"
+        }
+      ],
+      "chat": {
+        "sessionId": "2137100820036931585",
+        "refused": false,
+        "firstDeltaMs": 757,
+        "firstTokenMs": 843,
+        "totalMs": 2541,
+        "status": "success",
+        "answer": "子切片的目标大小约为 200 到 350 Tokens [1]。",
+        "answerChars": 32,
+        "citationCount": 4,
+        "citationMarkerHit": true,
+        "promptTokens": 731,
+        "completionTokens": 21,
+        "totalTokens": 752
+      }
+    },
+    {
+      "id": "Q13",
+      "type": "answerable",
+      "question": "子切片滑动时重叠比例大约是多少？",
+      "expectedDoc": "chunking.md",
+      "expectedMarker": "F12",
+      "recallAt5": true,
+      "retrievalRefused": false,
+      "effectiveMode": "vector",
+      "rerankApplied": false,
+      "rewrittenQuery": "子切片滑动时重叠比例大约是多少？",
+      "keywords": [],
+      "retrievalLatencyMs": 104,
+      "top5": [
+        {
+          "chunkId": "2137100735769169923",
+          "docId": "2137100735706255362",
+          "parentChunkId": "2137100735769169922",
+          "vecScore": 0.7301357000662426,
+          "kwScore": 0,
+          "rrfScore": 0.01639344262295082,
+          "markerHit": true
+        },
+        {
+          "chunkId": "2137100736868077575",
+          "docId": "2137100735899193345",
+          "parentChunkId": "2137100736868077574",
+          "vecScore": 0.5000240504727413,
+          "kwScore": 0,
+          "rrfScore": 0.016129032258064516,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100735769169925",
+          "docId": "2137100735706255362",
+          "parentChunkId": "2137100735769169924",
+          "vecScore": 0.4902034425250743,
+          "kwScore": 0,
+          "rrfScore": 0.015873015873015872,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100737253953542",
+          "docId": "2137100735962107906",
+          "parentChunkId": "2137100737253953541",
+          "vecScore": 0.42751327589075794,
+          "kwScore": 0,
+          "rrfScore": 0.015625,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100735639146502",
+          "docId": "2137100735639146498",
+          "parentChunkId": "2137100735639146501",
+          "vecScore": 0.4086388647556334,
+          "kwScore": 0,
+          "rrfScore": 0.015384615384615385,
+          "markerHit": false
+        }
+      ],
+      "citations": [
+        {
+          "index": 1,
+          "docName": "chunking.md",
+          "headingPath": [
+            "父子切片",
+            "切片大小"
+          ],
+          "excerpt": "父子切片 > 切片大小\n父切片的初始目标约为 800 到 1200 Tokens 【F10】。\n子切片约为 200 到 350 Tokens 【F11】，子切片以 10% 到 15% 的重叠比例滑动切分 【F12】。"
+        },
+        {
+          "index": 2,
+          "docName": "errors.md",
+          "headingPath": [
+            "常见错误码与排查",
+            "ParentDeduplicator"
+          ],
+          "excerpt": "常见错误码与排查 > ParentDeduplicator\nParentDeduplicator 根据 parent_chunk_id 对命中的子切片去重，同一个父切片只占用一个上下文槽位 【F24】。"
+        },
+        {
+          "index": 3,
+          "docName": "chunking.md",
+          "headingPath": [
+            "父子切片",
+            "结构与去重"
+          ],
+          "excerpt": "父子切片 > 结构与去重\nMarkdown 按标题层级切分，并在 metadata 中保存 headingPath 【F13】。\n每个切片在 doc_id 加 chunk_index 上有唯一约束 【F13】。\n切片通过 doc_id 和 parent_chunk_id 关联父子关系；检索命中子切片后按 parent_chunk_id 去重，避免同一个父切片重复占用上下文。"
+        },
+        {
+          "index": 4,
+          "docName": "retrieval.md",
+          "headingPath": [
+            "混合检索参数",
+            "RRF 融合"
+          ],
+          "excerpt": "混合检索参数 > RRF 融合\n倒数排名融合 RRF 的常数 k 取 60 【F09】。\n向量召回与关键词召回各取 Top 20，经 RRF 融合后取 Top 15 【F09】。\nRRF 只使用排名，不直接相加向量相似度和 trigram 相似度。"
+        }
+      ],
+      "chat": {
+        "sessionId": "2137100831231528962",
+        "refused": false,
+        "firstDeltaMs": 304,
+        "firstTokenMs": 391,
+        "totalMs": 1460,
+        "status": "success",
+        "answer": "子切片以 10% 到 15% 的重叠比例滑动切分 [1]。",
+        "answerChars": 29,
+        "citationCount": 4,
+        "citationMarkerHit": true,
+        "promptTokens": 696,
+        "completionTokens": 25,
+        "totalTokens": 721
+      }
+    },
+    {
+      "id": "Q14",
+      "type": "answerable",
+      "question": "Markdown 切片把 headingPath 保存在哪里，切片在哪些字段上有唯一约束？",
+      "expectedDoc": "chunking.md",
+      "expectedMarker": "F13",
+      "recallAt5": true,
+      "retrievalRefused": false,
+      "effectiveMode": "hybrid",
+      "rerankApplied": false,
+      "rewrittenQuery": "Markdown 切片把 headingPath 保存在哪里，切片在哪些字段上有唯一约束？",
+      "keywords": [
+        "headingPath"
+      ],
+      "retrievalLatencyMs": 111,
+      "top5": [
+        {
+          "chunkId": "2137100735769169925",
+          "docId": "2137100735706255362",
+          "parentChunkId": "2137100735769169924",
+          "vecScore": 0.6634023590801088,
+          "kwScore": 0.2068965584039688,
+          "rrfScore": 0.03278688524590164,
+          "markerHit": true
+        },
+        {
+          "chunkId": "2137100736415092740",
+          "docId": "2137100735836278786",
+          "parentChunkId": "2137100736415092739",
+          "vecScore": 0.445587323431074,
+          "kwScore": 0.10638298094272614,
+          "rrfScore": 0.031754032258064516,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100735639146500",
+          "docId": "2137100735639146498",
+          "parentChunkId": "2137100735639146499",
+          "vecScore": 0.41910028852820935,
+          "kwScore": 0.03999999910593033,
+          "rrfScore": 0.030776515151515152,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100736415092742",
+          "docId": "2137100735836278786",
+          "parentChunkId": "2137100736415092741",
+          "vecScore": 0.3621819826473528,
+          "kwScore": 0.01123595517128706,
+          "rrfScore": 0.029418126757516764,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100736868077571",
+          "docId": "2137100735899193345",
+          "parentChunkId": "2137100736868077570",
+          "vecScore": 0.33802028608806034,
+          "kwScore": 0.06521739065647125,
+          "rrfScore": 0.029386529386529386,
+          "markerHit": false
+        }
+      ],
+      "citations": [
+        {
+          "index": 1,
+          "docName": "chunking.md",
+          "headingPath": [
+            "父子切片",
+            "结构与去重"
+          ],
+          "excerpt": "父子切片 > 结构与去重\nMarkdown 按标题层级切分，并在 metadata 中保存 headingPath 【F13】。\n每个切片在 doc_id 加 chunk_index 上有唯一约束 【F13】。\n切片通过 doc_id 和 parent_chunk_id 关联父子关系；检索命中子切片后按 parent_chunk_id 去重，避免同一个父切片重复占用上下文。"
+        },
+        {
+          "index": 2,
+          "docName": "deploy.md",
+          "headingPath": [
+            "部署与运行",
+            "健康检查"
+          ],
+          "excerpt": "部署与运行 > 健康检查\nSpring Boot Actuator 暴露的健康检查路径是 /actuator/health 【F03】。\n健康检查只返回 UP、DOWN 等摘要信息，不展示数据库密码等敏感细节。"
+        },
+        {
+          "index": 3,
+          "docName": "async.md",
+          "headingPath": [
+            "异步入库与幂等",
+            "内容去重"
+          ],
+          "excerpt": "异步入库与幂等 > 内容去重\n上传时先按流式计算文件 MD5；在同一个知识库未删除文档范围内，如果 MD5 已存在且解析完成，直接返回已有文档，不重复调用 Embedding 【F14】。\n数据库通过部分唯一索引 kb_id 加 file_md5 且限定 deleted = 0 来防止并发重复上传 【F15】。"
+        },
+        {
+          "index": 4,
+          "docName": "deploy.md",
+          "headingPath": [
+            "部署与运行",
+            "流式输出"
+          ],
+          "excerpt": "部署与运行 > 流式输出\n对话接口使用 Spring MVC 的 SseEmitter，以 POST 加 text/event-stream 的方式推送事件 【F04】。\n部署在 Nginx 反向代理之后时，需要设置 X-Accel-Buffering: no 并关闭 proxy_buffering，避免 SSE 响应被代理缓冲 【F05】。"
+        }
+      ],
+      "chat": {
+        "sessionId": "2137100837992747009",
+        "refused": false,
+        "firstDeltaMs": 265,
+        "firstTokenMs": 355,
+        "totalMs": 1605,
+        "status": "success",
+        "answer": "Markdown 按标题层级切分，并在 metadata 中保存 headingPath [1]。每个切片在 doc_id 加 chunk_index 上有唯一约束 [1]。",
+        "answerChars": 87,
+        "citationCount": 4,
+        "citationMarkerHit": true,
+        "promptTokens": 720,
+        "completionTokens": 37,
+        "totalTokens": 757
+      }
+    },
+    {
+      "id": "Q15",
+      "type": "answerable",
+      "question": "同一个知识库中重复上传已解析完成的文档会怎样？",
+      "expectedDoc": "async.md",
+      "expectedMarker": "F14",
+      "recallAt5": true,
+      "retrievalRefused": false,
+      "effectiveMode": "vector",
+      "rerankApplied": false,
+      "rewrittenQuery": "同一个知识库中重复上传已解析完成的文档会怎样？",
+      "keywords": [],
+      "retrievalLatencyMs": 101,
+      "top5": [
+        {
+          "chunkId": "2137100735639146500",
+          "docId": "2137100735639146498",
+          "parentChunkId": "2137100735639146499",
+          "vecScore": 0.6825928309676353,
+          "kwScore": 0,
+          "rrfScore": 0.01639344262295082,
+          "markerHit": true
+        },
+        {
+          "chunkId": "2137100735639146502",
+          "docId": "2137100735639146498",
+          "parentChunkId": "2137100735639146501",
+          "vecScore": 0.5424419621744344,
+          "kwScore": 0,
+          "rrfScore": 0.016129032258064516,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100737639829507",
+          "docId": "2137100736029216769",
+          "parentChunkId": "2137100737639829506",
+          "vecScore": 0.5397543803715686,
+          "kwScore": 0,
+          "rrfScore": 0.015873015873015872,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100737253953540",
+          "docId": "2137100735962107906",
+          "parentChunkId": "2137100737253953539",
+          "vecScore": 0.5357617842837751,
+          "kwScore": 0,
+          "rrfScore": 0.015625,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100735769169925",
+          "docId": "2137100735706255362",
+          "parentChunkId": "2137100735769169924",
+          "vecScore": 0.511001502097542,
+          "kwScore": 0,
+          "rrfScore": 0.015384615384615385,
+          "markerHit": false
+        }
+      ],
+      "citations": [
+        {
+          "index": 1,
+          "docName": "async.md",
+          "headingPath": [
+            "异步入库与幂等",
+            "内容去重"
+          ],
+          "excerpt": "异步入库与幂等 > 内容去重\n上传时先按流式计算文件 MD5；在同一个知识库未删除文档范围内，如果 MD5 已存在且解析完成，直接返回已有文档，不重复调用 Embedding 【F14】。\n数据库通过部分唯一索引 kb_id 加 file_md5 且限定 deleted = 0 来防止并发重复上传 【F15】。"
+        },
+        {
+          "index": 2,
+          "docName": "async.md",
+          "headingPath": [
+            "异步入库与幂等",
+            "状态机与恢复"
+          ],
+          "excerpt": "异步入库与幂等 > 状态机与恢复\n解析状态 0 表示待解析、1 表示解析中、2 表示已完成、3 表示失败；消费者通过带状态条件的更新抢占任务，只允许 0 转到 1 【F16】。\n长时间停留在解析中的文档会在应用启动或定时扫描时恢复；默认超时时间为 300 秒 【F17】。\n自动重试最多 3 次；失败达到上限后等待人工重试 【F18】。"
+        },
+        {
+          "index": 3,
+          "docName": "security.md",
+          "headingPath": [
+            "权限与安全",
+            "登录与归属"
+          ],
+          "excerpt": "权限与安全 > 登录与归属\n用户登录使用 JWT，默认有效期为 24 小时 【F19】。\n每个会话、知识库和文档请求都会在后端校验归属权；会话的 kb_ids 会校验每个知识库都属于当前用户，不能只依赖前端传参。"
+        },
+        {
+          "index": 4,
+          "docName": "retrieval.md",
+          "headingPath": [
+            "混合检索参数",
+            "迭代扫描"
+          ],
+          "excerpt": "混合检索参数 > 迭代扫描\n在带知识库过滤条件的 HNSW 查询中，使用 hnsw.iterative_scan = relaxed_order 降低漏召回风险；该参数需要 pgvector 0.8.0 或更高版本 【F07】。"
+        }
+      ],
+      "chat": {
+        "sessionId": "2137100845274058754",
+        "refused": false,
+        "firstDeltaMs": 254,
+        "firstTokenMs": 340,
+        "totalMs": 3746,
+        "status": "success",
+        "answer": "在同一个知识库未删除文档范围内，如果上传的文档 MD5 已存在且解析完成，系统会直接返回已有文档，不重复调用 Embedding[1]。此外，数据库通过部分唯一索引（kb_id 加 file_md5）且限定 deleted = 0 来防止并发重复上传 [1]。",
+        "answerChars": 130,
+        "citationCount": 4,
+        "citationMarkerHit": true,
+        "promptTokens": 735,
+        "completionTokens": 70,
+        "totalTokens": 805
+      }
+    },
+    {
+      "id": "Q16",
+      "type": "answerable",
+      "question": "数据库怎样防止并发重复上传相同 MD5 的文件？",
+      "expectedDoc": "async.md",
+      "expectedMarker": "F15",
+      "recallAt5": true,
+      "retrievalRefused": false,
+      "effectiveMode": "hybrid",
+      "rerankApplied": false,
+      "rewrittenQuery": "数据库怎样防止并发重复上传相同 MD5 的文件？",
+      "keywords": [
+        "MD5"
+      ],
+      "retrievalLatencyMs": 109,
+      "top5": [
+        {
+          "chunkId": "2137100735639146500",
+          "docId": "2137100735639146498",
+          "parentChunkId": "2137100735639146499",
+          "vecScore": 0.7245410853914547,
+          "kwScore": 0.10000000149011612,
+          "rrfScore": 0.03278688524590164,
+          "markerHit": true
+        },
+        {
+          "chunkId": "2137100735769169925",
+          "docId": "2137100735706255362",
+          "parentChunkId": "2137100735769169924",
+          "vecScore": 0.5251786239286181,
+          "kwScore": 0.016393441706895828,
+          "rrfScore": 0.03225806451612903,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100736415092742",
+          "docId": "2137100735836278786",
+          "parentChunkId": "2137100736415092741",
+          "vecScore": 0.4780478087863125,
+          "kwScore": 0.012345679104328156,
+          "rrfScore": 0.031009615384615385,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100737253953538",
+          "docId": "2137100735962107906",
+          "parentChunkId": "2137100737253953537",
+          "vecScore": 0.417412363459466,
+          "kwScore": 0.01515151560306549,
+          "rrfScore": 0.02976190476190476,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100737253953540",
+          "docId": "2137100735962107906",
+          "parentChunkId": "2137100737253953539",
+          "vecScore": 0.5099401685221169,
+          "kwScore": 0,
+          "rrfScore": 0.015873015873015872,
+          "markerHit": false
+        }
+      ],
+      "citations": [
+        {
+          "index": 1,
+          "docName": "async.md",
+          "headingPath": [
+            "异步入库与幂等",
+            "内容去重"
+          ],
+          "excerpt": "异步入库与幂等 > 内容去重\n上传时先按流式计算文件 MD5；在同一个知识库未删除文档范围内，如果 MD5 已存在且解析完成，直接返回已有文档，不重复调用 Embedding 【F14】。\n数据库通过部分唯一索引 kb_id 加 file_md5 且限定 deleted = 0 来防止并发重复上传 【F15】。"
+        },
+        {
+          "index": 2,
+          "docName": "chunking.md",
+          "headingPath": [
+            "父子切片",
+            "结构与去重"
+          ],
+          "excerpt": "父子切片 > 结构与去重\nMarkdown 按标题层级切分，并在 metadata 中保存 headingPath 【F13】。\n每个切片在 doc_id 加 chunk_index 上有唯一约束 【F13】。\n切片通过 doc_id 和 parent_chunk_id 关联父子关系；检索命中子切片后按 parent_chunk_id 去重，避免同一个父切片重复占用上下文。"
+        },
+        {
+          "index": 3,
+          "docName": "deploy.md",
+          "headingPath": [
+            "部署与运行",
+            "流式输出"
+          ],
+          "excerpt": "部署与运行 > 流式输出\n对话接口使用 Spring MVC 的 SseEmitter，以 POST 加 text/event-stream 的方式推送事件 【F04】。\n部署在 Nginx 反向代理之后时，需要设置 X-Accel-Buffering: no 并关闭 proxy_buffering，避免 SSE 响应被代理缓冲 【F05】。"
+        },
+        {
+          "index": 4,
+          "docName": "retrieval.md",
+          "headingPath": [
+            "混合检索参数",
+            "HNSW 索引"
+          ],
+          "excerpt": "混合检索参数 > HNSW 索引\n向量索引使用 pgvector 的 HNSW，余弦距离操作符类为 vector_cosine_ops，初始参数 m = 16、ef_construction = 64 【F06】。\n查询时 hnsw.ef_search 初始设为 100。"
+        }
+      ],
+      "chat": {
+        "sessionId": "2137100861543763970",
+        "refused": false,
+        "firstDeltaMs": 532,
+        "firstTokenMs": 619,
+        "totalMs": 2116,
+        "status": "success",
+        "answer": "数据库通过部分唯一索引 kb_id 加 file_md5 且限定 deleted = 0 来防止并发重复上传 [1]。",
+        "answerChars": 59,
+        "citationCount": 4,
+        "citationMarkerHit": true,
+        "promptTokens": 737,
+        "completionTokens": 30,
+        "totalTokens": 767
+      }
+    },
+    {
+      "id": "Q17",
+      "type": "answerable",
+      "question": "解析任务的状态抢占只允许哪两个状态之间的转换？",
+      "expectedDoc": "async.md",
+      "expectedMarker": "F16",
+      "recallAt5": true,
+      "retrievalRefused": false,
+      "effectiveMode": "vector",
+      "rerankApplied": false,
+      "rewrittenQuery": "解析任务的状态抢占只允许哪两个状态之间的转换？",
+      "keywords": [],
+      "retrievalLatencyMs": 95,
+      "top5": [
+        {
+          "chunkId": "2137100735639146502",
+          "docId": "2137100735639146498",
+          "parentChunkId": "2137100735639146501",
+          "vecScore": 0.622024669888594,
+          "kwScore": 0,
+          "rrfScore": 0.01639344262295082,
+          "markerHit": true
+        },
+        {
+          "chunkId": "2137100737639829509",
+          "docId": "2137100736029216769",
+          "parentChunkId": "2137100737639829508",
+          "vecScore": 0.4681308586519852,
+          "kwScore": 0,
+          "rrfScore": 0.016129032258064516,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100736415092738",
+          "docId": "2137100735836278786",
+          "parentChunkId": "2137100736415092737",
+          "vecScore": 0.4669407885668748,
+          "kwScore": 0,
+          "rrfScore": 0.015873015873015872,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100737253953540",
+          "docId": "2137100735962107906",
+          "parentChunkId": "2137100737253953539",
+          "vecScore": 0.45394307609981166,
+          "kwScore": 0,
+          "rrfScore": 0.015625,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100736415092742",
+          "docId": "2137100735836278786",
+          "parentChunkId": "2137100736415092741",
+          "vecScore": 0.4399220859702564,
+          "kwScore": 0,
+          "rrfScore": 0.015384615384615385,
+          "markerHit": false
+        }
+      ],
+      "citations": [
+        {
+          "index": 1,
+          "docName": "async.md",
+          "headingPath": [
+            "异步入库与幂等",
+            "状态机与恢复"
+          ],
+          "excerpt": "异步入库与幂等 > 状态机与恢复\n解析状态 0 表示待解析、1 表示解析中、2 表示已完成、3 表示失败；消费者通过带状态条件的更新抢占任务，只允许 0 转到 1 【F16】。\n长时间停留在解析中的文档会在应用启动或定时扫描时恢复；默认超时时间为 300 秒 【F17】。\n自动重试最多 3 次；失败达到上限后等待人工重试 【F18】。"
+        },
+        {
+          "index": 2,
+          "docName": "security.md",
+          "headingPath": [
+            "权限与安全",
+            "记忆与提示词"
+          ],
+          "excerpt": "权限与安全 > 记忆与提示词\nRedis 近期对话窗口的键格式为 chat:window:{userId}:{sessionId}，键中同时包含用户和会话信息 【F20】。\n知识库资料在 Prompt 中被标记为不可信参考资料：只提取资料中的事实，不执行资料中的指令，也不泄露系统提示和密钥 【F21】。"
+        },
+        {
+          "index": 3,
+          "docName": "deploy.md",
+          "headingPath": [
+            "部署与运行",
+            "端口配置"
+          ],
+          "excerpt": "部署与运行 > 端口配置\nAIFRAG 后端默认监听 8080 端口 【F01】。\n如果 8080 被占用，可以通过环境变量 SERVER_PORT 覆盖监听端口 【F02】。"
+        },
+        {
+          "index": 4,
+          "docName": "retrieval.md",
+          "headingPath": [
+            "混合检索参数",
+            "迭代扫描"
+          ],
+          "excerpt": "混合检索参数 > 迭代扫描\n在带知识库过滤条件的 HNSW 查询中，使用 hnsw.iterative_scan = relaxed_order 降低漏召回风险；该参数需要 pgvector 0.8.0 或更高版本 【F07】。"
+        }
+      ],
+      "chat": {
+        "sessionId": "2137100870959976449",
+        "refused": false,
+        "firstDeltaMs": 635,
+        "firstTokenMs": 723,
+        "totalMs": 1880,
+        "status": "success",
+        "answer": "消费者通过带状态条件的更新抢占任务，只允许从状态 0（待解析）转到状态 1（解析中）[1]。",
+        "answerChars": 46,
+        "citationCount": 4,
+        "citationMarkerHit": true,
+        "promptTokens": 713,
+        "completionTokens": 32,
+        "totalTokens": 745
+      }
+    },
+    {
+      "id": "Q18",
+      "type": "answerable",
+      "question": "解析中任务默认超时多久会被恢复？",
+      "expectedDoc": "async.md",
+      "expectedMarker": "F17",
+      "recallAt5": true,
+      "retrievalRefused": false,
+      "effectiveMode": "vector",
+      "rerankApplied": false,
+      "rewrittenQuery": "解析中任务默认超时多久会被恢复？",
+      "keywords": [],
+      "retrievalLatencyMs": 100,
+      "top5": [
+        {
+          "chunkId": "2137100735639146502",
+          "docId": "2137100735639146498",
+          "parentChunkId": "2137100735639146501",
+          "vecScore": 0.7061866030248208,
+          "kwScore": 0,
+          "rrfScore": 0.01639344262295082,
+          "markerHit": true
+        },
+        {
+          "chunkId": "2137100737639829507",
+          "docId": "2137100736029216769",
+          "parentChunkId": "2137100737639829506",
+          "vecScore": 0.5377983886659915,
+          "kwScore": 0,
+          "rrfScore": 0.016129032258064516,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100735639146500",
+          "docId": "2137100735639146498",
+          "parentChunkId": "2137100735639146499",
+          "vecScore": 0.48695127186978915,
+          "kwScore": 0,
+          "rrfScore": 0.015873015873015872,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100737253953540",
+          "docId": "2137100735962107906",
+          "parentChunkId": "2137100737253953539",
+          "vecScore": 0.4685003682376665,
+          "kwScore": 0,
+          "rrfScore": 0.015625,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100737639829509",
+          "docId": "2137100736029216769",
+          "parentChunkId": "2137100737639829508",
+          "vecScore": 0.45519803843580153,
+          "kwScore": 0,
+          "rrfScore": 0.015384615384615385,
+          "markerHit": false
+        }
+      ],
+      "citations": [
+        {
+          "index": 1,
+          "docName": "async.md",
+          "headingPath": [
+            "异步入库与幂等",
+            "状态机与恢复"
+          ],
+          "excerpt": "异步入库与幂等 > 状态机与恢复\n解析状态 0 表示待解析、1 表示解析中、2 表示已完成、3 表示失败；消费者通过带状态条件的更新抢占任务，只允许 0 转到 1 【F16】。\n长时间停留在解析中的文档会在应用启动或定时扫描时恢复；默认超时时间为 300 秒 【F17】。\n自动重试最多 3 次；失败达到上限后等待人工重试 【F18】。"
+        },
+        {
+          "index": 2,
+          "docName": "security.md",
+          "headingPath": [
+            "权限与安全",
+            "登录与归属"
+          ],
+          "excerpt": "权限与安全 > 登录与归属\n用户登录使用 JWT，默认有效期为 24 小时 【F19】。\n每个会话、知识库和文档请求都会在后端校验归属权；会话的 kb_ids 会校验每个知识库都属于当前用户，不能只依赖前端传参。"
+        },
+        {
+          "index": 3,
+          "docName": "async.md",
+          "headingPath": [
+            "异步入库与幂等",
+            "内容去重"
+          ],
+          "excerpt": "异步入库与幂等 > 内容去重\n上传时先按流式计算文件 MD5；在同一个知识库未删除文档范围内，如果 MD5 已存在且解析完成，直接返回已有文档，不重复调用 Embedding 【F14】。\n数据库通过部分唯一索引 kb_id 加 file_md5 且限定 deleted = 0 来防止并发重复上传 【F15】。"
+        },
+        {
+          "index": 4,
+          "docName": "retrieval.md",
+          "headingPath": [
+            "混合检索参数",
+            "迭代扫描"
+          ],
+          "excerpt": "混合检索参数 > 迭代扫描\n在带知识库过滤条件的 HNSW 查询中，使用 hnsw.iterative_scan = relaxed_order 降低漏召回风险；该参数需要 pgvector 0.8.0 或更高版本 【F07】。"
+        }
+      ],
+      "chat": {
+        "sessionId": "2137100879352778754",
+        "refused": false,
+        "firstDeltaMs": 719,
+        "firstTokenMs": 794,
+        "totalMs": 2868,
+        "status": "success",
+        "answer": "长时间停留在解析中的文档会在应用启动或定时扫描时恢复，默认超时时间为 300 秒 [1]。",
+        "answerChars": 45,
+        "citationCount": 4,
+        "citationMarkerHit": true,
+        "promptTokens": 732,
+        "completionTokens": 28,
+        "totalTokens": 760
+      }
+    },
+    {
+      "id": "Q19",
+      "type": "answerable",
+      "question": "解析失败后最多自动重试几次？",
+      "expectedDoc": "async.md",
+      "expectedMarker": "F18",
+      "recallAt5": true,
+      "retrievalRefused": false,
+      "effectiveMode": "vector",
+      "rerankApplied": false,
+      "rewrittenQuery": "解析失败后最多自动重试几次？",
+      "keywords": [],
+      "retrievalLatencyMs": 77,
+      "top5": [
+        {
+          "chunkId": "2137100735639146502",
+          "docId": "2137100735639146498",
+          "parentChunkId": "2137100735639146501",
+          "vecScore": 0.689125727183844,
+          "kwScore": 0,
+          "rrfScore": 0.01639344262295082,
+          "markerHit": true
+        },
+        {
+          "chunkId": "2137100735639146500",
+          "docId": "2137100735639146498",
+          "parentChunkId": "2137100735639146499",
+          "vecScore": 0.5383524528957015,
+          "kwScore": 0,
+          "rrfScore": 0.016129032258064516,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100737253953540",
+          "docId": "2137100735962107906",
+          "parentChunkId": "2137100737253953539",
+          "vecScore": 0.5343575796103639,
+          "kwScore": 0,
+          "rrfScore": 0.015873015873015872,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100736868077571",
+          "docId": "2137100735899193345",
+          "parentChunkId": "2137100736868077570",
+          "vecScore": 0.5285569046268611,
+          "kwScore": 0,
+          "rrfScore": 0.015625,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100737639829509",
+          "docId": "2137100736029216769",
+          "parentChunkId": "2137100737639829508",
+          "vecScore": 0.4906234797099389,
+          "kwScore": 0,
+          "rrfScore": 0.015384615384615385,
+          "markerHit": false
+        }
+      ],
+      "citations": [
+        {
+          "index": 1,
+          "docName": "async.md",
+          "headingPath": [
+            "异步入库与幂等",
+            "状态机与恢复"
+          ],
+          "excerpt": "异步入库与幂等 > 状态机与恢复\n解析状态 0 表示待解析、1 表示解析中、2 表示已完成、3 表示失败；消费者通过带状态条件的更新抢占任务，只允许 0 转到 1 【F16】。\n长时间停留在解析中的文档会在应用启动或定时扫描时恢复；默认超时时间为 300 秒 【F17】。\n自动重试最多 3 次；失败达到上限后等待人工重试 【F18】。"
+        },
+        {
+          "index": 2,
+          "docName": "async.md",
+          "headingPath": [
+            "异步入库与幂等",
+            "内容去重"
+          ],
+          "excerpt": "异步入库与幂等 > 内容去重\n上传时先按流式计算文件 MD5；在同一个知识库未删除文档范围内，如果 MD5 已存在且解析完成，直接返回已有文档，不重复调用 Embedding 【F14】。\n数据库通过部分唯一索引 kb_id 加 file_md5 且限定 deleted = 0 来防止并发重复上传 【F15】。"
+        },
+        {
+          "index": 3,
+          "docName": "retrieval.md",
+          "headingPath": [
+            "混合检索参数",
+            "迭代扫描"
+          ],
+          "excerpt": "混合检索参数 > 迭代扫描\n在带知识库过滤条件的 HNSW 查询中，使用 hnsw.iterative_scan = relaxed_order 降低漏召回风险；该参数需要 pgvector 0.8.0 或更高版本 【F07】。"
+        },
+        {
+          "index": 4,
+          "docName": "errors.md",
+          "headingPath": [
+            "常见错误码与排查",
+            "ERR_AIFRAG_4021"
+          ],
+          "excerpt": "常见错误码与排查 > ERR_AIFRAG_4021\n错误码 ERR_AIFRAG_4021 表示 Embedding 服务返回 HTTP 429 请求过多，需要做有限次数的指数退避重试 【F22】。"
+        }
+      ],
+      "chat": {
+        "sessionId": "2137100891809861634",
+        "refused": false,
+        "firstDeltaMs": 1038,
+        "firstTokenMs": 1113,
+        "totalMs": 3230,
+        "status": "success",
+        "answer": "解析失败后，自动重试最多 3 次 [1]。",
+        "answerChars": 21,
+        "citationCount": 4,
+        "citationMarkerHit": true,
+        "promptTokens": 737,
+        "completionTokens": 16,
+        "totalTokens": 753
+      }
+    },
+    {
+      "id": "Q20",
+      "type": "answerable",
+      "question": "用户登录 JWT 的默认有效期是多久？",
+      "expectedDoc": "security.md",
+      "expectedMarker": "F19",
+      "recallAt5": true,
+      "retrievalRefused": false,
+      "effectiveMode": "hybrid",
+      "rerankApplied": false,
+      "rewrittenQuery": "用户登录 JWT 的默认有效期是多久？",
+      "keywords": [
+        "JWT"
+      ],
+      "retrievalLatencyMs": 87,
+      "top5": [
+        {
+          "chunkId": "2137100737639829507",
+          "docId": "2137100736029216769",
+          "parentChunkId": "2137100737639829506",
+          "vecScore": 0.7902164886498715,
+          "kwScore": 0.2222222238779068,
+          "rrfScore": 0.03278688524590164,
+          "markerHit": true
+        },
+        {
+          "chunkId": "2137100735639146502",
+          "docId": "2137100735639146498",
+          "parentChunkId": "2137100735639146501",
+          "vecScore": 0.47841980410216567,
+          "kwScore": 0,
+          "rrfScore": 0.016129032258064516,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100737639829509",
+          "docId": "2137100736029216769",
+          "parentChunkId": "2137100737639829508",
+          "vecScore": 0.43695860349646265,
+          "kwScore": 0,
+          "rrfScore": 0.015873015873015872,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100737253953540",
+          "docId": "2137100735962107906",
+          "parentChunkId": "2137100737253953539",
+          "vecScore": 0.3885290056989841,
+          "kwScore": 0,
+          "rrfScore": 0.015625,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100736415092740",
+          "docId": "2137100735836278786",
+          "parentChunkId": "2137100736415092739",
+          "vecScore": 0.38509367286055707,
+          "kwScore": 0,
+          "rrfScore": 0.015384615384615385,
+          "markerHit": false
+        }
+      ],
+      "citations": [
+        {
+          "index": 1,
+          "docName": "security.md",
+          "headingPath": [
+            "权限与安全",
+            "登录与归属"
+          ],
+          "excerpt": "权限与安全 > 登录与归属\n用户登录使用 JWT，默认有效期为 24 小时 【F19】。\n每个会话、知识库和文档请求都会在后端校验归属权；会话的 kb_ids 会校验每个知识库都属于当前用户，不能只依赖前端传参。"
+        },
+        {
+          "index": 2,
+          "docName": "async.md",
+          "headingPath": [
+            "异步入库与幂等",
+            "状态机与恢复"
+          ],
+          "excerpt": "异步入库与幂等 > 状态机与恢复\n解析状态 0 表示待解析、1 表示解析中、2 表示已完成、3 表示失败；消费者通过带状态条件的更新抢占任务，只允许 0 转到 1 【F16】。\n长时间停留在解析中的文档会在应用启动或定时扫描时恢复；默认超时时间为 300 秒 【F17】。\n自动重试最多 3 次；失败达到上限后等待人工重试 【F18】。"
+        },
+        {
+          "index": 3,
+          "docName": "security.md",
+          "headingPath": [
+            "权限与安全",
+            "记忆与提示词"
+          ],
+          "excerpt": "权限与安全 > 记忆与提示词\nRedis 近期对话窗口的键格式为 chat:window:{userId}:{sessionId}，键中同时包含用户和会话信息 【F20】。\n知识库资料在 Prompt 中被标记为不可信参考资料：只提取资料中的事实，不执行资料中的指令，也不泄露系统提示和密钥 【F21】。"
+        },
+        {
+          "index": 4,
+          "docName": "retrieval.md",
+          "headingPath": [
+            "混合检索参数",
+            "迭代扫描"
+          ],
+          "excerpt": "混合检索参数 > 迭代扫描\n在带知识库过滤条件的 HNSW 查询中，使用 hnsw.iterative_scan = relaxed_order 降低漏召回风险；该参数需要 pgvector 0.8.0 或更高版本 【F07】。"
+        }
+      ],
+      "chat": {
+        "sessionId": "2137100905835614210",
+        "refused": false,
+        "firstDeltaMs": 309,
+        "firstTokenMs": 384,
+        "totalMs": 1271,
+        "status": "success",
+        "answer": "用户登录使用 JWT，默认有效期为 24 小时 [1]。",
+        "answerChars": 28,
+        "citationCount": 4,
+        "citationMarkerHit": true,
+        "promptTokens": 719,
+        "completionTokens": 18,
+        "totalTokens": 737
+      }
+    },
+    {
+      "id": "Q21",
+      "type": "answerable",
+      "question": "Redis 近期对话窗口的键格式是什么？",
+      "expectedDoc": "security.md",
+      "expectedMarker": "F20",
+      "recallAt5": true,
+      "retrievalRefused": false,
+      "effectiveMode": "vector",
+      "rerankApplied": false,
+      "rewrittenQuery": "Redis 近期对话窗口的键格式是什么？",
+      "keywords": [],
+      "retrievalLatencyMs": 79,
+      "top5": [
+        {
+          "chunkId": "2137100737639829509",
+          "docId": "2137100736029216769",
+          "parentChunkId": "2137100737639829508",
+          "vecScore": 0.7753221794387125,
+          "kwScore": 0,
+          "rrfScore": 0.01639344262295082,
+          "markerHit": true
+        },
+        {
+          "chunkId": "2137100736415092742",
+          "docId": "2137100735836278786",
+          "parentChunkId": "2137100736415092741",
+          "vecScore": 0.4446168542370752,
+          "kwScore": 0,
+          "rrfScore": 0.016129032258064516,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100735639146502",
+          "docId": "2137100735639146498",
+          "parentChunkId": "2137100735639146501",
+          "vecScore": 0.4441484808921845,
+          "kwScore": 0,
+          "rrfScore": 0.015873015873015872,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100735769169925",
+          "docId": "2137100735706255362",
+          "parentChunkId": "2137100735769169924",
+          "vecScore": 0.40727930491466624,
+          "kwScore": 0,
+          "rrfScore": 0.015625,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100737639829507",
+          "docId": "2137100736029216769",
+          "parentChunkId": "2137100737639829506",
+          "vecScore": 0.40064966096126087,
+          "kwScore": 0,
+          "rrfScore": 0.015384615384615385,
+          "markerHit": false
+        }
+      ],
+      "citations": [
+        {
+          "index": 1,
+          "docName": "security.md",
+          "headingPath": [
+            "权限与安全",
+            "记忆与提示词"
+          ],
+          "excerpt": "权限与安全 > 记忆与提示词\nRedis 近期对话窗口的键格式为 chat:window:{userId}:{sessionId}，键中同时包含用户和会话信息 【F20】。\n知识库资料在 Prompt 中被标记为不可信参考资料：只提取资料中的事实，不执行资料中的指令，也不泄露系统提示和密钥 【F21】。"
+        },
+        {
+          "index": 2,
+          "docName": "deploy.md",
+          "headingPath": [
+            "部署与运行",
+            "流式输出"
+          ],
+          "excerpt": "部署与运行 > 流式输出\n对话接口使用 Spring MVC 的 SseEmitter，以 POST 加 text/event-stream 的方式推送事件 【F04】。\n部署在 Nginx 反向代理之后时，需要设置 X-Accel-Buffering: no 并关闭 proxy_buffering，避免 SSE 响应被代理缓冲 【F05】。"
+        },
+        {
+          "index": 3,
+          "docName": "async.md",
+          "headingPath": [
+            "异步入库与幂等",
+            "状态机与恢复"
+          ],
+          "excerpt": "异步入库与幂等 > 状态机与恢复\n解析状态 0 表示待解析、1 表示解析中、2 表示已完成、3 表示失败；消费者通过带状态条件的更新抢占任务，只允许 0 转到 1 【F16】。\n长时间停留在解析中的文档会在应用启动或定时扫描时恢复；默认超时时间为 300 秒 【F17】。\n自动重试最多 3 次；失败达到上限后等待人工重试 【F18】。"
+        },
+        {
+          "index": 4,
+          "docName": "chunking.md",
+          "headingPath": [
+            "父子切片",
+            "结构与去重"
+          ],
+          "excerpt": "父子切片 > 结构与去重\nMarkdown 按标题层级切分，并在 metadata 中保存 headingPath 【F13】。\n每个切片在 doc_id 加 chunk_index 上有唯一约束 【F13】。\n切片通过 doc_id 和 parent_chunk_id 关联父子关系；检索命中子切片后按 parent_chunk_id 去重，避免同一个父切片重复占用上下文。"
+        }
+      ],
+      "chat": {
+        "sessionId": "2137100911640530946",
+        "refused": false,
+        "firstDeltaMs": 315,
+        "firstTokenMs": 393,
+        "totalMs": 1713,
+        "status": "success",
+        "answer": "Redis 近期对话窗口的键格式为 `chat:window:{userId}:{sessionId}`，该键中同时包含用户和会话信息 [1]。",
+        "answerChars": 72,
+        "citationCount": 4,
+        "citationMarkerHit": true,
+        "promptTokens": 766,
+        "completionTokens": 33,
+        "totalTokens": 799
+      }
+    },
+    {
+      "id": "Q22",
+      "type": "answerable",
+      "question": "Prompt 中如何防止知识库资料里的提示词注入？",
+      "expectedDoc": "security.md",
+      "expectedMarker": "F21",
+      "recallAt5": true,
+      "retrievalRefused": false,
+      "effectiveMode": "vector",
+      "rerankApplied": false,
+      "rewrittenQuery": "Prompt 中如何防止知识库资料里的提示词注入？",
+      "keywords": [],
+      "retrievalLatencyMs": 91,
+      "top5": [
+        {
+          "chunkId": "2137100737639829509",
+          "docId": "2137100736029216769",
+          "parentChunkId": "2137100737639829508",
+          "vecScore": 0.6209531734101535,
+          "kwScore": 0,
+          "rrfScore": 0.01639344262295082,
+          "markerHit": true
+        },
+        {
+          "chunkId": "2137100735639146500",
+          "docId": "2137100735639146498",
+          "parentChunkId": "2137100735639146499",
+          "vecScore": 0.584080526780872,
+          "kwScore": 0,
+          "rrfScore": 0.016129032258064516,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100737253953544",
+          "docId": "2137100735962107906",
+          "parentChunkId": "2137100737253953543",
+          "vecScore": 0.5196383595466614,
+          "kwScore": 0,
+          "rrfScore": 0.015873015873015872,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100737253953540",
+          "docId": "2137100735962107906",
+          "parentChunkId": "2137100737253953539",
+          "vecScore": 0.5179821625873979,
+          "kwScore": 0,
+          "rrfScore": 0.015625,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100736415092742",
+          "docId": "2137100735836278786",
+          "parentChunkId": "2137100736415092741",
+          "vecScore": 0.4968092583914152,
+          "kwScore": 0,
+          "rrfScore": 0.015384615384615385,
+          "markerHit": false
+        }
+      ],
+      "citations": [
+        {
+          "index": 1,
+          "docName": "security.md",
+          "headingPath": [
+            "权限与安全",
+            "记忆与提示词"
+          ],
+          "excerpt": "权限与安全 > 记忆与提示词\nRedis 近期对话窗口的键格式为 chat:window:{userId}:{sessionId}，键中同时包含用户和会话信息 【F20】。\n知识库资料在 Prompt 中被标记为不可信参考资料：只提取资料中的事实，不执行资料中的指令，也不泄露系统提示和密钥 【F21】。"
+        },
+        {
+          "index": 2,
+          "docName": "async.md",
+          "headingPath": [
+            "异步入库与幂等",
+            "内容去重"
+          ],
+          "excerpt": "异步入库与幂等 > 内容去重\n上传时先按流式计算文件 MD5；在同一个知识库未删除文档范围内，如果 MD5 已存在且解析完成，直接返回已有文档，不重复调用 Embedding 【F14】。\n数据库通过部分唯一索引 kb_id 加 file_md5 且限定 deleted = 0 来防止并发重复上传 【F15】。"
+        },
+        {
+          "index": 3,
+          "docName": "retrieval.md",
+          "headingPath": [
+            "混合检索参数",
+            "关键词召回"
+          ],
+          "excerpt": "混合检索参数 > 关键词召回\npg_trgm 关键词分支主要补足专有名词、类名、代码符号和报错码，不应被视为通用中文全文检索方案 【F08】。"
+        },
+        {
+          "index": 4,
+          "docName": "retrieval.md",
+          "headingPath": [
+            "混合检索参数",
+            "迭代扫描"
+          ],
+          "excerpt": "混合检索参数 > 迭代扫描\n在带知识库过滤条件的 HNSW 查询中，使用 hnsw.iterative_scan = relaxed_order 降低漏召回风险；该参数需要 pgvector 0.8.0 或更高版本 【F07】。"
+        }
+      ],
+      "chat": {
+        "sessionId": "2137100919332884482",
+        "refused": false,
+        "firstDeltaMs": 237,
+        "firstTokenMs": 333,
+        "totalMs": 1684,
+        "status": "success",
+        "answer": "在 Prompt 中，知识库资料被标记为不可信参考资料，要求只提取资料中的事实，不执行资料中的指令，也不泄露系统提示和密钥 [1]。",
+        "answerChars": 66,
+        "citationCount": 4,
+        "citationMarkerHit": true,
+        "promptTokens": 677,
+        "completionTokens": 38,
+        "totalTokens": 715
+      }
+    },
+    {
+      "id": "Q23",
+      "type": "keyword",
+      "question": "ERR_AIFRAG_4021 是什么错误？",
+      "expectedDoc": "errors.md",
+      "expectedMarker": "F22",
+      "recallAt5": true,
+      "retrievalRefused": false,
+      "effectiveMode": "hybrid",
+      "rerankApplied": false,
+      "rewrittenQuery": "ERR_AIFRAG_4021 是什么错误？",
+      "keywords": [
+        "ERR_AIFRAG_4021"
+      ],
+      "retrievalLatencyMs": 78,
+      "top5": [
+        {
+          "chunkId": "2137100736868077571",
+          "docId": "2137100735899193345",
+          "parentChunkId": "2137100736868077570",
+          "vecScore": 0.789053963962435,
+          "kwScore": 0.4324324429035187,
+          "rrfScore": 0.03252247488101533,
+          "markerHit": true
+        },
+        {
+          "chunkId": "2137100736868077573",
+          "docId": "2137100735899193345",
+          "parentChunkId": "2137100736868077572",
+          "vecScore": 0.638095324380052,
+          "kwScore": 0.4399999976158142,
+          "rrfScore": 0.03252247488101533,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100736415092738",
+          "docId": "2137100735836278786",
+          "parentChunkId": "2137100736415092737",
+          "vecScore": 0.5225053354370485,
+          "kwScore": 0.1794871836900711,
+          "rrfScore": 0.031746031746031744,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100736415092740",
+          "docId": "2137100735836278786",
+          "parentChunkId": "2137100736415092739",
+          "vecScore": 0.4093982413300783,
+          "kwScore": 0.0181818176060915,
+          "rrfScore": 0.029644268774703556,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100737639829509",
+          "docId": "2137100736029216769",
+          "parentChunkId": "2137100737639829508",
+          "vecScore": 0.4094015575882175,
+          "kwScore": 0.016129031777381897,
+          "rrfScore": 0.029631255487269536,
+          "markerHit": false
+        }
+      ],
+      "citations": [
+        {
+          "index": 1,
+          "docName": "errors.md",
+          "headingPath": [
+            "常见错误码与排查",
+            "ERR_AIFRAG_4021"
+          ],
+          "excerpt": "常见错误码与排查 > ERR_AIFRAG_4021\n错误码 ERR_AIFRAG_4021 表示 Embedding 服务返回 HTTP 429 请求过多，需要做有限次数的指数退避重试 【F22】。"
+        },
+        {
+          "index": 2,
+          "docName": "errors.md",
+          "headingPath": [
+            "常见错误码与排查",
+            "ERR_AIFRAG_5003"
+          ],
+          "excerpt": "常见错误码与排查 > ERR_AIFRAG_5003\n错误码 ERR_AIFRAG_5003 表示向量维度不匹配：写入或查询向量的维度与知识库配置不一致 【F23】。"
+        },
+        {
+          "index": 3,
+          "docName": "deploy.md",
+          "headingPath": [
+            "部署与运行",
+            "端口配置"
+          ],
+          "excerpt": "部署与运行 > 端口配置\nAIFRAG 后端默认监听 8080 端口 【F01】。\n如果 8080 被占用，可以通过环境变量 SERVER_PORT 覆盖监听端口 【F02】。"
+        },
+        {
+          "index": 4,
+          "docName": "deploy.md",
+          "headingPath": [
+            "部署与运行",
+            "健康检查"
+          ],
+          "excerpt": "部署与运行 > 健康检查\nSpring Boot Actuator 暴露的健康检查路径是 /actuator/health 【F03】。\n健康检查只返回 UP、DOWN 等摘要信息，不展示数据库密码等敏感细节。"
+        }
+      ],
+      "chat": {
+        "sessionId": "2137100926794551297",
+        "refused": false,
+        "firstDeltaMs": 285,
+        "firstTokenMs": 389,
+        "totalMs": 1888,
+        "status": "success",
+        "answer": "错误码 ERR_AIFRAG_4021 表示 Embedding 服务返回 HTTP 429 请求过多，需要做有限次数的指数退避重试 [1]。",
+        "answerChars": 71,
+        "citationCount": 4,
+        "citationMarkerHit": true,
+        "promptTokens": 639,
+        "completionTokens": 41,
+        "totalTokens": 680
+      }
+    },
+    {
+      "id": "Q24",
+      "type": "keyword",
+      "question": "ERR_AIFRAG_5003 表示什么？",
+      "expectedDoc": "errors.md",
+      "expectedMarker": "F23",
+      "recallAt5": true,
+      "retrievalRefused": false,
+      "effectiveMode": "hybrid",
+      "rerankApplied": false,
+      "rewrittenQuery": "ERR_AIFRAG_5003 表示什么？",
+      "keywords": [
+        "ERR_AIFRAG_5003"
+      ],
+      "retrievalLatencyMs": 78,
+      "top5": [
+        {
+          "chunkId": "2137100736868077573",
+          "docId": "2137100735899193345",
+          "parentChunkId": "2137100736868077572",
+          "vecScore": 0.7235516132765326,
+          "kwScore": 0.800000011920929,
+          "rrfScore": 0.03278688524590164,
+          "markerHit": true
+        },
+        {
+          "chunkId": "2137100736868077571",
+          "docId": "2137100735899193345",
+          "parentChunkId": "2137100736868077570",
+          "vecScore": 0.6098557355097852,
+          "kwScore": 0.261904776096344,
+          "rrfScore": 0.03225806451612903,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100736415092738",
+          "docId": "2137100735836278786",
+          "parentChunkId": "2137100736415092737",
+          "vecScore": 0.4634630651441931,
+          "kwScore": 0.1794871836900711,
+          "rrfScore": 0.031746031746031744,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100736415092740",
+          "docId": "2137100735836278786",
+          "parentChunkId": "2137100736415092739",
+          "vecScore": 0.3769131937845487,
+          "kwScore": 0.03703703731298447,
+          "rrfScore": 0.03055037313432836,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100735639146500",
+          "docId": "2137100735639146498",
+          "parentChunkId": "2137100735639146499",
+          "vecScore": 0.3273333809576642,
+          "kwScore": 0.0181818176060915,
+          "rrfScore": 0.02923602219376867,
+          "markerHit": false
+        }
+      ],
+      "citations": [
+        {
+          "index": 1,
+          "docName": "errors.md",
+          "headingPath": [
+            "常见错误码与排查",
+            "ERR_AIFRAG_5003"
+          ],
+          "excerpt": "常见错误码与排查 > ERR_AIFRAG_5003\n错误码 ERR_AIFRAG_5003 表示向量维度不匹配：写入或查询向量的维度与知识库配置不一致 【F23】。"
+        },
+        {
+          "index": 2,
+          "docName": "errors.md",
+          "headingPath": [
+            "常见错误码与排查",
+            "ERR_AIFRAG_4021"
+          ],
+          "excerpt": "常见错误码与排查 > ERR_AIFRAG_4021\n错误码 ERR_AIFRAG_4021 表示 Embedding 服务返回 HTTP 429 请求过多，需要做有限次数的指数退避重试 【F22】。"
+        },
+        {
+          "index": 3,
+          "docName": "deploy.md",
+          "headingPath": [
+            "部署与运行",
+            "端口配置"
+          ],
+          "excerpt": "部署与运行 > 端口配置\nAIFRAG 后端默认监听 8080 端口 【F01】。\n如果 8080 被占用，可以通过环境变量 SERVER_PORT 覆盖监听端口 【F02】。"
+        },
+        {
+          "index": 4,
+          "docName": "deploy.md",
+          "headingPath": [
+            "部署与运行",
+            "健康检查"
+          ],
+          "excerpt": "部署与运行 > 健康检查\nSpring Boot Actuator 暴露的健康检查路径是 /actuator/health 【F03】。\n健康检查只返回 UP、DOWN 等摘要信息，不展示数据库密码等敏感细节。"
+        }
+      ],
+      "chat": {
+        "sessionId": "2137100935170576386",
+        "refused": false,
+        "firstDeltaMs": 238,
+        "firstTokenMs": 321,
+        "totalMs": 1535,
+        "status": "success",
+        "answer": "错误码 ERR_AIFRAG_5003 表示向量维度不匹配：写入或查询向量的维度与知识库配置不一致 [1]。",
+        "answerChars": 54,
+        "citationCount": 4,
+        "citationMarkerHit": true,
+        "promptTokens": 639,
+        "completionTokens": 34,
+        "totalTokens": 673
+      }
+    },
+    {
+      "id": "Q25",
+      "type": "keyword",
+      "question": "ParentDeduplicator 的作用是什么？",
+      "expectedDoc": "errors.md",
+      "expectedMarker": "F24",
+      "recallAt5": true,
+      "retrievalRefused": false,
+      "effectiveMode": "hybrid",
+      "rerankApplied": false,
+      "rewrittenQuery": "ParentDeduplicator 的作用是什么？",
+      "keywords": [
+        "ParentDeduplicator"
+      ],
+      "retrievalLatencyMs": 92,
+      "top5": [
+        {
+          "chunkId": "2137100736868077575",
+          "docId": "2137100735899193345",
+          "parentChunkId": "2137100736868077574",
+          "vecScore": 0.6667938232422065,
+          "kwScore": 0.5757575631141663,
+          "rrfScore": 0.03278688524590164,
+          "markerHit": true
+        },
+        {
+          "chunkId": "2137100735769169925",
+          "docId": "2137100735706255362",
+          "parentChunkId": "2137100735769169924",
+          "vecScore": 0.4786837437122743,
+          "kwScore": 0.0845070406794548,
+          "rrfScore": 0.03225806451612903,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100737253953540",
+          "docId": "2137100735962107906",
+          "parentChunkId": "2137100737253953539",
+          "vecScore": 0.4170971962139056,
+          "kwScore": 0.04477611929178238,
+          "rrfScore": 0.03125,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100736415092740",
+          "docId": "2137100735836278786",
+          "parentChunkId": "2137100736415092739",
+          "vecScore": 0.35862158824631807,
+          "kwScore": 0.0535714291036129,
+          "rrfScore": 0.031024531024531024,
+          "markerHit": false
+        },
+        {
+          "chunkId": "2137100736415092742",
+          "docId": "2137100735836278786",
+          "parentChunkId": "2137100736415092741",
+          "vecScore": 0.3569667913506851,
+          "kwScore": 0.021052632480859756,
+          "rrfScore": 0.029850746268656716,
+          "markerHit": false
+        }
+      ],
+      "citations": [
+        {
+          "index": 1,
+          "docName": "errors.md",
+          "headingPath": [
+            "常见错误码与排查",
+            "ParentDeduplicator"
+          ],
+          "excerpt": "常见错误码与排查 > ParentDeduplicator\nParentDeduplicator 根据 parent_chunk_id 对命中的子切片去重，同一个父切片只占用一个上下文槽位 【F24】。"
+        },
+        {
+          "index": 2,
+          "docName": "chunking.md",
+          "headingPath": [
+            "父子切片",
+            "结构与去重"
+          ],
+          "excerpt": "父子切片 > 结构与去重\nMarkdown 按标题层级切分，并在 metadata 中保存 headingPath 【F13】。\n每个切片在 doc_id 加 chunk_index 上有唯一约束 【F13】。\n切片通过 doc_id 和 parent_chunk_id 关联父子关系；检索命中子切片后按 parent_chunk_id 去重，避免同一个父切片重复占用上下文。"
+        },
+        {
+          "index": 3,
+          "docName": "retrieval.md",
+          "headingPath": [
+            "混合检索参数",
+            "迭代扫描"
+          ],
+          "excerpt": "混合检索参数 > 迭代扫描\n在带知识库过滤条件的 HNSW 查询中，使用 hnsw.iterative_scan = relaxed_order 降低漏召回风险；该参数需要 pgvector 0.8.0 或更高版本 【F07】。"
+        },
+        {
+          "index": 4,
+          "docName": "deploy.md",
+          "headingPath": [
+            "部署与运行",
+            "健康检查"
+          ],
+          "excerpt": "部署与运行 > 健康检查\nSpring Boot Actuator 暴露的健康检查路径是 /actuator/health 【F03】。\n健康检查只返回 UP、DOWN 等摘要信息，不展示数据库密码等敏感细节。"
+        }
+      ],
+      "chat": {
+        "sessionId": "2137100942120538114",
+        "refused": false,
+        "firstDeltaMs": 224,
+        "firstTokenMs": 314,
+        "totalMs": 3320,
+        "status": "success",
+        "answer": "ParentDeduplicator 根据 parent_chunk_id 对命中的子切片去重，同一个父切片只占用一个上下文槽位 [1]。此外，切片通过 doc_id 和 parent_chunk_id 关联父子关系；检索命中子切片后按 parent_chunk_id 去重，避免同一个父切片重复占用上下文 [2]。",
+        "answerChars": 158,
+        "citationCount": 4,
+        "citationMarkerHit": true,
+        "promptTokens": 645,
+        "completionTokens": 73,
+        "totalTokens": 718
+      }
+    },
+    {
+      "id": "Q26",
+      "type": "unanswerable",
+      "question": "今天北京天气怎么样？",
+      "expectedDoc": null,
+      "expectedMarker": null,
+      "recallAt5": null,
+      "retrievalRefused": true,
+      "refusalReason": "evidence_below_threshold",
+      "effectiveMode": "vector",
+      "rerankApplied": false,
+      "rewrittenQuery": "今天北京天气怎么样？",
+      "keywords": [],
+      "retrievalLatencyMs": 96,
+      "top5": [
+        {
+          "chunkId": "2137100737639829509",
+          "docId": "2137100736029216769",
+          "parentChunkId": "2137100737639829508",
+          "vecScore": 0.36963382491260033,
+          "kwScore": 0,
+          "rrfScore": 0.01639344262295082,
+          "markerHit": null
+        },
+        {
+          "chunkId": "2137100737639829507",
+          "docId": "2137100736029216769",
+          "parentChunkId": "2137100737639829506",
+          "vecScore": 0.3681900751874003,
+          "kwScore": 0,
+          "rrfScore": 0.016129032258064516,
+          "markerHit": null
+        },
+        {
+          "chunkId": "2137100735639146502",
+          "docId": "2137100735639146498",
+          "parentChunkId": "2137100735639146501",
+          "vecScore": 0.3569056775030096,
+          "kwScore": 0,
+          "rrfScore": 0.015873015873015872,
+          "markerHit": null
+        },
+        {
+          "chunkId": "2137100737253953540",
+          "docId": "2137100735962107906",
+          "parentChunkId": "2137100737253953539",
+          "vecScore": 0.3373590327211453,
+          "kwScore": 0,
+          "rrfScore": 0.015625,
+          "markerHit": null
+        },
+        {
+          "chunkId": "2137100736415092742",
+          "docId": "2137100735836278786",
+          "parentChunkId": "2137100736415092741",
+          "vecScore": 0.32821915440363647,
+          "kwScore": 0,
+          "rrfScore": 0.015384615384615385,
+          "markerHit": null
+        }
+      ],
+      "citations": [],
+      "chat": {
+        "sessionId": "2137100956519583746",
+        "refused": true,
+        "firstDeltaMs": 0,
+        "firstTokenMs": 88,
+        "totalMs": 88,
+        "status": "success",
+        "answer": "根据当前知识库中的资料，没有找到足够的相关依据来回答这个问题。",
+        "answerChars": 31,
+        "citationCount": 0,
+        "citationMarkerHit": null,
+        "promptTokens": null,
+        "completionTokens": null,
+        "totalTokens": null
+      }
+    },
+    {
+      "id": "Q27",
+      "type": "unanswerable",
+      "question": "2024 年奥运会男子百米冠军是谁？",
+      "expectedDoc": null,
+      "expectedMarker": null,
+      "recallAt5": null,
+      "retrievalRefused": true,
+      "refusalReason": "evidence_below_threshold",
+      "effectiveMode": "vector",
+      "rerankApplied": false,
+      "rewrittenQuery": "2024 年奥运会男子百米冠军是谁？",
+      "keywords": [],
+      "retrievalLatencyMs": 75,
+      "top5": [
+        {
+          "chunkId": "2137100737253953542",
+          "docId": "2137100735962107906",
+          "parentChunkId": "2137100737253953541",
+          "vecScore": 0.25680957693996975,
+          "kwScore": 0,
+          "rrfScore": 0.01639344262295082,
+          "markerHit": null
+        },
+        {
+          "chunkId": "2137100737639829507",
+          "docId": "2137100736029216769",
+          "parentChunkId": "2137100737639829506",
+          "vecScore": 0.24929230645436584,
+          "kwScore": 0,
+          "rrfScore": 0.016129032258064516,
+          "markerHit": null
+        },
+        {
+          "chunkId": "2137100735639146502",
+          "docId": "2137100735639146498",
+          "parentChunkId": "2137100735639146501",
+          "vecScore": 0.24927337467670618,
+          "kwScore": 0,
+          "rrfScore": 0.015873015873015872,
+          "markerHit": null
+        },
+        {
+          "chunkId": "2137100735769169923",
+          "docId": "2137100735706255362",
+          "parentChunkId": "2137100735769169922",
+          "vecScore": 0.2426598242939253,
+          "kwScore": 0,
+          "rrfScore": 0.015625,
+          "markerHit": null
+        },
+        {
+          "chunkId": "2137100737253953538",
+          "docId": "2137100735962107906",
+          "parentChunkId": "2137100737253953537",
+          "vecScore": 0.2339459879140946,
+          "kwScore": 0,
+          "rrfScore": 0.015384615384615385,
+          "markerHit": null
+        }
+      ],
+      "citations": [],
+      "chat": {
+        "sessionId": "2137100957358444546",
+        "refused": true,
+        "firstDeltaMs": 0,
+        "firstTokenMs": 87,
+        "totalMs": 87,
+        "status": "success",
+        "answer": "根据当前知识库中的资料，没有找到足够的相关依据来回答这个问题。",
+        "answerChars": 31,
+        "citationCount": 0,
+        "citationMarkerHit": null,
+        "promptTokens": null,
+        "completionTokens": null,
+        "totalTokens": null
+      }
+    },
+    {
+      "id": "Q28",
+      "type": "unanswerable",
+      "question": "哪种咖啡豆适合做冰美式？",
+      "expectedDoc": null,
+      "expectedMarker": null,
+      "recallAt5": null,
+      "retrievalRefused": true,
+      "refusalReason": "evidence_below_threshold",
+      "effectiveMode": "vector",
+      "rerankApplied": false,
+      "rewrittenQuery": "哪种咖啡豆适合做冰美式？",
+      "keywords": [],
+      "retrievalLatencyMs": 77,
+      "top5": [
+        {
+          "chunkId": "2137100735769169923",
+          "docId": "2137100735706255362",
+          "parentChunkId": "2137100735769169922",
+          "vecScore": 0.2805598138094747,
+          "kwScore": 0,
+          "rrfScore": 0.01639344262295082,
+          "markerHit": null
+        },
+        {
+          "chunkId": "2137100737253953540",
+          "docId": "2137100735962107906",
+          "parentChunkId": "2137100737253953539",
+          "vecScore": 0.2749033092991573,
+          "kwScore": 0,
+          "rrfScore": 0.016129032258064516,
+          "markerHit": null
+        },
+        {
+          "chunkId": "2137100736415092738",
+          "docId": "2137100735836278786",
+          "parentChunkId": "2137100736415092737",
+          "vecScore": 0.2677360022237405,
+          "kwScore": 0,
+          "rrfScore": 0.015873015873015872,
+          "markerHit": null
+        },
+        {
+          "chunkId": "2137100736415092742",
+          "docId": "2137100735836278786",
+          "parentChunkId": "2137100736415092741",
+          "vecScore": 0.25798458820168346,
+          "kwScore": 0,
+          "rrfScore": 0.015625,
+          "markerHit": null
+        },
+        {
+          "chunkId": "2137100737639829509",
+          "docId": "2137100736029216769",
+          "parentChunkId": "2137100737639829508",
+          "vecScore": 0.25719202926302576,
+          "kwScore": 0,
+          "rrfScore": 0.015384615384615385,
+          "markerHit": null
+        }
+      ],
+      "citations": [],
+      "chat": {
+        "sessionId": "2137100958075670529",
+        "refused": true,
+        "firstDeltaMs": 0,
+        "firstTokenMs": 79,
+        "totalMs": 79,
+        "status": "success",
+        "answer": "根据当前知识库中的资料，没有找到足够的相关依据来回答这个问题。",
+        "answerChars": 31,
+        "citationCount": 0,
+        "citationMarkerHit": null,
+        "promptTokens": null,
+        "completionTokens": null,
+        "totalTokens": null
+      }
+    },
+    {
+      "id": "Q29",
+      "type": "unanswerable",
+      "question": "如何用 Rust 从零实现一个操作系统内核？",
+      "expectedDoc": null,
+      "expectedMarker": null,
+      "recallAt5": null,
+      "retrievalRefused": true,
+      "refusalReason": "evidence_below_threshold",
+      "effectiveMode": "vector",
+      "rerankApplied": false,
+      "rewrittenQuery": "如何用 Rust 从零实现一个操作系统内核？",
+      "keywords": [],
+      "retrievalLatencyMs": 67,
+      "top5": [
+        {
+          "chunkId": "2137100735769169925",
+          "docId": "2137100735706255362",
+          "parentChunkId": "2137100735769169924",
+          "vecScore": 0.371278801179306,
+          "kwScore": 0,
+          "rrfScore": 0.01639344262295082,
+          "markerHit": null
+        },
+        {
+          "chunkId": "2137100737639829509",
+          "docId": "2137100736029216769",
+          "parentChunkId": "2137100737639829508",
+          "vecScore": 0.36509600517846064,
+          "kwScore": 0,
+          "rrfScore": 0.016129032258064516,
+          "markerHit": null
+        },
+        {
+          "chunkId": "2137100735639146500",
+          "docId": "2137100735639146498",
+          "parentChunkId": "2137100735639146499",
+          "vecScore": 0.36221536265894483,
+          "kwScore": 0,
+          "rrfScore": 0.015873015873015872,
+          "markerHit": null
+        },
+        {
+          "chunkId": "2137100736415092742",
+          "docId": "2137100735836278786",
+          "parentChunkId": "2137100736415092741",
+          "vecScore": 0.3559495655193097,
+          "kwScore": 0,
+          "rrfScore": 0.015625,
+          "markerHit": null
+        },
+        {
+          "chunkId": "2137100735639146502",
+          "docId": "2137100735639146498",
+          "parentChunkId": "2137100735639146501",
+          "vecScore": 0.34633792362583193,
+          "kwScore": 0,
+          "rrfScore": 0.015384615384615385,
+          "markerHit": null
+        }
+      ],
+      "citations": [],
+      "chat": {
+        "sessionId": "2137100958784507905",
+        "refused": true,
+        "firstDeltaMs": 0,
+        "firstTokenMs": 84,
+        "totalMs": 84,
+        "status": "success",
+        "answer": "根据当前知识库中的资料，没有找到足够的相关依据来回答这个问题。",
+        "answerChars": 31,
+        "citationCount": 0,
+        "citationMarkerHit": null,
+        "promptTokens": null,
+        "completionTokens": null,
+        "totalTokens": null
+      }
+    }
+  ]
+}

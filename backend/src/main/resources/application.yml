@@ -1,0 +1,160 @@
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+  tomcat:
+    # Keep multipart upload temp/work files under a stable app-owned directory
+    # instead of an OS temp directory that may be cleaned while the app runs.
+    basedir: ${KB_TOMCAT_BASEDIR:./data/tomcat}
+
+spring:
+  application:
+    name: aifrag
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://127.0.0.1:5432/aifrag}
+    username: ${DB_USERNAME:aifrag}
+    password: ${DB_PASSWORD:aifrag}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 10000
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:aifrag}
+      timeout: 3s
+      connect-timeout: 3s
+  servlet:
+    multipart:
+      max-file-size: 12MB
+      max-request-size: 13MB
+  mvc:
+    async:
+      request-timeout: 300000
+  jackson:
+    default-property-inclusion: non_null
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  type-handlers-package: com.kb.persistence.typehandler
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+    db-config:
+      id-type: assign_id
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  level:
+    root: INFO
+    com.kb: INFO
+
+kb:
+  auth:
+    # Set KB_JWT_SECRET (>= 32 bytes) for stable tokens across restarts.
+    # When empty, JwtService generates a random per-process key (no committed default secret).
+    jwt-secret: ${KB_JWT_SECRET:}
+    token-ttl-hours: 24
+    issuer: aifrag
+  storage:
+    root: ${KB_STORAGE_ROOT:./data/files}
+    max-file-bytes: ${KB_MAX_FILE_BYTES:10485760}
+  ai:
+    # Host root only: Spring AI appends /v1/chat/completions and /v1/embeddings.
+    chat-base-url: ${KB_CHAT_BASE_URL:http://127.0.0.1:11434}
+    chat-api-key: ${KB_CHAT_API_KEY:ollama}
+    chat-model: ${KB_CHAT_MODEL:qwen3.5:9b}
+    embedding-base-url: ${KB_EMBEDDING_BASE_URL:http://127.0.0.1:11434}
+    embedding-api-key: ${KB_EMBEDDING_API_KEY:ollama}
+    embedding-model: ${KB_EMBEDDING_MODEL:bge-m3:latest}
+    embedding-dim: ${KB_EMBEDDING_DIM:1024}
+    # "none" disables thinking for Qwen/Ollama; leave empty if the provider rejects it.
+    chat-reasoning-effort: ${KB_CHAT_REASONING_EFFORT:none}
+    connect-timeout-ms: 10000
+    chat-read-timeout-ms: 180000
+    embedding-read-timeout-ms: 60000
+  document:
+    max-retries: 3
+    stale-task-timeout-seconds: 300
+    retry-backoff-seconds: 30
+    retry-scan-interval-ms: 15000
+    worker-core-size: 2
+    worker-max-size: 2
+    worker-queue-capacity: 50
+    worker-timeout-seconds: 600
+    pending-resubmit-delay-seconds: 10
+    embedding:
+      batch-size: 32
+      max-batch-tokens: 6000
+      max-attempts: 4
+      backoff-millis: 1000
+    chunk:
+      parent-target-tokens: 1000
+      parent-max-tokens: 1200
+      child-target-tokens: 280
+      child-max-tokens: 350
+      child-overlap-ratio: 0.12
+  rag:
+    # vector | hybrid | hybrid-rerank
+    retrieval-mode: ${KB_RETRIEVAL_MODE:hybrid}
+    rewrite-enabled: ${KB_REWRITE_ENABLED:true}
+    keyword-extraction-enabled: ${KB_KEYWORD_EXTRACTION_ENABLED:true}
+    # heuristic | llm
+    keyword-extraction-mode: ${KB_KEYWORD_EXTRACTION_MODE:heuristic}
+    vector-top-k: 20
+    keyword-top-k: 20
+    fusion-top-k: 15
+    hnsw-ef-search: 100
+    # Untuned placeholders. Tune with eval/dataset.jsonl (see README).
+    pg-trgm-threshold: ${KB_PG_TRGM_THRESHOLD:0.01}
+    vector-min-score: ${KB_VECTOR_MIN_SCORE:0.0}
+    rerank:
+      url: ${KB_RERANK_URL:}
+      api-key: ${KB_RERANK_API_KEY:}
+      model: ${KB_RERANK_MODEL:}
+      top-n: 15
+      timeout-millis: 10000
+    evidence:
+      # vector | hybrid (vector OR keyword, separate thresholds) | rrf | rerank | none
+      mode: ${KB_EVIDENCE_MODE:hybrid}
+      vector-threshold: ${KB_EVIDENCE_VECTOR_THRESHOLD:0.50}
+      keyword-threshold: ${KB_EVIDENCE_KEYWORD_THRESHOLD:0.02}
+      rrf-threshold: ${KB_EVIDENCE_RRF_THRESHOLD:0.015}
+      rerank-threshold: ${KB_EVIDENCE_RERANK_THRESHOLD:0.30}
+    max-parents: 4
+    context-token-budget: 4000
+    prompt-token-budget: 6000
+    citation-excerpt-chars: 260
+    refusal-text: 根据当前知识库中的资料，没有找到足够的相关依据来回答这个问题。
+  chat:
+    window-size: 12
+    max-output-tokens: 1500
+    temperature: 0.2
+    sse-timeout-ms: 300000
+    heartbeat-ms: 15000
+    max-question-chars: 4000
+    memory-ttl-hours: 24
+  cors:
+    allowed-origins:
+      - http://localhost:5173
+      - http://127.0.0.1:5173
+  eval:
+    enabled: ${KB_EVAL_ENABLED:false}

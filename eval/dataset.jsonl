@@ -1,0 +1,29 @@
+{"id":"Q01","type":"answerable","question":"AIFRAG 后端默认监听哪个端口？","expectedDoc":"deploy.md","expectedMarker":"F01"}
+{"id":"Q02","type":"answerable","question":"如果 8080 端口被占用，用什么环境变量覆盖后端监听端口？","expectedDoc":"deploy.md","expectedMarker":"F02"}
+{"id":"Q03","type":"answerable","question":"Spring Boot Actuator 的健康检查路径是什么？","expectedDoc":"deploy.md","expectedMarker":"F03"}
+{"id":"Q04","type":"answerable","question":"对话接口使用什么技术以 POST 方式推送流式事件？","expectedDoc":"deploy.md","expectedMarker":"F04"}
+{"id":"Q05","type":"answerable","question":"部署在 Nginx 后面时，怎样避免 SSE 响应被缓冲？","expectedDoc":"deploy.md","expectedMarker":"F05"}
+{"id":"Q06","type":"answerable","question":"HNSW 索引初始的 m 和 ef_construction 分别是多少？","expectedDoc":"retrieval.md","expectedMarker":"F06"}
+{"id":"Q07","type":"answerable","question":"从哪个 pgvector 版本开始支持 hnsw.iterative_scan？","expectedDoc":"retrieval.md","expectedMarker":"F07"}
+{"id":"Q08","type":"answerable","question":"pg_trgm 关键词分支主要补足哪类查询？","expectedDoc":"retrieval.md","expectedMarker":"F08"}
+{"id":"Q09","type":"answerable","question":"倒数排名融合 RRF 的常数 k 是多少？","expectedDoc":"retrieval.md","expectedMarker":"F09"}
+{"id":"Q10","type":"answerable","question":"向量召回和关键词召回各取 Top 多少，融合后取 Top 多少？","expectedDoc":"retrieval.md","expectedMarker":"F09"}
+{"id":"Q11","type":"answerable","question":"父切片的初始目标大小是多少 Tokens？","expectedDoc":"chunking.md","expectedMarker":"F10"}
+{"id":"Q12","type":"answerable","question":"子切片的目标大小是多少 Tokens？","expectedDoc":"chunking.md","expectedMarker":"F11"}
+{"id":"Q13","type":"answerable","question":"子切片滑动时重叠比例大约是多少？","expectedDoc":"chunking.md","expectedMarker":"F12"}
+{"id":"Q14","type":"answerable","question":"Markdown 切片把 headingPath 保存在哪里，切片在哪些字段上有唯一约束？","expectedDoc":"chunking.md","expectedMarker":"F13"}
+{"id":"Q15","type":"answerable","question":"同一个知识库中重复上传已解析完成的文档会怎样？","expectedDoc":"async.md","expectedMarker":"F14"}
+{"id":"Q16","type":"answerable","question":"数据库怎样防止并发重复上传相同 MD5 的文件？","expectedDoc":"async.md","expectedMarker":"F15"}
+{"id":"Q17","type":"answerable","question":"解析任务的状态抢占只允许哪两个状态之间的转换？","expectedDoc":"async.md","expectedMarker":"F16"}
+{"id":"Q18","type":"answerable","question":"解析中任务默认超时多久会被恢复？","expectedDoc":"async.md","expectedMarker":"F17"}
+{"id":"Q19","type":"answerable","question":"解析失败后最多自动重试几次？","expectedDoc":"async.md","expectedMarker":"F18"}
+{"id":"Q20","type":"answerable","question":"用户登录 JWT 的默认有效期是多久？","expectedDoc":"security.md","expectedMarker":"F19"}
+{"id":"Q21","type":"answerable","question":"Redis 近期对话窗口的键格式是什么？","expectedDoc":"security.md","expectedMarker":"F20"}
+{"id":"Q22","type":"answerable","question":"Prompt 中如何防止知识库资料里的提示词注入？","expectedDoc":"security.md","expectedMarker":"F21"}
+{"id":"Q23","type":"keyword","question":"ERR_AIFRAG_4021 是什么错误？","expectedDoc":"errors.md","expectedMarker":"F22"}
+{"id":"Q24","type":"keyword","question":"ERR_AIFRAG_5003 表示什么？","expectedDoc":"errors.md","expectedMarker":"F23"}
+{"id":"Q25","type":"keyword","question":"ParentDeduplicator 的作用是什么？","expectedDoc":"errors.md","expectedMarker":"F24"}
+{"id":"Q26","type":"unanswerable","question":"今天北京天气怎么样？","expectedDoc":null,"expectedMarker":null}
+{"id":"Q27","type":"unanswerable","question":"2024 年奥运会男子百米冠军是谁？","expectedDoc":null,"expectedMarker":null}
+{"id":"Q28","type":"unanswerable","question":"哪种咖啡豆适合做冰美式？","expectedDoc":null,"expectedMarker":null}
+{"id":"Q29","type":"unanswerable","question":"如何用 Rust 从零实现一个操作系统内核？","expectedDoc":null,"expectedMarker":null}

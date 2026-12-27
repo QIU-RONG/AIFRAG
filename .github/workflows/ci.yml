@@ -1,0 +1,104 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend-unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - name: Backend unit tests (no external services)
+        working-directory: backend
+        run: mvn -B test
+
+  frontend-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install and build frontend
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+  compose-and-integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Start PostgreSQL (pgvector) + Redis via docker compose
+        run: |
+          docker compose config -q
+          docker compose up -d --wait
+          docker compose ps
+      - name: Verify pgvector >= 0.8.0 and pg_trgm
+        run: |
+          vector_version="$(docker compose exec -T postgres psql -U aifrag -d aifrag -tAc "SELECT extversion FROM pg_extension WHERE extname='vector';")"
+          trgm_version="$(docker compose exec -T postgres psql -U aifrag -d aifrag -tAc "SELECT extversion FROM pg_extension WHERE extname='pg_trgm';")"
+          echo "pgvector=${vector_version} pg_trgm=${trgm_version}"
+          test -n "$vector_version" && test -n "$trgm_version"
+          test "$(printf '%s\n' '0.8.0' "$vector_version" | sort -V | head -n1)" = "0.8.0" \
+            || { echo "pgvector must be >= 0.8.0, got ${vector_version}"; exit 1; }
+      - name: Start deterministic CI embedding server
+        run: |
+          node scripts/fake-embedding-server.mjs --port 18080 > /tmp/fake-embedding.log 2>&1 &
+          echo $! > /tmp/fake-embedding.pid
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:18080/health; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/fake-embedding.log
+          exit 1
+      - name: Backend unit + real database/Redis integration tests
+        working-directory: backend
+        env:
+          DB_URL: jdbc:postgresql://127.0.0.1:5432/aifrag
+          DB_USERNAME: aifrag
+          DB_PASSWORD: aifrag
+          REDIS_HOST: 127.0.0.1
+          REDIS_PORT: '6379'
+          REDIS_PASSWORD: aifrag
+          KB_JWT_SECRET: ci-only-jwt-secret-at-least-32-bytes-long-0123456789
+          KB_CHAT_BASE_URL: http://127.0.0.1:18080
+          KB_CHAT_API_KEY: ci
+          KB_CHAT_MODEL: fake-chat
+          KB_EMBEDDING_BASE_URL: http://127.0.0.1:18080
+          KB_EMBEDDING_API_KEY: ci
+          KB_EMBEDDING_MODEL: fake-embedding
+          KB_EMBEDDING_DIM: '1024'
+          KB_STORAGE_ROOT: ${{ github.workspace }}/backend/data/it-files
+          KB_EVAL_ENABLED: 'false'
+          JAVA_TOOL_OPTIONS: -Duser.timezone=UTC
+        run: mvn -B verify
+      - name: Dump service logs on failure
+        if: failure()
+        run: |
+          cat /tmp/fake-embedding.log || true
+          docker compose logs || true
+      - name: Stop services
+        if: always()
+        run: docker compose down -v
