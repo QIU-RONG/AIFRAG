@@ -27,3 +27,34 @@
 {"id":"Q27","type":"unanswerable","question":"2024 年奥运会男子百米冠军是谁？","expectedDoc":null,"expectedMarker":null}
 {"id":"Q28","type":"unanswerable","question":"哪种咖啡豆适合做冰美式？","expectedDoc":null,"expectedMarker":null}
 {"id":"Q29","type":"unanswerable","question":"如何用 Rust 从零实现一个操作系统内核？","expectedDoc":null,"expectedMarker":null}
+{"id":"Q30","type":"answerable","question":"后台文档工作线程池默认的核心线程数和最大线程数是多少？","expectedDoc":"operations.md","expectedMarker":"F25"}
+{"id":"Q31","type":"answerable","question":"文档任务队列默认容量是多少，队列满时文档会处于什么状态？","expectedDoc":"operations.md","expectedMarker":"F26"}
+{"id":"Q32","type":"answerable","question":"工作线程的任务超时默认是多少秒，看门狗从什么时候开始计时？","expectedDoc":"operations.md","expectedMarker":"F27"}
+{"id":"Q33","type":"answerable","question":"解析中任务的 stale-task-timeout 默认是多少秒？","expectedDoc":"operations.md","expectedMarker":"F28"}
+{"id":"Q34","type":"answerable","question":"待解析文档默认延迟多少秒会被恢复扫描补投递？","expectedDoc":"operations.md","expectedMarker":"F29"}
+{"id":"Q35","type":"answerable","question":"恢复扫描默认多久执行一次？","expectedDoc":"operations.md","expectedMarker":"F30"}
+{"id":"Q36","type":"answerable","question":"解析失败后的文档重试退避默认是多少秒？","expectedDoc":"operations.md","expectedMarker":"F31"}
+{"id":"Q37","type":"answerable","question":"Embedding 调用失败时最多尝试几次，初始退避是多少毫秒？","expectedDoc":"configuration.md","expectedMarker":"F32"}
+{"id":"Q38","type":"answerable","question":"上传文件大小的默认上限是多少 MB？","expectedDoc":"configuration.md","expectedMarker":"F33"}
+{"id":"Q39","type":"answerable","question":"上传接口允许哪些文件扩展名和编码？","expectedDoc":"configuration.md","expectedMarker":"F34"}
+{"id":"Q40","type":"keyword","question":"未设置 KB_JWT_SECRET 时 JWT 签名密钥如何处理？","expectedDoc":"configuration.md","expectedMarker":"F35"}
+{"id":"Q41","type":"keyword","question":"KB_CHAT_REASONING_EFFORT=none 有什么作用？","expectedDoc":"configuration.md","expectedMarker":"F36"}
+{"id":"Q42","type":"keyword","question":"KB_EVAL_ENABLED 的默认值是什么，开启后才能访问哪个接口？","expectedDoc":"configuration.md","expectedMarker":"F37"}
+{"id":"Q43","type":"keyword","question":"KB_TOMCAT_BASEDIR 的默认值是什么？","expectedDoc":"configuration.md","expectedMarker":"F38"}
+{"id":"Q44","type":"keyword","question":"KB_RETRIEVAL_MODE 的默认值是什么，支持哪些取值？","expectedDoc":"configuration.md","expectedMarker":"F39"}
+{"id":"Q45","type":"keyword","question":"KB_EVIDENCE_MODE 的默认值是什么？","expectedDoc":"configuration.md","expectedMarker":"F40"}
+{"id":"Q46","type":"answerable","question":"Redis 对话窗口默认保留多少条消息，TTL 是多少小时？","expectedDoc":"configuration.md","expectedMarker":"F41"}
+{"id":"Q47","type":"keyword","question":"KB_JWT_SECRET 少于 32 字节会怎样？","expectedDoc":"troubleshooting.md","expectedMarker":"F42"}
+{"id":"Q48","type":"answerable","question":"Embedding 维度不匹配时文档任务会如何记录错误？","expectedDoc":"troubleshooting.md","expectedMarker":"F43"}
+{"id":"Q49","type":"answerable","question":"跨用户访问别人的知识库或文档会返回 404 还是 403？","expectedDoc":"troubleshooting.md","expectedMarker":"F44"}
+{"id":"Q50","type":"answerable","question":"POST SSE 的第一个事件名是什么？","expectedDoc":"troubleshooting.md","expectedMarker":"F45"}
+{"id":"Q51","type":"answerable","question":"取消生成后消息状态是什么，usage 是否可能为空？","expectedDoc":"troubleshooting.md","expectedMarker":"F46"}
+{"id":"Q52","type":"answerable","question":"重新解析文档使用哪个接口？","expectedDoc":"troubleshooting.md","expectedMarker":"F47"}
+{"id":"Q53","type":"answerable","question":"自动重试达到上限后如何再次处理失败文档？","expectedDoc":"troubleshooting.md","expectedMarker":"F48"}
+{"id":"Q54","type":"keyword","question":"未配置 Reranker 时 rerankApplied 是什么值，排序保持什么顺序？","expectedDoc":"troubleshooting.md","expectedMarker":"F49"}
+{"id":"Q55","type":"answerable","question":"系统默认最多选取几个父切片进入上下文？","expectedDoc":"troubleshooting.md","expectedMarker":"F50"}
+{"id":"Q56","type":"answerable","question":"SSE 事件正常顺序是什么，失败时发送什么事件？","expectedDoc":"troubleshooting.md","expectedMarker":"F51"}
+{"id":"Q57","type":"unanswerable","question":"如何训练一个大型语言模型？","expectedDoc":null,"expectedMarker":null}
+{"id":"Q58","type":"unanswerable","question":"番茄炒蛋应该先炒蛋还是先炒番茄？","expectedDoc":null,"expectedMarker":null}
+{"id":"Q59","type":"unanswerable","question":"火星上有没有液态水海洋？","expectedDoc":null,"expectedMarker":null}
+{"id":"Q60","type":"unanswerable","question":"2025 年诺贝尔文学奖得主是谁？","expectedDoc":null,"expectedMarker":null}

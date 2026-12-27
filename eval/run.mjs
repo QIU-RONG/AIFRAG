@@ -193,6 +193,8 @@ for (const item of dataset) {
       chunkId: c.chunkId,
       docId: c.docId,
       parentChunkId: c.parentChunkId,
+      vecRank: c.vecRank,
+      kwRank: c.kwRank,
       vecScore: c.vecScore,
       kwScore: c.kwScore,
       rrfScore: c.rrfScore,
@@ -239,6 +241,7 @@ for (const item of dataset) {
 
 const answerable = results.filter((r) => r.expectedMarker)
 const unanswerable = results.filter((r) => r.type === 'unanswerable')
+const keywordOnlyHits = answerable.filter((r) => (r.top5 || []).some((c) => c.markerHit && c.kwRank != null && (c.vecRank == null || c.vecRank === 0)))
 const summary = {
   runAt: new Date().toISOString(),
   modelConfig: 'see backend config',
@@ -250,6 +253,8 @@ const summary = {
   unanswerableQuestions: unanswerable.length,
   recallAt5: mean(answerable.map((r) => (r.recallAt5 ? 1 : 0))),
   recallAt5Hits: answerable.filter((r) => r.recallAt5).length,
+  keywordOnlyMarkerHits: keywordOnlyHits.length,
+  keywordOnlyMarkerHitIds: keywordOnlyHits.map((r) => r.id),
 }
 
 if (FULL) {
@@ -285,6 +290,7 @@ const md = [
   `- Backend: ${BASE}`,
   `- Questions: ${summary.questions} (answerable ${summary.answerableQuestions}, unanswerable ${summary.unanswerableQuestions})`,
   `- Recall@5: ${summary.recallAt5Hits}/${summary.answerableQuestions} = ${(summary.recallAt5 * 100).toFixed(1)}%`,
+  `- Keyword-branch-only marker hits in top5: ${summary.keywordOnlyMarkerHits}${summary.keywordOnlyMarkerHitIds.length ? ' (' + summary.keywordOnlyMarkerHitIds.join(', ') + ')' : ''}`,
   FULL
     ? `- Refusal accuracy: ${summary.refusalCorrect}/${summary.chatCompletions} = ${(summary.refusalAccuracy * 100).toFixed(1)}%`
     : '- Refusal accuracy: not measured (use --full)',

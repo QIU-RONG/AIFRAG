@@ -10,7 +10,7 @@
 | 第 2 阶段：多轮流式对话 | 会话/消息接口、Redis 近期窗口（key 同时含 userId 与 sessionId，Redis 未命中回退数据库）、Spring MVC `SseEmitter` POST SSE、前端打字机渲染与停止按钮、归属权校验 |
 | 第 3 阶段：异步入库与基础 RAG | Markdown/TXT 上传、流式 MD5 幂等分支（完成/进行中/失败显式重试）、状态条件抢占、启动与定时恢复、失败重试上限、Markdown 结构感知父子切片、批量向量化与有限指数退避、纯向量问答与引用 |
 | 第 4 阶段：检索精度升级 | 标题路径 metadata、Hybrid 召回与 RRF、父切片去重、父切片上下文与 Prompt Token 预算、可配置 Rerank 适配器、可配置拒答策略、引用卡片与可展开定位信息 |
-| 第 5 阶段：工程收尾与评测 | 前端中断 + 后端取消感知 + 半截内容 `cancelled` 落库、全局异常、上传安全校验、29 题小样本评测集与脚本、README 与启动说明 |
+| 第 5 阶段：工程收尾与评测 | 前端中断 + 后端取消感知 + 半截内容 `cancelled` 落库、全局异常、上传安全校验、60 题小样本评测集与脚本、README 与启动说明 |
 | 可后置扩展 | PDF/Word 解析、对话摘要、对象存储、Agentic RAG 未实现（README 末尾列明） |
 
 ## 技术栈与版本核验
@@ -57,8 +57,8 @@
 ├── sql/init.sql                      # 扩展、表、索引、约束
 ├── docker-compose.yml                # PostgreSQL(pgvector) + Redis
 ├── eval/
-│   ├── fixtures/                     # 6 篇评测小知识库
-│   ├── dataset.jsonl                 # 29 题（25 可答、其中 3 题关键词型 + 4 无关）
+│   ├── fixtures/                     # 9 篇评测小知识库
+│   ├── dataset.jsonl                 # 60 题（52 可答，其中 11 题关键词型；8 无关）
 │   ├── run.mjs                       # 评测脚本
 │   └── reports/                      # 本次实际运行生成的 JSON/Markdown 报告
 ├── scripts/e2e-smoke.mjs             # 真实端到端冒烟（含权限、SSE、多轮、取消）
@@ -299,7 +299,7 @@ node scripts/e2e-smoke.mjs --base http://127.0.0.1:8080
 
 ### 评测口径
 
-`eval/run.mjs` 每次运行创建全新评测用户与知识库，上传 `eval/fixtures` 的 6 篇文档（共 32 个切片），对 `dataset.jsonl` 的 29 题（25 可答，其中 3 题关键词型；4 题无关）执行：
+`eval/run.mjs` 每次运行创建全新评测用户与知识库，上传 `eval/fixtures` 的 9 篇文档（共 48 个切片），对 `dataset.jsonl` 的 60 题（52 可答，其中 11 题关键词型；8 题无关）执行：
 
 * **Recall@5**：期望事实标记是否出现在 `/api/eval/retrieve` 返回的前 5 个原始子切片候选中。这衡量检索层召回，不受最终 Prompt/父切片去重影响。
 * **拒答正确率**：`--full` 时，统计无关题被拒答、可答题未误拒的比例；同时列出误拒/误答题号。
@@ -322,17 +322,18 @@ node eval/run.mjs --mode hybrid-rerank --full
 
 ### 实际验收记录（本次开发机，2026-12-27）
 
-> 以下为本机 29 题内部小样本结果，只支持项目内对照，不宣称普遍结论；模型为 `qwen3.5:9b`（`reasoning_effort=none`）+ `bge-m3`（1024 维，Ollama），温度 0.2。`--full` 每题使用独立新会话并先热身。
+> 以下为本机 60 题内部小样本结果，只支持项目内对照，不宣称普遍结论；模型为 `qwen3.5:9b`（`reasoning_effort=none`）+ `bge-m3`（1024 维，Ollama），温度 0.2。`--full` 每题使用独立新会话并先热身。
 
 | 对照 | Recall@5 | 拒答正确率 | 引用标记命中 | TTFT P50/P95 (ms) | 总时延 P50/P95 (ms) | Rerank |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 纯向量（full） | 25/25 | 29/29 | 25/25 | 648 / 821 | 1489 / 2766 | 未应用 |
-| 向量 + 关键词 + RRF（full） | 25/25 | 29/29 | 25/25 | 384 / 843 | 1605 / 3320 | 未应用 |
+| 纯向量（full） | 51/52 | 60/60 | 50/52 | 1882 / 2722 | 3205 / 5856 | 未应用 |
+| 向量 + 关键词 + RRF（full） | 51/52 | 60/60 | 50/52 | 1678 / 1974 | 2665 / 3860 | 未应用 |
 | 混合 + Rerank | 未运行 | 未运行 | 未运行 | — | — | 未配置真实 Reranker |
 
-* 检索-only 对照（`/api/eval/retrieve`，同一 29 题、6 文档/32 切片）：vector 与 hybrid 的 Recall@5 均为 25/25；可答题的 top1 命中/MRR 均为 25/25 / 1.0000。本小样本上**未观察到 pg_trgm 关键词分支带来的额外召回或排序增益**（hybrid 下 13 个问题抽出了关键词并有分支命中，如 `AIFRAG`、`SSE`、`RRF`、`ERR_*`、`ParentDeduplicator` 等，但前 5 名结果已被向量召回覆盖）。如实记录，不据此宣称关键词分支普遍有用或无用。
+* 检索-only 对照（`/api/eval/retrieve`，同一 60 题、9 文档/48 切片）：vector 与 hybrid 的 Recall@5 均为 51/52 = 98.1%；两者都漏检 **Q52**（“重新解析文档使用哪个接口？”，期望事实标记 F47，位于 `troubleshooting.md`）。hybrid 下 25 个问题抽出了关键词（如 `KB_JWT_SECRET`、`KB_EVAL_ENABLED`、`KB_RETRIEVAL_MODE`、`ERR_*`、`ParentDeduplicator` 等），但 `keywordOnlyMarkerHits=0`：本小样本上仍未观察到 pg_trgm 关键词分支带来的额外 top5 召回或排序增益。如实记录，不据此宣称关键词分支普遍有用或无用。
+* 失败样本 Q52 的原因排查方向：`troubleshooting.md` 的“SSE 与消息”小节把多条事实放在同一父子切片内，问题中的“重新解析”与该片段的向量/关键词匹配都较弱，且问题本身不含可抽取的代码型关键词。下一步可通过更细粒度标题/章节切分、扩充评测集或调整改写/关键词策略验证是否能修复；当前评测结果保留真实 miss，不修改期望值掩盖。
 * 延迟波动说明：本机 Ollama 模型加载/换入存在明显抖动，更早的重复运行曾出现 TTFT P95 约 30.8s（单题 Q13 达约 96s），而缓存稳定后的最终两次运行如上表（每题独立新会话、单轮问题，不做问题改写；TTFT 从服务端开始生成计时）。请以报告文件与你的硬件/缓存状态为准，不把 P50/P95 当作跨机器结论。
-* 实际报告：`eval/reports/vector-full-2026-12-27T08-18-11-384Z.json`、`eval/reports/hybrid-full-2026-12-27T08-19-08-767Z.json`、`eval/reports/vector-retrieval-2026-12-27T05-31-16-313Z.json`、`eval/reports/hybrid-retrieval-2026-12-27T05-31-09-746Z.json`（各有同名 `.md` 摘要）。
+* 实际报告：`eval/reports/vector-full-2026-12-27T13-17-40-771Z.json`、`eval/reports/hybrid-full-2026-12-27T13-20-37-116Z.json`、`eval/reports/vector-retrieval-2026-12-27T13-21-21-494Z.json`、`eval/reports/hybrid-retrieval-2026-12-27T13-21-05-131Z.json`（各有同名 `.md` 摘要）。
 * 端到端：`node scripts/e2e-smoke.mjs` → `E2E SMOKE PASSED`（MD5 秒传、跨用户 404、首事件 `citations`、回答含知识事实、历史落库、多轮改写、`AbortController` 取消后状态 `cancelled` 且半截内容落库、取消后继续提问成功）。
 * 界面：无头 Chrome（Playwright-core 驱动本机 Chrome）实际执行通过——注册、创建知识库、上传并等待解析、问答（含 8099 事实与引用卡片）、停止生成 → 已停止、刷新后历史仍在。截图见 [docs/ui-screenshot.png](docs/ui-screenshot.png)。
 * 构建与测试：`mvn test` 36/36；`mvn verify` 36 单元 + 4 集成全部通过；`npm run build` 成功（仅有大 chunk 提示）；/actuator/health 返回 UP。
