@@ -349,6 +349,8 @@ node eval/run.mjs --mode hybrid-rerank --full
 
 说明：该工作流已通过 YAML 语法校验，且集成测试在本地使用同一确定性 Embedding 服务验证通过（4/4），但本机没有 Docker，GitHub Actions 本身尚未在远端实际运行；推送到 GitHub 后即可看到第一次真实运行结果。E2E 冒烟、无头界面和真实模型评测仍需要 Ollama/OpenAI 兼容模型服务，不在 CI 第三步中。
 
+工作流使用 `actions/checkout@v7`：本仓库是 SHA-256 对象格式，`actions/checkout` 从 v6.0.3 起才修复 SHA-256 仓库的 checkout；使用旧的 `@v4` 会在 checkout 步骤报 `couldn't find remote ref <64位SHA>`。
+
 本地验证 CI 使用的确定性 Embedding 服务的命令示例（PowerShell）：
 
 ```powershell
