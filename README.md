@@ -347,7 +347,7 @@ node eval/run.mjs --mode hybrid-rerank --full
 2. `frontend-build`：Node 24，`npm ci && npm run build`。
 3. `compose-and-integration`：执行 `docker compose config -q` 和 `docker compose up -d --wait`，真实启动 `pgvector/pgvector:pg16` 与 `redis:7-alpine`，检查 `vector` 版本 ≥ 0.8.0 和 `pg_trgm`，启动 `scripts/fake-embedding-server.mjs`（仅 CI/测试用的确定性 token-hash 1024 维 Embedding 服务，无语义理解），再运行 `mvn -B verify`（36 单元 + 4 真实数据库/Redis 集成测试）。这样 CI 不需要 Ollama，但仍验证了 Compose、建表脚本、pgvector/pg_trgm、TypeHandler、异步入库与检索链路。
 
-说明：该工作流已通过 YAML 语法校验，且集成测试在本地使用同一确定性 Embedding 服务验证通过（4/4），但本机没有 Docker，GitHub Actions 本身尚未在远端实际运行；推送到 GitHub 后即可看到第一次真实运行结果。E2E 冒烟、无头界面和真实模型评测仍需要 Ollama/OpenAI 兼容模型服务，不在 CI 第三步中。
+说明：该工作流已在 GitHub Actions 远端实际运行通过（run [52113394500](https://github.com/QIU-RONG/AIFRAG/actions/runs/52113394500)，2026-12-27）：`backend-unit`、`frontend-build`、`compose-and-integration` 三个 Job 全部 success；其中 `compose-and-integration` 在本机之外的真实 Docker 环境完成了 `docker compose up -d --wait`、pgvector/pg_trgm 版本检查、确定性 Embedding 服务启动和 `mvn verify`。集成测试在本地使用同一确定性 Embedding 服务也验证通过（4/4）。E2E 冒烟、无头界面和真实模型评测仍需要 Ollama/OpenAI 兼容模型服务，不在 CI 第三步中。
 
 工作流使用 `actions/checkout@v7`：本仓库是 SHA-256 对象格式，`actions/checkout` 从 v6.0.3 起才修复 SHA-256 仓库的 checkout；使用旧的 `@v4` 会在 checkout 步骤报 `couldn't find remote ref <64位SHA>`。
 
