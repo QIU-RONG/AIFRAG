@@ -1,29 +1,42 @@
-param([string]$OutDir = "")
+param(
+    [string]$OutDir = "",
+    [ValidateSet("docker", "local")][string]$Mode = "docker",
+    [string]$PgBin = "",
+    [string]$DbHost = "",
+    [int]$DbPort = 0,
+    [string]$DbName = "",
+    [string]$DbUser = "",
+    [string]$DbPassword = "",
+    [string]$StorageRoot = ""
+)
 
-# Backup PostgreSQL (custom format) and uploaded files. Requires Docker Compose.
-# Usage: .\scripts\backup.ps1 [-OutDir backups\20261227-120000]
+# Backup PostgreSQL (custom format), uploaded files and manifest.json.
+# Wrapper around scripts/backup.mjs (Node.js 20+).
+# Docker Compose mode (default):
+#   .\scripts\backup.ps1
+# Local PostgreSQL mode:
+#   .\scripts\backup.ps1 -Mode local -PgBin "D:\PostgreSQL\bin" -DbHost 127.0.0.1 -DbPort 5432 `
+#       -DbName aifrag -DbUser aifrag -DbPassword aifrag
+# See scripts/backup.mjs --help or README "备份与恢复".
 $ErrorActionPreference = "Stop"
 $root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
+if (-not (Get-Command node -ErrorAction SilentlyContinue)) { throw "Node.js 20+ is required" }
+
+$nodeArgs = @((Join-Path $PSScriptRoot "backup.mjs"), "--mode", $Mode)
+if ($OutDir) { $nodeArgs += @("--out", $OutDir) }
+if ($PgBin) { $nodeArgs += @("--pg-bin", $PgBin) }
+if ($DbHost) { $nodeArgs += @("--db-host", $DbHost) }
+if ($DbPort -gt 0) { $nodeArgs += @("--db-port", "$DbPort") }
+if ($DbName) { $nodeArgs += @("--db-name", $DbName) }
+if ($DbUser) { $nodeArgs += @("--db-user", $DbUser) }
+if ($PSBoundParameters.ContainsKey("DbPassword")) { $nodeArgs += @("--db-password", $DbPassword) }
+if ($StorageRoot) { $nodeArgs += @("--storage-root", $StorageRoot) }
+
 Push-Location $root
 try {
-    if (-not $OutDir) { $OutDir = Join-Path "backups" (Get-Date -Format "yyyyMMdd-HHmmss") }
-    New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
-
-    & docker compose exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc -f /tmp/aifrag.dump'
-    if ($LASTEXITCODE -ne 0) { throw "pg_dump failed" }
-    & docker compose cp "postgres:/tmp/aifrag.dump" (Join-Path $OutDir "aifrag.dump")
-    if ($LASTEXITCODE -ne 0) { throw "docker compose cp failed" }
-    & docker compose exec -T postgres rm -f /tmp/aifrag.dump
-
-    $filesDir = if ($env:KB_STORAGE_ROOT) { $env:KB_STORAGE_ROOT } else { "backend\data\files" }
-    if (Test-Path -LiteralPath $filesDir) {
-        $source = (Resolve-Path -LiteralPath $filesDir).Path
-        Compress-Archive -Path (Join-Path $source "*") -DestinationPath (Join-Path $OutDir "files.zip") -Force
-        Write-Host "files archived from $source"
-    } else {
-        Write-Host "No storage directory at $filesDir; skipped uploaded files"
-    }
-    Write-Host "Backup written to $OutDir"
+    & node @nodeArgs
+    $code = $LASTEXITCODE
 } finally {
     Pop-Location
 }
+exit $code

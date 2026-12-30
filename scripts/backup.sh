@@ -1,22 +1,21 @@
 #!/usr/bin/env bash
-# Backup PostgreSQL (custom format) and uploaded files. Requires Docker Compose.
-# Usage: ./scripts/backup.sh [output_dir]
+# Backup PostgreSQL (custom format), uploaded files and manifest.json.
+# Thin wrapper around scripts/backup.mjs (Node.js 20+).
+#
+# Docker Compose mode (default):
+#   ./scripts/backup.sh
+# Local PostgreSQL mode:
+#   KB_BACKUP_MODE=local KB_PG_BIN=/path/to/postgres/bin \
+#     KB_DB_HOST=127.0.0.1 KB_DB_PORT=5432 KB_DB_NAME=aifrag KB_DB_USER=aifrag KB_DB_PASSWORD=aifrag \
+#     ./scripts/backup.sh [output_dir]
+# See scripts/backup.mjs --help or README "备份与恢复".
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-cd "$ROOT"
-OUT="${1:-backups/$(date +%Y%m%d-%H%M%S)}"
-mkdir -p "$OUT"
+command -v node >/dev/null 2>&1 || { echo "Node.js 20+ is required" >&2; exit 1; }
 
-docker compose exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc -f /tmp/aifrag.dump'
-docker compose cp postgres:/tmp/aifrag.dump "$OUT/aifrag.dump"
-docker compose exec -T postgres rm -f /tmp/aifrag.dump
-
-FILES_DIR="${KB_STORAGE_ROOT:-backend/data/files}"
-if [ -d "$FILES_DIR" ]; then
-  tar -czf "$OUT/files.tar.gz" -C "$(dirname "$FILES_DIR")" "$(basename "$FILES_DIR")"
-  echo "files archived from $FILES_DIR"
-else
-  echo "No storage directory at $FILES_DIR; skipped uploaded files"
+# Backwards compatible: a single positional argument is the output directory.
+if [ $# -eq 1 ] && [[ "$1" != --* ]]; then
+  exec node "$ROOT/scripts/backup.mjs" --out "$1"
 fi
-echo "Backup written to $OUT"
+exec node "$ROOT/scripts/backup.mjs" "$@"

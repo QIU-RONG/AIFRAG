@@ -65,6 +65,9 @@
 │   ├── e2e-smoke.mjs                 # 真实端到端冒烟（含权限、SSE、多轮、取消）
 │   ├── stress.mjs                    # 并发 SSE、取消、重复上传、队列打满与恢复
 │   ├── restart-recovery.mjs          # 崩溃重启恢复验证（prepare / verify）
+│   ├── backup.mjs / restore.mjs      # 备份/恢复核心（校验和、行数与指纹、文件 MD5 验证）
+│   ├── backup.ps1 / backup.sh        # 备份包装（docker 默认 / local 模式）
+│   ├── restore.ps1 / restore.sh      # 恢复包装（docker 默认 / local 模式）
 │   ├── fake-embedding-server.mjs     # 确定性 Embedding 服务（CI/压力测试，可设延迟）
 │   └── local_reranker.py             # 本机 ONNX Reranker 服务
 ├── stress/reports/                   # 压力、队列恢复与崩溃重启恢复的实际运行报告
@@ -431,30 +434,49 @@ cd backend; mvn verify
 
 ### 备份与恢复
 
-需要 Docker Compose（数据库在容器内）。脚本不读取或输出 `.env` 中的密钥：
+备份/恢复由 Node 核心（`scripts/backup.mjs`、`scripts/restore.mjs`，需要 Node 20+）加 PowerShell/Bash 包装组成，支持两种模式：
 
-```bash
-# Linux/macOS/WSL
-./scripts/backup.sh                        # 写入 backups/<时间戳>/
-```
+* `docker`（默认，保持原有行为）：在 Compose 的 `postgres` 容器内 `pg_dump` / `pg_restore`；上传目录取宿主机 `KB_STORAGE_ROOT`（默认 `backend/data/files`）。
+* `local`：直接调用本机 `pg_dump` / `psql` / `pg_restore` / `createdb` / `dropdb`；用 `-PgBin` / `--pg-bin`（或 `KB_PG_BIN`）指定 PostgreSQL 的 bin 目录，连接参数用 `-DbHost/-DbPort/-DbName/-DbUser/-DbPassword`（或 `KB_DB_HOST/PORT/NAME/USER/PASSWORD`）。
+
+备份写入 `backups/<时间戳>/`：`aifrag.dump`（custom format）、`files.tar.gz`（`KB_STORAGE_ROOT` 内容归档，归档内为相对路径）和 `manifest.json`（dump/归档 SHA-256、六张表行数、逐表逻辑指纹、扩展版本与数据库元数据）。不读取也不写入 `.env`、`KB_JWT_SECRET`、数据库密码等密钥。
 
 ```powershell
-# Windows PowerShell
-.\scripts\backup.ps1                       # 写入 backups\<时间戳>\
+# Docker Compose（默认）
+.\scripts\backup.ps1
+# 本机 PostgreSQL（演练实际使用的参数）
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\backup.ps1 `
+  -Mode local -OutDir backups\20261230-182500 `
+  -PgBin "D:\PostgreSQL\bin" -DbHost 127.0.0.1 -DbPort 5432 -DbName aifrag -DbUser aifrag -DbPassword aifrag `
+  -StorageRoot backend\data\files
 ```
-
-备份内容：`aifrag.dump`（PostgreSQL custom format）以及 `KB_STORAGE_ROOT`（默认 `backend/data/files`）的归档（`files.tar.gz` 或 `files.zip`）。注意 `.env` / `application-local.yml` / JWT 密钥不包含在备份内，请分别通过密码管理器保管。
-
-恢复示例（先停止后端写入，恢复数据库和上传目录后再启动）：
 
 ```bash
-docker compose cp backups/<时间戳>/aifrag.dump postgres:/tmp/aifrag.dump
-docker compose exec -T postgres sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists /tmp/aifrag.dump'
-docker compose exec -T postgres rm -f /tmp/aifrag.dump
-# 把 files.tar.gz 解压到 KB_STORAGE_ROOT（默认 backend/data/files）；Windows 把 files.zip 解压到 backend\data\files
+# Docker Compose（默认）
+./scripts/backup.sh
+# 本机 PostgreSQL（环境变量）
+KB_BACKUP_MODE=local KB_PG_BIN=/path/to/postgres/bin \
+  KB_DB_HOST=127.0.0.1 KB_DB_PORT=5432 KB_DB_NAME=aifrag KB_DB_USER=aifrag KB_DB_PASSWORD=aifrag \
+  ./scripts/backup.sh
 ```
 
-备份脚本在本机（无 Docker）只做了语法校验，未实际执行并恢复；首次使用前请在测试环境演练一次恢复。
+恢复脚本会先核对 SHA-256，恢复后比对行数与逐表指纹、扩展与 HNSW 索引/子切片向量，并逐个核对 active 文档的 `storage_path` 文件 MD5；结果写入备份目录的 `restore-report.json`，失败时非零退出：
+
+```powershell
+# 安全演练（默认目标）：local 模式恢复到新库 <源库>_restored 与 <备份目录>\restored-files，不动线上库/目录
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\restore.ps1 `
+  -BackupDir backups\20261230-182500 -Mode local `
+  -PgBin "D:\PostgreSQL\bin" -DbHost 127.0.0.1 -DbPort 5432 -DbUser aifrag -DbPassword aifrag
+# 原地恢复（先停后端）：显式指定目标库与存储目录并加 -Force（会删除已存在的目标库/非空目录）
+.\scripts\restore.ps1 -BackupDir backups\20261230-182500 -Mode local -TargetDb aifrag -TargetStorageRoot backend\data\files -Force ...
+```
+
+* Bash 包装对应 `./scripts/restore.sh backups/<时间戳>`（同样读 `KB_RESTORE_MODE`、`KB_DB_*`、`KB_PG_BIN`；参数见 `node scripts/restore.mjs --help`）。若 PowerShell 执行策略拦截，使用上面的 `powershell -NoProfile -ExecutionPolicy Bypass -File ...`，或直接 `node scripts/backup.mjs` / `node scripts/restore.mjs`。
+* **Docker 模式是原地恢复**：写入 Compose 的 `aifrag` 库并覆盖 `KB_STORAGE_ROOT`，执行前必须停止后端与其他写入连接。
+* 本机（无 Docker）已实际完成 local 模式演练：干净备份 4 用户/4 知识库/36 文档/248 切片/244 会话/488 消息 + 182 个文件 → 恢复到新库 `aifrag_restore_drill` 与新目录；校验和、行数/指纹、`vector 0.8.7`/`pg_trgm 1.6`、HNSW 有效性、124 个子切片的 1024 维向量、36 篇 active 文档文件 MD5 全部通过；随后用恢复库/恢复文件启动后端，登录、知识库/文档/历史消息/引用读取与 `/api/eval/retrieve`（Q52 的 F47 命中第 1）均通过。PowerShell 与 Bash 包装都已跑通。
+* 演练还验证了校验能发现真实漂移：首次恢复时行数/指纹一致，但有 4 篇 active 文档的文件来自此前已清理的另一 `KB_STORAGE_ROOT`，报告给出 `missing=4` 并判失败；清理这 2 个压力测试遗留用户后重新备份恢复通过。
+* 未在本机执行：Docker 模式、local 模式原地覆盖恢复（`--force`）。首次在 Docker/生产环境使用前请同样演练并查看 `restore-report.json`。数据库与文件不是同一事务快照，建议停写/停后端后备份；`.env` / `application-local.yml` / JWT 密钥不包含在备份内。
+* 详细记录与数据：[docs/backup-restore-drill.md](docs/backup-restore-drill.md)。
 
 ## 已知限制与可后置扩展
 
