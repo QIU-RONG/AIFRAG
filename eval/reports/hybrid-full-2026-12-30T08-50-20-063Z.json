@@ -1,6 +1,6 @@
 {
   "summary": {
-    "runAt": "2026-12-28T04:59:49.426Z",
+    "runAt": "2026-12-30T08:50:20.050Z",
     "modelConfig": "see backend config",
     "base": "http://127.0.0.1:8080",
     "mode": "hybrid",
@@ -20,10 +20,10 @@
     "falseAccepts": [],
     "citationMarkerHitRate": 0.9807692307692307,
     "citationMarkerHits": 51,
-    "ttftMsP50": 2406,
-    "ttftMsP95": 3301,
-    "totalLatencyMsP50": 6120,
-    "totalLatencyMsP95": 11607,
+    "ttftMsP50": 1664,
+    "ttftMsP95": 1968,
+    "totalLatencyMsP50": 3197,
+    "totalLatencyMsP95": 5037,
     "rerankApplied": false
   },
   "results": [
@@ -41,12 +41,12 @@
       "keywords": [
         "AIFRAG"
       ],
-      "retrievalLatencyMs": 408,
+      "retrievalLatencyMs": 196,
       "top5": [
         {
-          "chunkId": "2137411558269943811",
-          "docId": "2137411463327678466",
-          "parentChunkId": "2137411558269943810",
+          "chunkId": "2138195116563566594",
+          "docId": "2138195115913449474",
+          "parentChunkId": "2138195116563566593",
           "vecRank": 1,
           "kwRank": 2,
           "vecScore": 0.8171307681205177,
@@ -55,9 +55,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411558722928645",
-          "docId": "2137411463461896194",
-          "parentChunkId": "2137411558722928644",
+          "chunkId": "2138195117008162821",
+          "docId": "2138195116039278594",
+          "parentChunkId": "2138195117008162820",
           "vecRank": 3,
           "kwRank": 1,
           "vecScore": 0.4654762981194269,
@@ -66,9 +66,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411558722928643",
-          "docId": "2137411463461896194",
-          "parentChunkId": "2137411558722928642",
+          "chunkId": "2138195117008162819",
+          "docId": "2138195116039278594",
+          "parentChunkId": "2138195117008162818",
           "vecRank": 2,
           "kwRank": 3,
           "vecScore": 0.5133788343460692,
@@ -77,9 +77,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411558269943815",
-          "docId": "2137411463327678466",
-          "parentChunkId": "2137411558269943814",
+          "chunkId": "2138195116563566598",
+          "docId": "2138195115913449474",
+          "parentChunkId": "2138195116563566597",
           "vecRank": 5,
           "kwRank": 7,
           "vecScore": 0.45825137814212913,
@@ -88,9 +88,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411560404844558",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844557",
+          "chunkId": "2138195118702661647",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661646",
           "vecRank": 11,
           "kwRank": 4,
           "vecScore": 0.44136719682254566,
@@ -138,11 +138,11 @@
         }
       ],
       "chat": {
-        "sessionId": "2137411585058963457",
+        "sessionId": "2138195129599463426",
         "refused": false,
-        "firstDeltaMs": 1369,
-        "firstTokenMs": 1478,
-        "totalMs": 4018,
+        "firstDeltaMs": 1216,
+        "firstTokenMs": 1280,
+        "totalMs": 2507,
         "status": "success",
         "answer": "AIFRAG 后端默认监听 8080 端口 [1]。",
         "answerChars": 26,
@@ -165,12 +165,12 @@
       "rerankApplied": false,
       "rewrittenQuery": "如果 8080 端口被占用，用什么环境变量覆盖后端监听端口？",
       "keywords": [],
-      "retrievalLatencyMs": 382,
+      "retrievalLatencyMs": 229,
       "top5": [
         {
-          "chunkId": "2137411558269943811",
-          "docId": "2137411463327678466",
-          "parentChunkId": "2137411558269943810",
+          "chunkId": "2138195116563566594",
+          "docId": "2138195115913449474",
+          "parentChunkId": "2138195116563566593",
           "vecRank": 1,
           "kwRank": 0,
           "vecScore": 0.7666960805786183,
@@ -179,9 +179,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411558269943815",
-          "docId": "2137411463327678466",
-          "parentChunkId": "2137411558269943814",
+          "chunkId": "2138195116563566598",
+          "docId": "2138195115913449474",
+          "parentChunkId": "2138195116563566597",
           "vecRank": 2,
           "kwRank": 0,
           "vecScore": 0.5144182937920481,
@@ -190,9 +190,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411557946982405",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982404",
+          "chunkId": "2138195116165107717",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107716",
           "vecRank": 3,
           "kwRank": 0,
           "vecScore": 0.5062316369232491,
@@ -201,9 +201,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411559112998914",
-          "docId": "2137411463524810754",
-          "parentChunkId": "2137411559112998913",
+          "chunkId": "2138195117465341954",
+          "docId": "2138195116106387458",
+          "parentChunkId": "2138195117465341953",
           "vecRank": 4,
           "kwRank": 0,
           "vecScore": 0.48044362314527533,
@@ -212,9 +212,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411560404844550",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844549",
+          "chunkId": "2138195118702661639",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661638",
           "vecRank": 5,
           "kwRank": 0,
           "vecScore": 0.4604627215586675,
@@ -262,11 +262,11 @@
         }
       ],
       "chat": {
-        "sessionId": "2137411603618758657",
+        "sessionId": "2138195141179936769",
         "refused": false,
-        "firstDeltaMs": 2720,
-        "firstTokenMs": 2848,
-        "totalMs": 5991,
+        "firstDeltaMs": 1800,
+        "firstTokenMs": 1909,
+        "totalMs": 3359,
         "status": "success",
         "answer": "如果 8080 端口被占用，可以通过环境变量 `SERVER_PORT` 覆盖后端监听端口 [1]。",
         "answerChars": 50,
@@ -289,12 +289,12 @@
       "rerankApplied": false,
       "rewrittenQuery": "Spring Boot Actuator 的健康检查路径是什么？",
       "keywords": [],
-      "retrievalLatencyMs": 398,
+      "retrievalLatencyMs": 234,
       "top5": [
         {
-          "chunkId": "2137411558269943813",
-          "docId": "2137411463327678466",
-          "parentChunkId": "2137411558269943812",
+          "chunkId": "2138195116563566596",
+          "docId": "2138195115913449474",
+          "parentChunkId": "2138195116563566595",
           "vecRank": 1,
           "kwRank": 0,
           "vecScore": 0.8168511071916044,
@@ -303,9 +303,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411559565983749",
-          "docId": "2137411463654834177",
-          "parentChunkId": "2137411559565983748",
+          "chunkId": "2138195117859606533",
+          "docId": "2138195116165107720",
+          "parentChunkId": "2138195117859606532",
           "vecRank": 2,
           "kwRank": 0,
           "vecScore": 0.451151142004648,
@@ -314,9 +314,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411557946982405",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982404",
+          "chunkId": "2138195116165107717",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107716",
           "vecRank": 3,
           "kwRank": 0,
           "vecScore": 0.4178487311511483,
@@ -325,9 +325,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411560404844550",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844549",
+          "chunkId": "2138195118702661639",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661638",
           "vecRank": 4,
           "kwRank": 0,
           "vecScore": 0.41348002907991543,
@@ -336,9 +336,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411560404844564",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844563",
+          "chunkId": "2138195118702661653",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661652",
           "vecRank": 5,
           "kwRank": 0,
           "vecScore": 0.39967174533942673,
@@ -387,11 +387,11 @@
         }
       ],
       "chat": {
-        "sessionId": "2137411630550384642",
+        "sessionId": "2138195156354928642",
         "refused": false,
-        "firstDeltaMs": 2142,
-        "firstTokenMs": 2262,
-        "totalMs": 4651,
+        "firstDeltaMs": 1722,
+        "firstTokenMs": 1813,
+        "totalMs": 3404,
         "status": "success",
         "answer": "Spring Boot Actuator 暴露的健康检查路径是 /actuator/health [1]。",
         "answerChars": 53,
@@ -416,12 +416,12 @@
       "keywords": [
         "POST"
       ],
-      "retrievalLatencyMs": 358,
+      "retrievalLatencyMs": 244,
       "top5": [
         {
-          "chunkId": "2137411558269943815",
-          "docId": "2137411463327678466",
-          "parentChunkId": "2137411558269943814",
+          "chunkId": "2138195116563566598",
+          "docId": "2138195115913449474",
+          "parentChunkId": "2138195116563566597",
           "vecRank": 1,
           "kwRank": 4,
           "vecScore": 0.6602794094475813,
@@ -430,9 +430,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411560404844556",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844555",
+          "chunkId": "2138195118702661645",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661644",
           "vecRank": 3,
           "kwRank": 2,
           "vecScore": 0.4575145143305617,
@@ -441,9 +441,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411560404844558",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844557",
+          "chunkId": "2138195118702661647",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661646",
           "vecRank": 5,
           "kwRank": 1,
           "vecScore": 0.4423636083819449,
@@ -452,9 +452,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411560404844552",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844551",
+          "chunkId": "2138195118702661641",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661640",
           "vecRank": 7,
           "kwRank": 3,
           "vecScore": 0.4361914871994479,
@@ -463,9 +463,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411559826030597",
-          "docId": "2137411463784857601",
-          "parentChunkId": "2137411559826030596",
+          "chunkId": "2138195118119653381",
+          "docId": "2138195116299325441",
+          "parentChunkId": "2138195118119653380",
           "vecRank": 2,
           "kwRank": 9,
           "vecScore": 0.5277172360084084,
@@ -516,11 +516,11 @@
         }
       ],
       "chat": {
-        "sessionId": "2137411652570480642",
+        "sessionId": "2138195171764801537",
         "refused": false,
-        "firstDeltaMs": 1968,
-        "firstTokenMs": 2089,
-        "totalMs": 8818,
+        "firstDeltaMs": 1698,
+        "firstTokenMs": 1762,
+        "totalMs": 3274,
         "status": "success",
         "answer": "对话接口使用 Spring MVC 的 SseEmitter，以 POST 加 text/event-stream 的方式推送事件 [1]。",
         "answerChars": 70,
@@ -545,12 +545,12 @@
       "keywords": [
         "SSE"
       ],
-      "retrievalLatencyMs": 509,
+      "retrievalLatencyMs": 272,
       "top5": [
         {
-          "chunkId": "2137411560404844554",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844553",
+          "chunkId": "2138195118702661643",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661642",
           "vecRank": 3,
           "kwRank": 1,
           "vecScore": 0.5646349436992941,
@@ -559,9 +559,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411560404844564",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844563",
+          "chunkId": "2138195118702661653",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661652",
           "vecRank": 2,
           "kwRank": 2,
           "vecScore": 0.5681855495696031,
@@ -570,9 +570,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411558269943815",
-          "docId": "2137411463327678466",
-          "parentChunkId": "2137411558269943814",
+          "chunkId": "2138195116563566598",
+          "docId": "2138195115913449474",
+          "parentChunkId": "2138195116563566597",
           "vecRank": 1,
           "kwRank": 6,
           "vecScore": 0.6924266999435971,
@@ -581,9 +581,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411560404844558",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844557",
+          "chunkId": "2138195118702661647",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661646",
           "vecRank": 4,
           "kwRank": 3,
           "vecScore": 0.5344774573995609,
@@ -592,9 +592,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411560404844556",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844555",
+          "chunkId": "2138195118702661645",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661644",
           "vecRank": 5,
           "kwRank": 4,
           "vecScore": 0.5341272635357956,
@@ -645,11 +645,11 @@
         }
       ],
       "chat": {
-        "sessionId": "2137411691787223042",
+        "sessionId": "2138195186730078209",
         "refused": false,
-        "firstDeltaMs": 2028,
-        "firstTokenMs": 2148,
-        "totalMs": 10445,
+        "firstDeltaMs": 1451,
+        "firstTokenMs": 1514,
+        "totalMs": 4804,
         "status": "success",
         "answer": "部署在 Nginx 反向代理之后时，需要设置 `X-Accel-Buffering: no` 并关闭 `proxy_buffering`，以避免 SSE 响应被代理缓冲 [3]。",
         "answerChars": 89,
@@ -675,12 +675,12 @@
         "ef_construction",
         "HNSW"
       ],
-      "retrievalLatencyMs": 474,
+      "retrievalLatencyMs": 193,
       "top5": [
         {
-          "chunkId": "2137411559565983747",
-          "docId": "2137411463654834177",
-          "parentChunkId": "2137411559565983746",
+          "chunkId": "2138195117859606531",
+          "docId": "2138195116165107720",
+          "parentChunkId": "2138195117859606530",
           "vecRank": 1,
           "kwRank": 1,
           "vecScore": 0.678833192065346,
@@ -689,9 +689,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411560404844552",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844551",
+          "chunkId": "2138195118702661641",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661640",
           "vecRank": 3,
           "kwRank": 3,
           "vecScore": 0.4100414070622913,
@@ -700,9 +700,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411560404844564",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844563",
+          "chunkId": "2138195118702661653",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661652",
           "vecRank": 5,
           "kwRank": 2,
           "vecScore": 0.4004021525023488,
@@ -711,9 +711,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411557946982405",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982404",
+          "chunkId": "2138195116165107717",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107716",
           "vecRank": 6,
           "kwRank": 6,
           "vecScore": 0.3956282790566934,
@@ -722,9 +722,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411560404844546",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844545",
+          "chunkId": "2138195118702661635",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661634",
           "vecRank": 10,
           "kwRank": 4,
           "vecScore": 0.38648318841553486,
@@ -774,11 +774,11 @@
         }
       ],
       "chat": {
-        "sessionId": "2137411737681297410",
+        "sessionId": "2138195207764512769",
         "refused": false,
-        "firstDeltaMs": 2370,
-        "firstTokenMs": 2484,
-        "totalMs": 6385,
+        "firstDeltaMs": 1710,
+        "firstTokenMs": 1763,
+        "totalMs": 4126,
         "status": "success",
         "answer": "向量索引使用 pgvector 的 HNSW，余弦距离操作符类为 vector_cosine_ops，初始参数 m = 16、ef_construction = 64 [1]。",
         "answerChars": 88,
@@ -804,12 +804,12 @@
         "hnsw.iterative_scan",
         "iterative_scan"
       ],
-      "retrievalLatencyMs": 287,
+      "retrievalLatencyMs": 236,
       "top5": [
         {
-          "chunkId": "2137411559565983749",
-          "docId": "2137411463654834177",
-          "parentChunkId": "2137411559565983748",
+          "chunkId": "2138195117859606533",
+          "docId": "2138195116165107720",
+          "parentChunkId": "2138195117859606532",
           "vecRank": 1,
           "kwRank": 1,
           "vecScore": 0.7333776752287237,
@@ -818,9 +818,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411559565983747",
-          "docId": "2137411463654834177",
-          "parentChunkId": "2137411559565983746",
+          "chunkId": "2138195117859606531",
+          "docId": "2138195116165107720",
+          "parentChunkId": "2138195117859606530",
           "vecRank": 2,
           "kwRank": 2,
           "vecScore": 0.5696178584152858,
@@ -829,9 +829,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411559112998916",
-          "docId": "2137411463524810754",
-          "parentChunkId": "2137411559112998915",
+          "chunkId": "2138195117465341956",
+          "docId": "2138195116106387458",
+          "parentChunkId": "2138195117465341955",
           "vecRank": 4,
           "kwRank": 3,
           "vecScore": 0.4533812570400544,
@@ -840,9 +840,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411560404844558",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844557",
+          "chunkId": "2138195118702661647",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661646",
           "vecRank": 9,
           "kwRank": 6,
           "vecScore": 0.41815261081524135,
@@ -851,9 +851,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411558722928647",
-          "docId": "2137411463461896194",
-          "parentChunkId": "2137411558722928646",
+          "chunkId": "2138195117008162823",
+          "docId": "2138195116039278594",
+          "parentChunkId": "2138195117008162822",
           "vecRank": 3,
           "kwRank": 17,
           "vecScore": 0.4545047987688067,
@@ -902,19 +902,19 @@
         }
       ],
       "chat": {
-        "sessionId": "2137411765716025346",
+        "sessionId": "2138195226122981378",
         "refused": false,
-        "firstDeltaMs": 2191,
-        "firstTokenMs": 2293,
-        "totalMs": 11178,
+        "firstDeltaMs": 1748,
+        "firstTokenMs": 1856,
+        "totalMs": 4570,
         "status": "success",
-        "answer": "根据当前知识库资料，在带知识库过滤条件的 HNSW 查询中，使用 `hnsw.iterative_scan = relaxed_order` 降低漏召回风险，该参数需要 pgvector 0.8.0 或更高版本 [1]。",
-        "answerChars": 110,
+        "answer": "在带知识库过滤条件的 HNSW 查询中，使用 `hnsw.iterative_scan = relaxed_order` 降低漏召回风险；该参数需要 pgvector 0.8.0 或更高版本 [1]。",
+        "answerChars": 100,
         "citationCount": 4,
         "citationMarkerHit": true,
         "promptTokens": 711,
-        "completionTokens": 54,
-        "totalTokens": 765
+        "completionTokens": 49,
+        "totalTokens": 760
       }
     },
     {
@@ -931,12 +931,12 @@
       "keywords": [
         "pg_trgm"
       ],
-      "retrievalLatencyMs": 357,
+      "retrievalLatencyMs": 233,
       "top5": [
         {
-          "chunkId": "2137411559565983753",
-          "docId": "2137411463654834177",
-          "parentChunkId": "2137411559565983752",
+          "chunkId": "2138195117859606537",
+          "docId": "2138195116165107720",
+          "parentChunkId": "2138195117859606536",
           "vecRank": 1,
           "kwRank": 1,
           "vecScore": 0.7661848943013133,
@@ -945,9 +945,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411559565983751",
-          "docId": "2137411463654834177",
-          "parentChunkId": "2137411559565983750",
+          "chunkId": "2138195117859606535",
+          "docId": "2138195116165107720",
+          "parentChunkId": "2138195117859606534",
           "vecRank": 3,
           "kwRank": 2,
           "vecScore": 0.48405763886984854,
@@ -956,9 +956,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411559565983749",
-          "docId": "2137411463654834177",
-          "parentChunkId": "2137411559565983748",
+          "chunkId": "2138195117859606533",
+          "docId": "2138195116165107720",
+          "parentChunkId": "2138195117859606532",
           "vecRank": 2,
           "kwRank": 4,
           "vecScore": 0.5139039498282069,
@@ -967,9 +967,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411559565983747",
-          "docId": "2137411463654834177",
-          "parentChunkId": "2137411559565983746",
+          "chunkId": "2138195117859606531",
+          "docId": "2138195116165107720",
+          "parentChunkId": "2138195117859606530",
           "vecRank": 4,
           "kwRank": 5,
           "vecScore": 0.48146062536861234,
@@ -978,9 +978,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411560404844556",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844555",
+          "chunkId": "2138195118702661645",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661644",
           "vecRank": 10,
           "kwRank": 11,
           "vecScore": 0.38044294585157734,
@@ -1028,11 +1028,11 @@
         }
       ],
       "chat": {
-        "sessionId": "2137411814185402370",
+        "sessionId": "2138195246406635521",
         "refused": false,
-        "firstDeltaMs": 2123,
-        "firstTokenMs": 2250,
-        "totalMs": 4984,
+        "firstDeltaMs": 1341,
+        "firstTokenMs": 1451,
+        "totalMs": 3026,
         "status": "success",
         "answer": "根据参考资料，pg_trgm 关键词分支主要补足专有名词、类名、代码符号和报错码的查询 [1]。",
         "answerChars": 48,
@@ -1057,12 +1057,12 @@
       "keywords": [
         "RRF"
       ],
-      "retrievalLatencyMs": 319,
+      "retrievalLatencyMs": 258,
       "top5": [
         {
-          "chunkId": "2137411559565983751",
-          "docId": "2137411463654834177",
-          "parentChunkId": "2137411559565983750",
+          "chunkId": "2138195117859606535",
+          "docId": "2138195116165107720",
+          "parentChunkId": "2138195117859606534",
           "vecRank": 1,
           "kwRank": 2,
           "vecScore": 0.7558198134577598,
@@ -1071,9 +1071,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411560404844560",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844559",
+          "chunkId": "2138195118702661649",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661648",
           "vecRank": 3,
           "kwRank": 1,
           "vecScore": 0.47048062086113707,
@@ -1082,9 +1082,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411557946982407",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982406",
+          "chunkId": "2138195116165107719",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107718",
           "vecRank": 2,
           "kwRank": 7,
           "vecScore": 0.48194821915851016,
@@ -1093,9 +1093,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411559565983749",
-          "docId": "2137411463654834177",
-          "parentChunkId": "2137411559565983748",
+          "chunkId": "2138195117859606533",
+          "docId": "2138195116165107720",
+          "parentChunkId": "2138195117859606532",
           "vecRank": 4,
           "kwRank": 6,
           "vecScore": 0.41780561290189056,
@@ -1104,9 +1104,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411559112998916",
-          "docId": "2137411463524810754",
-          "parentChunkId": "2137411559112998915",
+          "chunkId": "2138195117465341956",
+          "docId": "2138195116106387458",
+          "parentChunkId": "2138195117465341955",
           "vecRank": 8,
           "kwRank": 8,
           "vecScore": 0.39001610219580196,
@@ -1155,11 +1155,11 @@
         }
       ],
       "chat": {
-        "sessionId": "2137411836524265474",
+        "sessionId": "2138195260231061505",
         "refused": false,
-        "firstDeltaMs": 2338,
-        "firstTokenMs": 2439,
-        "totalMs": 7652,
+        "firstDeltaMs": 1670,
+        "firstTokenMs": 1777,
+        "totalMs": 2851,
         "status": "success",
         "answer": "倒数排名融合 RRF 的常数 k 取 60 [1]。",
         "answerChars": 26,
@@ -1182,12 +1182,12 @@
       "rerankApplied": false,
       "rewrittenQuery": "向量召回和关键词召回各取 Top 多少，融合后取 Top 多少？",
       "keywords": [],
-      "retrievalLatencyMs": 347,
+      "retrievalLatencyMs": 239,
       "top5": [
         {
-          "chunkId": "2137411559565983751",
-          "docId": "2137411463654834177",
-          "parentChunkId": "2137411559565983750",
+          "chunkId": "2138195117859606535",
+          "docId": "2138195116165107720",
+          "parentChunkId": "2138195117859606534",
           "vecRank": 1,
           "kwRank": 0,
           "vecScore": 0.6799354720269508,
@@ -1196,9 +1196,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411559565983753",
-          "docId": "2137411463654834177",
-          "parentChunkId": "2137411559565983752",
+          "chunkId": "2138195117859606537",
+          "docId": "2138195116165107720",
+          "parentChunkId": "2138195117859606536",
           "vecRank": 2,
           "kwRank": 0,
           "vecScore": 0.5641184968807145,
@@ -1207,9 +1207,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411557946982407",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982406",
+          "chunkId": "2138195116165107719",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107718",
           "vecRank": 3,
           "kwRank": 0,
           "vecScore": 0.5080404877662803,
@@ -1218,9 +1218,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411559565983749",
-          "docId": "2137411463654834177",
-          "parentChunkId": "2137411559565983748",
+          "chunkId": "2138195117859606533",
+          "docId": "2138195116165107720",
+          "parentChunkId": "2138195117859606532",
           "vecRank": 4,
           "kwRank": 0,
           "vecScore": 0.5056994276343798,
@@ -1229,9 +1229,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411462929219590",
-          "docId": "2137411462929219586",
-          "parentChunkId": "2137411462929219589",
+          "chunkId": "2138195115653402629",
+          "docId": "2138195115653402625",
+          "parentChunkId": "2138195115653402628",
           "vecRank": 5,
           "kwRank": 0,
           "vecScore": 0.4881618640133394,
@@ -1279,11 +1279,11 @@
         }
       ],
       "chat": {
-        "sessionId": "2137411870200332289",
+        "sessionId": "2138195273275346945",
         "refused": false,
-        "firstDeltaMs": 3078,
-        "firstTokenMs": 3180,
-        "totalMs": 9117,
+        "firstDeltaMs": 1362,
+        "firstTokenMs": 1467,
+        "totalMs": 2969,
         "status": "success",
         "answer": "向量召回与关键词召回各取 Top 20，经 RRF 融合后取 Top 15 [1]。",
         "answerChars": 42,
@@ -1306,12 +1306,12 @@
       "rerankApplied": false,
       "rewrittenQuery": "父切片的初始目标大小是多少 Tokens？",
       "keywords": [],
-      "retrievalLatencyMs": 321,
+      "retrievalLatencyMs": 240,
       "top5": [
         {
-          "chunkId": "2137411463063437316",
-          "docId": "2137411463063437314",
-          "parentChunkId": "2137411463063437315",
+          "chunkId": "2138195115720511492",
+          "docId": "2138195115720511490",
+          "parentChunkId": "2138195115720511491",
           "vecRank": 1,
           "kwRank": 0,
           "vecScore": 0.7637812851909331,
@@ -1320,9 +1320,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411560404844562",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844561",
+          "chunkId": "2138195118702661651",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661650",
           "vecRank": 2,
           "kwRank": 0,
           "vecScore": 0.5810600092470821,
@@ -1331,9 +1331,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411463063437318",
-          "docId": "2137411463063437314",
-          "parentChunkId": "2137411463063437317",
+          "chunkId": "2138195115720511494",
+          "docId": "2138195115720511490",
+          "parentChunkId": "2138195115720511493",
           "vecRank": 3,
           "kwRank": 0,
           "vecScore": 0.5232210616939892,
@@ -1342,9 +1342,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411558722928647",
-          "docId": "2137411463461896194",
-          "parentChunkId": "2137411558722928646",
+          "chunkId": "2138195117008162823",
+          "docId": "2138195116039278594",
+          "parentChunkId": "2138195117008162822",
           "vecRank": 4,
           "kwRank": 0,
           "vecScore": 0.5163576832709524,
@@ -1353,9 +1353,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411557946982403",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982402",
+          "chunkId": "2138195116165107715",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107714",
           "vecRank": 5,
           "kwRank": 0,
           "vecScore": 0.4455766146688236,
@@ -1404,11 +1404,11 @@
         }
       ],
       "chat": {
-        "sessionId": "2137411909861670914",
+        "sessionId": "2138195286848114689",
         "refused": false,
-        "firstDeltaMs": 2888,
-        "firstTokenMs": 2995,
-        "totalMs": 8127,
+        "firstDeltaMs": 1401,
+        "firstTokenMs": 1499,
+        "totalMs": 3454,
         "status": "success",
         "answer": "父切片的初始目标约为 800 到 1200 Tokens [1]。",
         "answerChars": 33,
@@ -1431,12 +1431,12 @@
       "rerankApplied": false,
       "rewrittenQuery": "子切片的目标大小是多少 Tokens？",
       "keywords": [],
-      "retrievalLatencyMs": 308,
+      "retrievalLatencyMs": 217,
       "top5": [
         {
-          "chunkId": "2137411463063437316",
-          "docId": "2137411463063437314",
-          "parentChunkId": "2137411463063437315",
+          "chunkId": "2138195115720511492",
+          "docId": "2138195115720511490",
+          "parentChunkId": "2138195115720511491",
           "vecRank": 1,
           "kwRank": 0,
           "vecScore": 0.7249483525876983,
@@ -1445,9 +1445,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411560404844562",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844561",
+          "chunkId": "2138195118702661651",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661650",
           "vecRank": 2,
           "kwRank": 0,
           "vecScore": 0.4806931706939159,
@@ -1456,9 +1456,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411463063437318",
-          "docId": "2137411463063437314",
-          "parentChunkId": "2137411463063437317",
+          "chunkId": "2138195115720511494",
+          "docId": "2138195115720511490",
+          "parentChunkId": "2138195115720511493",
           "vecRank": 3,
           "kwRank": 0,
           "vecScore": 0.46211347661377467,
@@ -1467,9 +1467,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411559112998914",
-          "docId": "2137411463524810754",
-          "parentChunkId": "2137411559112998913",
+          "chunkId": "2138195117465341954",
+          "docId": "2138195116106387458",
+          "parentChunkId": "2138195117465341953",
           "vecRank": 4,
           "kwRank": 0,
           "vecScore": 0.45611640026266653,
@@ -1478,9 +1478,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411558722928647",
-          "docId": "2137411463461896194",
-          "parentChunkId": "2137411558722928646",
+          "chunkId": "2138195117008162823",
+          "docId": "2138195116039278594",
+          "parentChunkId": "2138195117008162822",
           "vecRank": 5,
           "kwRank": 0,
           "vecScore": 0.45098185539246893,
@@ -1529,19 +1529,19 @@
         }
       ],
       "chat": {
-        "sessionId": "2137411945286762497",
+        "sessionId": "2138195302367039489",
         "refused": false,
-        "firstDeltaMs": 2482,
-        "firstTokenMs": 2571,
-        "totalMs": 6439,
+        "firstDeltaMs": 1535,
+        "firstTokenMs": 1629,
+        "totalMs": 2876,
         "status": "success",
-        "answer": "根据当前知识库资料，子切片的目标大小约为 200 到 350 Tokens [1]。",
-        "answerChars": 42,
+        "answer": "根据参考资料，子切片的目标大小约为 200 到 350 Tokens [1]。",
+        "answerChars": 39,
         "citationCount": 4,
         "citationMarkerHit": true,
         "promptTokens": 709,
-        "completionTokens": 26,
-        "totalTokens": 735
+        "completionTokens": 24,
+        "totalTokens": 733
       }
     },
     {
@@ -1556,12 +1556,12 @@
       "rerankApplied": false,
       "rewrittenQuery": "子切片滑动时重叠比例大约是多少？",
       "keywords": [],
-      "retrievalLatencyMs": 335,
+      "retrievalLatencyMs": 226,
       "top5": [
         {
-          "chunkId": "2137411463063437316",
-          "docId": "2137411463063437314",
-          "parentChunkId": "2137411463063437315",
+          "chunkId": "2138195115720511492",
+          "docId": "2138195115720511490",
+          "parentChunkId": "2138195115720511491",
           "vecRank": 1,
           "kwRank": 0,
           "vecScore": 0.7301357000662426,
@@ -1570,9 +1570,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411560404844562",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844561",
+          "chunkId": "2138195118702661651",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661650",
           "vecRank": 2,
           "kwRank": 0,
           "vecScore": 0.5115267870581603,
@@ -1581,9 +1581,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411558722928647",
-          "docId": "2137411463461896194",
-          "parentChunkId": "2137411558722928646",
+          "chunkId": "2138195117008162823",
+          "docId": "2138195116039278594",
+          "parentChunkId": "2138195117008162822",
           "vecRank": 3,
           "kwRank": 0,
           "vecScore": 0.5000240504727413,
@@ -1592,9 +1592,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411463063437318",
-          "docId": "2137411463063437314",
-          "parentChunkId": "2137411463063437317",
+          "chunkId": "2138195115720511494",
+          "docId": "2138195115720511490",
+          "parentChunkId": "2138195115720511493",
           "vecRank": 4,
           "kwRank": 0,
           "vecScore": 0.4902034425250743,
@@ -1603,9 +1603,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411559565983751",
-          "docId": "2137411463654834177",
-          "parentChunkId": "2137411559565983750",
+          "chunkId": "2138195117859606535",
+          "docId": "2138195116165107720",
+          "parentChunkId": "2138195117859606534",
           "vecRank": 5,
           "kwRank": 0,
           "vecScore": 0.42751327589075794,
@@ -1654,11 +1654,11 @@
         }
       ],
       "chat": {
-        "sessionId": "2137411973787058177",
+        "sessionId": "2138195315461656577",
         "refused": false,
-        "firstDeltaMs": 2997,
-        "firstTokenMs": 3095,
-        "totalMs": 9101,
+        "firstDeltaMs": 1404,
+        "firstTokenMs": 1491,
+        "totalMs": 2797,
         "status": "success",
         "answer": "子切片以 10% 到 15% 的重叠比例滑动切分 [1]。",
         "answerChars": 29,
@@ -1683,12 +1683,12 @@
       "keywords": [
         "headingPath"
       ],
-      "retrievalLatencyMs": 362,
+      "retrievalLatencyMs": 226,
       "top5": [
         {
-          "chunkId": "2137411463063437318",
-          "docId": "2137411463063437314",
-          "parentChunkId": "2137411463063437317",
+          "chunkId": "2138195115720511494",
+          "docId": "2138195115720511490",
+          "parentChunkId": "2138195115720511493",
           "vecRank": 1,
           "kwRank": 1,
           "vecScore": 0.6634023590801088,
@@ -1697,9 +1697,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411558269943813",
-          "docId": "2137411463327678466",
-          "parentChunkId": "2137411558269943812",
+          "chunkId": "2138195116563566596",
+          "docId": "2138195115913449474",
+          "parentChunkId": "2138195116563566595",
           "vecRank": 5,
           "kwRank": 2,
           "vecScore": 0.445587323431074,
@@ -1708,9 +1708,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411462929219588",
-          "docId": "2137411462929219586",
-          "parentChunkId": "2137411462929219587",
+          "chunkId": "2138195115653402627",
+          "docId": "2138195115653402625",
+          "parentChunkId": "2138195115653402626",
           "vecRank": 10,
           "kwRank": 5,
           "vecScore": 0.41910028852820935,
@@ -1719,9 +1719,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411557946982403",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982402",
+          "chunkId": "2138195116165107715",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107714",
           "vecRank": 9,
           "kwRank": 6,
           "vecScore": 0.4208138897945487,
@@ -1730,9 +1730,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411560404844548",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844547",
+          "chunkId": "2138195118702661637",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661636",
           "vecRank": 13,
           "kwRank": 4,
           "vecScore": 0.393723467915003,
@@ -1780,11 +1780,11 @@
         }
       ],
       "chat": {
-        "sessionId": "2137412013528088578",
+        "sessionId": "2138195328208146433",
         "refused": false,
-        "firstDeltaMs": 2999,
-        "firstTokenMs": 3121,
-        "totalMs": 10104,
+        "firstDeltaMs": 1691,
+        "firstTokenMs": 1803,
+        "totalMs": 3692,
         "status": "success",
         "answer": "Markdown 按标题层级切分，并在 metadata 中保存 headingPath [1]。每个切片在 doc_id 加 chunk_index 上有唯一约束 [1]。",
         "answerChars": 87,
@@ -1807,12 +1807,12 @@
       "rerankApplied": false,
       "rewrittenQuery": "同一个知识库中重复上传已解析完成的文档会怎样？",
       "keywords": [],
-      "retrievalLatencyMs": 370,
+      "retrievalLatencyMs": 242,
       "top5": [
         {
-          "chunkId": "2137411462929219588",
-          "docId": "2137411462929219586",
-          "parentChunkId": "2137411462929219587",
+          "chunkId": "2138195115653402627",
+          "docId": "2138195115653402625",
+          "parentChunkId": "2138195115653402626",
           "vecRank": 1,
           "kwRank": 0,
           "vecScore": 0.6825928309676353,
@@ -1821,9 +1821,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411560404844550",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844549",
+          "chunkId": "2138195118702661639",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661638",
           "vecRank": 2,
           "kwRank": 0,
           "vecScore": 0.5820261978053858,
@@ -1832,9 +1832,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411559112998916",
-          "docId": "2137411463524810754",
-          "parentChunkId": "2137411559112998915",
+          "chunkId": "2138195117465341956",
+          "docId": "2138195116106387458",
+          "parentChunkId": "2138195117465341955",
           "vecRank": 3,
           "kwRank": 0,
           "vecScore": 0.5493301388409914,
@@ -1843,9 +1843,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411462929219590",
-          "docId": "2137411462929219586",
-          "parentChunkId": "2137411462929219589",
+          "chunkId": "2138195115653402629",
+          "docId": "2138195115653402625",
+          "parentChunkId": "2138195115653402628",
           "vecRank": 4,
           "kwRank": 0,
           "vecScore": 0.5424419621744344,
@@ -1854,9 +1854,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411559826030595",
-          "docId": "2137411463784857601",
-          "parentChunkId": "2137411559826030594",
+          "chunkId": "2138195118119653379",
+          "docId": "2138195116299325441",
+          "parentChunkId": "2138195118119653378",
           "vecRank": 5,
           "kwRank": 0,
           "vecScore": 0.5397543803715686,
@@ -1905,19 +1905,19 @@
         }
       ],
       "chat": {
-        "sessionId": "2137412057568280578",
+        "sessionId": "2138195344792424450",
         "refused": false,
-        "firstDeltaMs": 2827,
-        "firstTokenMs": 2929,
-        "totalMs": 15221,
+        "firstDeltaMs": 1621,
+        "firstTokenMs": 1722,
+        "totalMs": 6424,
         "status": "success",
-        "answer": "在同一个知识库未删除文档范围内，如果上传的文档 MD5 已存在且解析完成，系统会直接返回已有文档，不重复调用 Embedding[1]。此外，数据库通过部分唯一索引（kb_id 加 file_md5）且限定 deleted = 0 来防止并发重复上传[1]。",
-        "answerChars": 129,
+        "answer": "在同一个知识库未删除文档范围内，如果重复上传的文档其 MD5 已存在且解析完成，系统会直接返回已有文档，不重复调用 Embedding[1]。此外，数据库通过部分唯一索引（kb_id 加 file_md5）且限定 deleted = 0 来防止并发重复上传[1]。",
+        "answerChars": 132,
         "citationCount": 4,
         "citationMarkerHit": true,
         "promptTokens": 791,
-        "completionTokens": 70,
-        "totalTokens": 861
+        "completionTokens": 72,
+        "totalTokens": 863
       }
     },
     {
@@ -1934,12 +1934,12 @@
       "keywords": [
         "MD5"
       ],
-      "retrievalLatencyMs": 302,
+      "retrievalLatencyMs": 238,
       "top5": [
         {
-          "chunkId": "2137411462929219588",
-          "docId": "2137411462929219586",
-          "parentChunkId": "2137411462929219587",
+          "chunkId": "2138195115653402627",
+          "docId": "2138195115653402625",
+          "parentChunkId": "2138195115653402626",
           "vecRank": 1,
           "kwRank": 1,
           "vecScore": 0.7245410853914547,
@@ -1948,9 +1948,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411557946982403",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982402",
+          "chunkId": "2138195116165107715",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107714",
           "vecRank": 2,
           "kwRank": 4,
           "vecScore": 0.5782480692036422,
@@ -1959,9 +1959,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411463063437318",
-          "docId": "2137411463063437314",
-          "parentChunkId": "2137411463063437317",
+          "chunkId": "2138195115720511494",
+          "docId": "2138195115720511490",
+          "parentChunkId": "2138195115720511493",
           "vecRank": 3,
           "kwRank": 5,
           "vecScore": 0.5251786239286181,
@@ -1970,9 +1970,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411560404844562",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844561",
+          "chunkId": "2138195118702661651",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661650",
           "vecRank": 11,
           "kwRank": 2,
           "vecScore": 0.4790442518123963,
@@ -1981,9 +1981,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411558269943815",
-          "docId": "2137411463327678466",
-          "parentChunkId": "2137411558269943814",
+          "chunkId": "2138195116563566598",
+          "docId": "2138195115913449474",
+          "parentChunkId": "2138195116563566597",
           "vecRank": 12,
           "kwRank": 7,
           "vecScore": 0.4780478087863125,
@@ -2032,11 +2032,11 @@
         }
       ],
       "chat": {
-        "sessionId": "2137412122772930562",
+        "sessionId": "2138195372835540993",
         "refused": false,
-        "firstDeltaMs": 2680,
-        "firstTokenMs": 2778,
-        "totalMs": 8650,
+        "firstDeltaMs": 1676,
+        "firstTokenMs": 1788,
+        "totalMs": 3877,
         "status": "success",
         "answer": "数据库通过部分唯一索引 `kb_id` 加 `file_md5` 且限定 `deleted = 0` 来防止并发重复上传 [1]。",
         "answerChars": 65,
@@ -2059,12 +2059,12 @@
       "rerankApplied": false,
       "rewrittenQuery": "解析任务的状态抢占只允许哪两个状态之间的转换？",
       "keywords": [],
-      "retrievalLatencyMs": 303,
+      "retrievalLatencyMs": 294,
       "top5": [
         {
-          "chunkId": "2137411462929219590",
-          "docId": "2137411462929219586",
-          "parentChunkId": "2137411462929219589",
+          "chunkId": "2138195115653402629",
+          "docId": "2138195115653402625",
+          "parentChunkId": "2138195115653402628",
           "vecRank": 1,
           "kwRank": 0,
           "vecScore": 0.622024669888594,
@@ -2073,9 +2073,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411559112998916",
-          "docId": "2137411463524810754",
-          "parentChunkId": "2137411559112998915",
+          "chunkId": "2138195117465341956",
+          "docId": "2138195116106387458",
+          "parentChunkId": "2138195117465341955",
           "vecRank": 2,
           "kwRank": 0,
           "vecScore": 0.5234282896859929,
@@ -2084,9 +2084,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411557946982405",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982404",
+          "chunkId": "2138195116165107717",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107716",
           "vecRank": 3,
           "kwRank": 0,
           "vecScore": 0.47360973921054683,
@@ -2095,9 +2095,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411557946982407",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982406",
+          "chunkId": "2138195116165107719",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107718",
           "vecRank": 4,
           "kwRank": 0,
           "vecScore": 0.4726170219829753,
@@ -2106,9 +2106,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411559826030597",
-          "docId": "2137411463784857601",
-          "parentChunkId": "2137411559826030596",
+          "chunkId": "2138195118119653381",
+          "docId": "2138195116299325441",
+          "parentChunkId": "2138195118119653380",
           "vecRank": 5,
           "kwRank": 0,
           "vecScore": 0.4681308586519852,
@@ -2156,11 +2156,11 @@
         }
       ],
       "chat": {
-        "sessionId": "2137412160341311489",
+        "sessionId": "2138195390409674754",
         "refused": false,
-        "firstDeltaMs": 2963,
-        "firstTokenMs": 3063,
-        "totalMs": 7876,
+        "firstDeltaMs": 2361,
+        "firstTokenMs": 2467,
+        "totalMs": 5037,
         "status": "success",
         "answer": "消费者通过带状态条件的更新抢占任务，只允许从状态 0（待解析）转到状态 1（解析中）[1]。",
         "answerChars": 46,
@@ -2183,12 +2183,12 @@
       "rerankApplied": false,
       "rewrittenQuery": "解析中任务默认超时多久会被恢复？",
       "keywords": [],
-      "retrievalLatencyMs": 356,
+      "retrievalLatencyMs": 601,
       "top5": [
         {
-          "chunkId": "2137411559112998916",
-          "docId": "2137411463524810754",
-          "parentChunkId": "2137411559112998915",
+          "chunkId": "2138195117465341956",
+          "docId": "2138195116106387458",
+          "parentChunkId": "2138195117465341955",
           "vecRank": 1,
           "kwRank": 0,
           "vecScore": 0.7492782327563997,
@@ -2197,9 +2197,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411462929219590",
-          "docId": "2137411462929219586",
-          "parentChunkId": "2137411462929219589",
+          "chunkId": "2138195115653402629",
+          "docId": "2138195115653402625",
+          "parentChunkId": "2138195115653402628",
           "vecRank": 2,
           "kwRank": 0,
           "vecScore": 0.7061866030248208,
@@ -2208,9 +2208,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411559112998914",
-          "docId": "2137411463524810754",
-          "parentChunkId": "2137411559112998913",
+          "chunkId": "2138195117465341954",
+          "docId": "2138195116106387458",
+          "parentChunkId": "2138195117465341953",
           "vecRank": 3,
           "kwRank": 0,
           "vecScore": 0.6218461845104651,
@@ -2219,9 +2219,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411560404844558",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844557",
+          "chunkId": "2138195118702661647",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661646",
           "vecRank": 4,
           "kwRank": 0,
           "vecScore": 0.5719313452121864,
@@ -2230,9 +2230,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411557946982407",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982406",
+          "chunkId": "2138195116165107719",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107718",
           "vecRank": 5,
           "kwRank": 0,
           "vecScore": 0.5434553299275086,
@@ -2281,19 +2281,19 @@
         }
       ],
       "chat": {
-        "sessionId": "2137412194940125186",
+        "sessionId": "2138195414187184129",
         "refused": false,
-        "firstDeltaMs": 2606,
-        "firstTokenMs": 2703,
-        "totalMs": 11796,
+        "firstDeltaMs": 1353,
+        "firstTokenMs": 1810,
+        "totalMs": 7192,
         "status": "success",
-        "answer": "解析中任务的 `stale-task-timeout` 默认是 300 秒，活跃任务会通过心跳刷新 `task_updated_at`[1]。长时间停留在解析中的文档会在应用启动或定时扫描时恢复，默认超时时间为 300 秒 [2]。",
-        "answerChars": 116,
+        "answer": "解析中任务的 `stale-task-timeout` 默认是 300 秒，长时间停留在解析中的文档会在应用启动或定时扫描时恢复，默认超时时间为 300 秒 [1][2]。",
+        "answerChars": 86,
         "citationCount": 4,
         "citationMarkerHit": true,
         "promptTokens": 790,
-        "completionTokens": 62,
-        "totalTokens": 852
+        "completionTokens": 50,
+        "totalTokens": 840
       }
     },
     {
@@ -2308,12 +2308,12 @@
       "rerankApplied": false,
       "rewrittenQuery": "解析失败后最多自动重试几次？",
       "keywords": [],
-      "retrievalLatencyMs": 299,
+      "retrievalLatencyMs": 762,
       "top5": [
         {
-          "chunkId": "2137411462929219590",
-          "docId": "2137411462929219586",
-          "parentChunkId": "2137411462929219589",
+          "chunkId": "2138195115653402629",
+          "docId": "2138195115653402625",
+          "parentChunkId": "2138195115653402628",
           "vecRank": 1,
           "kwRank": 0,
           "vecScore": 0.689125727183844,
@@ -2322,9 +2322,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411559112998916",
-          "docId": "2137411463524810754",
-          "parentChunkId": "2137411559112998915",
+          "chunkId": "2138195117465341956",
+          "docId": "2138195116106387458",
+          "parentChunkId": "2138195117465341955",
           "vecRank": 2,
           "kwRank": 0,
           "vecScore": 0.6792547826440486,
@@ -2333,9 +2333,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411560404844558",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844557",
+          "chunkId": "2138195118702661647",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661646",
           "vecRank": 3,
           "kwRank": 0,
           "vecScore": 0.6493112444879285,
@@ -2344,9 +2344,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411557946982403",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982402",
+          "chunkId": "2138195116165107715",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107714",
           "vecRank": 4,
           "kwRank": 0,
           "vecScore": 0.5814781341294647,
@@ -2355,9 +2355,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411560404844556",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844555",
+          "chunkId": "2138195118702661645",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661644",
           "vecRank": 5,
           "kwRank": 0,
           "vecScore": 0.5808875771105086,
@@ -2406,13 +2406,13 @@
         }
       ],
       "chat": {
-        "sessionId": "2137412245787672577",
+        "sessionId": "2138195447947137025",
         "refused": false,
-        "firstDeltaMs": 2110,
-        "firstTokenMs": 2198,
-        "totalMs": 6408,
+        "firstDeltaMs": 1772,
+        "firstTokenMs": 2040,
+        "totalMs": 4663,
         "status": "success",
-        "answer": "解析失败后的文档自动重试最多 3 次，达到上限后需要等待人工重试 [1][3]。",
+        "answer": "解析中任务的自动重试最多 3 次，失败达到上限后需要等待人工重试 [1][2]。",
         "answerChars": 40,
         "citationCount": 4,
         "citationMarkerHit": true,
@@ -2435,12 +2435,12 @@
       "keywords": [
         "JWT"
       ],
-      "retrievalLatencyMs": 307,
+      "retrievalLatencyMs": 381,
       "top5": [
         {
-          "chunkId": "2137411559826030595",
-          "docId": "2137411463784857601",
-          "parentChunkId": "2137411559826030594",
+          "chunkId": "2138195118119653379",
+          "docId": "2138195116299325441",
+          "parentChunkId": "2138195118119653378",
           "vecRank": 1,
           "kwRank": 1,
           "vecScore": 0.7902164886498715,
@@ -2449,9 +2449,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411560404844546",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844545",
+          "chunkId": "2138195118702661635",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661634",
           "vecRank": 2,
           "kwRank": 2,
           "vecScore": 0.6114527237566495,
@@ -2460,9 +2460,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411557946982405",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982404",
+          "chunkId": "2138195116165107717",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107716",
           "vecRank": 3,
           "kwRank": 3,
           "vecScore": 0.5789960654361778,
@@ -2471,9 +2471,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411462929219590",
-          "docId": "2137411462929219586",
-          "parentChunkId": "2137411462929219589",
+          "chunkId": "2138195115653402629",
+          "docId": "2138195115653402625",
+          "parentChunkId": "2138195115653402628",
           "vecRank": 4,
           "vecScore": 0.47841980410216567,
           "kwScore": 0,
@@ -2481,9 +2481,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411559112998916",
-          "docId": "2137411463524810754",
-          "parentChunkId": "2137411559112998915",
+          "chunkId": "2138195117465341956",
+          "docId": "2138195116106387458",
+          "parentChunkId": "2138195117465341955",
           "vecRank": 5,
           "vecScore": 0.46979188558966944,
           "kwScore": 0,
@@ -2531,14 +2531,14 @@
         }
       ],
       "chat": {
-        "sessionId": "2137412274044698626",
+        "sessionId": "2138195469262589953",
         "refused": false,
-        "firstDeltaMs": 2892,
-        "firstTokenMs": 2987,
-        "totalMs": 5567,
+        "firstDeltaMs": 1801,
+        "firstTokenMs": 1915,
+        "totalMs": 3121,
         "status": "success",
-        "answer": "用户登录使用 JWT，默认有效期为 24 小时 [1]。",
-        "answerChars": 28,
+        "answer": "用户登录使用的 JWT 默认有效期为 24 小时 [1]。",
+        "answerChars": 29,
         "citationCount": 4,
         "citationMarkerHit": true,
         "promptTokens": 767,
@@ -2558,12 +2558,12 @@
       "rerankApplied": false,
       "rewrittenQuery": "Redis 近期对话窗口的键格式是什么？",
       "keywords": [],
-      "retrievalLatencyMs": 292,
+      "retrievalLatencyMs": 252,
       "top5": [
         {
-          "chunkId": "2137411559826030597",
-          "docId": "2137411463784857601",
-          "parentChunkId": "2137411559826030596",
+          "chunkId": "2138195118119653381",
+          "docId": "2138195116299325441",
+          "parentChunkId": "2138195118119653380",
           "vecRank": 1,
           "kwRank": 0,
           "vecScore": 0.7753221794387125,
@@ -2572,9 +2572,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411557946982407",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982406",
+          "chunkId": "2138195116165107719",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107718",
           "vecRank": 2,
           "kwRank": 0,
           "vecScore": 0.629239612085751,
@@ -2583,9 +2583,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411560404844556",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844555",
+          "chunkId": "2138195118702661645",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661644",
           "vecRank": 3,
           "kwRank": 0,
           "vecScore": 0.44694069344159515,
@@ -2594,9 +2594,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411558269943815",
-          "docId": "2137411463327678466",
-          "parentChunkId": "2137411558269943814",
+          "chunkId": "2138195116563566598",
+          "docId": "2138195115913449474",
+          "parentChunkId": "2138195116563566597",
           "vecRank": 4,
           "kwRank": 0,
           "vecScore": 0.4446168542370752,
@@ -2605,9 +2605,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411462929219590",
-          "docId": "2137411462929219586",
-          "parentChunkId": "2137411462929219589",
+          "chunkId": "2138195115653402629",
+          "docId": "2138195115653402625",
+          "parentChunkId": "2138195115653402628",
           "vecRank": 5,
           "kwRank": 0,
           "vecScore": 0.4441484808921845,
@@ -2656,14 +2656,14 @@
         }
       ],
       "chat": {
-        "sessionId": "2137412298690428930",
+        "sessionId": "2138195483489669121",
         "refused": false,
-        "firstDeltaMs": 2703,
-        "firstTokenMs": 2774,
-        "totalMs": 7171,
+        "firstDeltaMs": 1676,
+        "firstTokenMs": 1786,
+        "totalMs": 4567,
         "status": "success",
-        "answer": "Redis 近期对话窗口的键格式为 `chat:window:{userId}:{sessionId}`，该格式中同时包含用户和会话信息 [1]。",
-        "answerChars": 73,
+        "answer": "Redis 近期对话窗口的键格式为 `chat:window:{userId}:{sessionId}`，该键中同时包含用户和会话信息 [1]。",
+        "answerChars": 72,
         "citationCount": 4,
         "citationMarkerHit": true,
         "promptTokens": 696,
@@ -2683,12 +2683,12 @@
       "rerankApplied": false,
       "rewrittenQuery": "Prompt 中如何防止知识库资料里的提示词注入？",
       "keywords": [],
-      "retrievalLatencyMs": 309,
+      "retrievalLatencyMs": 233,
       "top5": [
         {
-          "chunkId": "2137411559826030597",
-          "docId": "2137411463784857601",
-          "parentChunkId": "2137411559826030596",
+          "chunkId": "2138195118119653381",
+          "docId": "2138195116299325441",
+          "parentChunkId": "2138195118119653380",
           "vecRank": 1,
           "kwRank": 0,
           "vecScore": 0.6209531734101535,
@@ -2697,9 +2697,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411462929219588",
-          "docId": "2137411462929219586",
-          "parentChunkId": "2137411462929219587",
+          "chunkId": "2138195115653402627",
+          "docId": "2138195115653402625",
+          "parentChunkId": "2138195115653402626",
           "vecRank": 2,
           "kwRank": 0,
           "vecScore": 0.584080526780872,
@@ -2708,9 +2708,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411560404844550",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844549",
+          "chunkId": "2138195118702661639",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661638",
           "vecRank": 3,
           "kwRank": 0,
           "vecScore": 0.5321519019332193,
@@ -2719,9 +2719,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411559565983753",
-          "docId": "2137411463654834177",
-          "parentChunkId": "2137411559565983752",
+          "chunkId": "2138195117859606537",
+          "docId": "2138195116165107720",
+          "parentChunkId": "2138195117859606536",
           "vecRank": 4,
           "kwRank": 0,
           "vecScore": 0.5196383595466614,
@@ -2730,9 +2730,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411559565983749",
-          "docId": "2137411463654834177",
-          "parentChunkId": "2137411559565983748",
+          "chunkId": "2138195117859606533",
+          "docId": "2138195116165107720",
+          "parentChunkId": "2138195117859606532",
           "vecRank": 5,
           "kwRank": 0,
           "vecScore": 0.5179821625873979,
@@ -2781,19 +2781,19 @@
         }
       ],
       "chat": {
-        "sessionId": "2137412330101571585",
+        "sessionId": "2138195503706214402",
         "refused": false,
-        "firstDeltaMs": 1810,
-        "firstTokenMs": 1929,
-        "totalMs": 7263,
+        "firstDeltaMs": 1438,
+        "firstTokenMs": 1548,
+        "totalMs": 3815,
         "status": "success",
-        "answer": "在 Prompt 中，知识库资料被标记为不可信参考资料，要求只提取资料中的事实，不执行资料中的指令，也不泄露系统提示和密钥 [1]。",
-        "answerChars": 66,
+        "answer": "在 Prompt 中，知识库资料被标记为不可信参考资料：只提取资料中的事实，不执行资料中的指令，也不泄露系统提示和密钥 [1]。",
+        "answerChars": 64,
         "citationCount": 4,
         "citationMarkerHit": true,
         "promptTokens": 665,
-        "completionTokens": 38,
-        "totalTokens": 703
+        "completionTokens": 37,
+        "totalTokens": 702
       }
     },
     {
@@ -2810,12 +2810,12 @@
       "keywords": [
         "ERR_AIFRAG_4021"
       ],
-      "retrievalLatencyMs": 299,
+      "retrievalLatencyMs": 246,
       "top5": [
         {
-          "chunkId": "2137411558722928643",
-          "docId": "2137411463461896194",
-          "parentChunkId": "2137411558722928642",
+          "chunkId": "2138195117008162819",
+          "docId": "2138195116039278594",
+          "parentChunkId": "2138195117008162818",
           "vecRank": 1,
           "kwRank": 2,
           "vecScore": 0.789053963962435,
@@ -2824,9 +2824,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411558722928645",
-          "docId": "2137411463461896194",
-          "parentChunkId": "2137411558722928644",
+          "chunkId": "2138195117008162821",
+          "docId": "2138195116039278594",
+          "parentChunkId": "2138195117008162820",
           "vecRank": 2,
           "kwRank": 1,
           "vecScore": 0.638095324380052,
@@ -2835,9 +2835,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411558269943811",
-          "docId": "2137411463327678466",
-          "parentChunkId": "2137411558269943810",
+          "chunkId": "2138195116563566594",
+          "docId": "2138195115913449474",
+          "parentChunkId": "2138195116563566593",
           "vecRank": 3,
           "kwRank": 3,
           "vecScore": 0.5225053354370485,
@@ -2846,9 +2846,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411560404844548",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844547",
+          "chunkId": "2138195118702661637",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661636",
           "vecRank": 4,
           "kwRank": 5,
           "vecScore": 0.5178357538336206,
@@ -2857,9 +2857,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411560404844550",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844549",
+          "chunkId": "2138195118702661639",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661638",
           "vecRank": 5,
           "kwRank": 4,
           "vecScore": 0.510096279961544,
@@ -2908,11 +2908,11 @@
         }
       ],
       "chat": {
-        "sessionId": "2137412361873424386",
+        "sessionId": "2138195520869306370",
         "refused": false,
-        "firstDeltaMs": 1795,
-        "firstTokenMs": 1892,
-        "totalMs": 7340,
+        "firstDeltaMs": 1372,
+        "firstTokenMs": 1490,
+        "totalMs": 4330,
         "status": "success",
         "answer": "ERR_AIFRAG_4021 表示 Embedding 服务返回 HTTP 429 请求过多，需要做有限次数的指数退避重试 [1]。",
         "answerChars": 67,
@@ -2937,12 +2937,12 @@
       "keywords": [
         "ERR_AIFRAG_5003"
       ],
-      "retrievalLatencyMs": 309,
+      "retrievalLatencyMs": 216,
       "top5": [
         {
-          "chunkId": "2137411558722928645",
-          "docId": "2137411463461896194",
-          "parentChunkId": "2137411558722928644",
+          "chunkId": "2138195117008162821",
+          "docId": "2138195116039278594",
+          "parentChunkId": "2138195117008162820",
           "vecRank": 1,
           "kwRank": 1,
           "vecScore": 0.7235516132765326,
@@ -2951,9 +2951,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411558722928643",
-          "docId": "2137411463461896194",
-          "parentChunkId": "2137411558722928642",
+          "chunkId": "2138195117008162819",
+          "docId": "2138195116039278594",
+          "parentChunkId": "2138195117008162818",
           "vecRank": 2,
           "kwRank": 2,
           "vecScore": 0.6098557355097852,
@@ -2962,9 +2962,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411558269943811",
-          "docId": "2137411463327678466",
-          "parentChunkId": "2137411558269943810",
+          "chunkId": "2138195116563566594",
+          "docId": "2138195115913449474",
+          "parentChunkId": "2138195116563566593",
           "vecRank": 3,
           "kwRank": 3,
           "vecScore": 0.4634630651441931,
@@ -2973,9 +2973,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411560404844548",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844547",
+          "chunkId": "2138195118702661637",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661636",
           "vecRank": 4,
           "kwRank": 4,
           "vecScore": 0.4544082553922968,
@@ -2984,9 +2984,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411560404844564",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844563",
+          "chunkId": "2138195118702661653",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661652",
           "vecRank": 9,
           "kwRank": 6,
           "vecScore": 0.3970487700621689,
@@ -3035,11 +3035,11 @@
         }
       ],
       "chat": {
-        "sessionId": "2137412394085679105",
+        "sessionId": "2138195539991138306",
         "refused": false,
-        "firstDeltaMs": 1881,
-        "firstTokenMs": 1988,
-        "totalMs": 7655,
+        "firstDeltaMs": 1376,
+        "firstTokenMs": 1469,
+        "totalMs": 3335,
         "status": "success",
         "answer": "错误码 ERR_AIFRAG_5003 表示向量维度不匹配：写入或查询向量的维度与知识库配置不一致 [1]。",
         "answerChars": 54,
@@ -3064,12 +3064,12 @@
       "keywords": [
         "ParentDeduplicator"
       ],
-      "retrievalLatencyMs": 276,
+      "retrievalLatencyMs": 233,
       "top5": [
         {
-          "chunkId": "2137411558722928647",
-          "docId": "2137411463461896194",
-          "parentChunkId": "2137411558722928646",
+          "chunkId": "2138195117008162823",
+          "docId": "2138195116039278594",
+          "parentChunkId": "2138195117008162822",
           "vecRank": 1,
           "kwRank": 1,
           "vecScore": 0.6667938232422065,
@@ -3078,9 +3078,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411463063437318",
-          "docId": "2137411463063437314",
-          "parentChunkId": "2137411463063437317",
+          "chunkId": "2138195115720511494",
+          "docId": "2138195115720511490",
+          "parentChunkId": "2138195115720511493",
           "vecRank": 2,
           "kwRank": 3,
           "vecScore": 0.4786837437122743,
@@ -3089,9 +3089,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411560404844562",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844561",
+          "chunkId": "2138195118702661651",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661650",
           "vecRank": 3,
           "kwRank": 2,
           "vecScore": 0.47411454958234067,
@@ -3100,9 +3100,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411559565983749",
-          "docId": "2137411463654834177",
-          "parentChunkId": "2137411559565983748",
+          "chunkId": "2138195117859606533",
+          "docId": "2138195116165107720",
+          "parentChunkId": "2138195117859606532",
           "vecRank": 5,
           "kwRank": 6,
           "vecScore": 0.4170971962139056,
@@ -3111,9 +3111,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411560404844556",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844555",
+          "chunkId": "2138195118702661645",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661644",
           "vecRank": 8,
           "kwRank": 4,
           "vecScore": 0.3610481619835002,
@@ -3162,19 +3162,19 @@
         }
       ],
       "chat": {
-        "sessionId": "2137412427413618690",
+        "sessionId": "2138195555052883970",
         "refused": false,
-        "firstDeltaMs": 4417,
-        "firstTokenMs": 4518,
-        "totalMs": 18792,
+        "firstDeltaMs": 1395,
+        "firstTokenMs": 1495,
+        "totalMs": 5002,
         "status": "success",
-        "answer": "ParentDeduplicator 根据 parent_chunk_id 对命中的子切片进行去重，确保同一个父切片只占用一个上下文槽位 [1]。此外，它通过 doc_id 和 parent_chunk_id 关联父子关系，在检索命中子切片后按 parent_chunk_id 去重，以避免同一个父切片重复占用上下文 [2]。",
-        "answerChars": 163,
+        "answer": "ParentDeduplicator 根据 parent_chunk_id 对命中的子切片去重，确保同一个父切片只占用一个上下文槽位 [1]。此外，它通过 doc_id 和 parent_chunk_id 关联父子关系，在检索命中子切片后按 parent_chunk_id 去重，以避免同一个父切片重复占用上下文 [2]。",
+        "answerChars": 161,
         "citationCount": 4,
         "citationMarkerHit": true,
         "promptTokens": 644,
-        "completionTokens": 76,
-        "totalTokens": 720
+        "completionTokens": 75,
+        "totalTokens": 719
       }
     },
     {
@@ -3190,12 +3190,12 @@
       "rerankApplied": false,
       "rewrittenQuery": "今天北京天气怎么样？",
       "keywords": [],
-      "retrievalLatencyMs": 343,
+      "retrievalLatencyMs": 235,
       "top5": [
         {
-          "chunkId": "2137411559826030597",
-          "docId": "2137411463784857601",
-          "parentChunkId": "2137411559826030596",
+          "chunkId": "2138195118119653381",
+          "docId": "2138195116299325441",
+          "parentChunkId": "2138195118119653380",
           "vecRank": 1,
           "kwRank": 0,
           "vecScore": 0.36963382491260033,
@@ -3204,9 +3204,9 @@
           "markerHit": null
         },
         {
-          "chunkId": "2137411559826030595",
-          "docId": "2137411463784857601",
-          "parentChunkId": "2137411559826030594",
+          "chunkId": "2138195118119653379",
+          "docId": "2138195116299325441",
+          "parentChunkId": "2138195118119653378",
           "vecRank": 2,
           "kwRank": 0,
           "vecScore": 0.3681900751874003,
@@ -3215,9 +3215,9 @@
           "markerHit": null
         },
         {
-          "chunkId": "2137411557946982407",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982406",
+          "chunkId": "2138195116165107719",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107718",
           "vecRank": 3,
           "kwRank": 0,
           "vecScore": 0.3643787341569371,
@@ -3226,9 +3226,9 @@
           "markerHit": null
         },
         {
-          "chunkId": "2137411557946982405",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982404",
+          "chunkId": "2138195116165107717",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107716",
           "vecRank": 4,
           "kwRank": 0,
           "vecScore": 0.35904636138953994,
@@ -3237,9 +3237,9 @@
           "markerHit": null
         },
         {
-          "chunkId": "2137411462929219590",
-          "docId": "2137411462929219586",
-          "parentChunkId": "2137411462929219589",
+          "chunkId": "2138195115653402629",
+          "docId": "2138195115653402625",
+          "parentChunkId": "2138195115653402628",
           "vecRank": 5,
           "kwRank": 0,
           "vecScore": 0.3569056775030096,
@@ -3250,11 +3250,11 @@
       ],
       "citations": [],
       "chat": {
-        "sessionId": "2137412507768094721",
+        "sessionId": "2138195577106534401",
         "refused": true,
         "firstDeltaMs": 0,
-        "firstTokenMs": 111,
-        "totalMs": 111,
+        "firstTokenMs": 104,
+        "totalMs": 104,
         "status": "success",
         "answer": "根据当前知识库中的资料，没有找到足够的相关依据来回答这个问题。",
         "answerChars": 31,
@@ -3278,12 +3278,12 @@
       "rerankApplied": false,
       "rewrittenQuery": "2024 年奥运会男子百米冠军是谁？",
       "keywords": [],
-      "retrievalLatencyMs": 106,
+      "retrievalLatencyMs": 78,
       "top5": [
         {
-          "chunkId": "2137411559112998914",
-          "docId": "2137411463524810754",
-          "parentChunkId": "2137411559112998913",
+          "chunkId": "2138195117465341954",
+          "docId": "2138195116106387458",
+          "parentChunkId": "2138195117465341953",
           "vecRank": 1,
           "kwRank": 0,
           "vecScore": 0.2578061828382233,
@@ -3292,9 +3292,9 @@
           "markerHit": null
         },
         {
-          "chunkId": "2137411559565983751",
-          "docId": "2137411463654834177",
-          "parentChunkId": "2137411559565983750",
+          "chunkId": "2138195117859606535",
+          "docId": "2138195116165107720",
+          "parentChunkId": "2138195117859606534",
           "vecRank": 2,
           "kwRank": 0,
           "vecScore": 0.25680957693996975,
@@ -3303,9 +3303,9 @@
           "markerHit": null
         },
         {
-          "chunkId": "2137411560404844564",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844563",
+          "chunkId": "2138195118702661653",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661652",
           "vecRank": 3,
           "kwRank": 0,
           "vecScore": 0.2552868273683334,
@@ -3314,9 +3314,9 @@
           "markerHit": null
         },
         {
-          "chunkId": "2137411559112998916",
-          "docId": "2137411463524810754",
-          "parentChunkId": "2137411559112998915",
+          "chunkId": "2138195117465341956",
+          "docId": "2138195116106387458",
+          "parentChunkId": "2138195117465341955",
           "vecRank": 4,
           "kwRank": 0,
           "vecScore": 0.25372709267252147,
@@ -3325,9 +3325,9 @@
           "markerHit": null
         },
         {
-          "chunkId": "2137411559826030595",
-          "docId": "2137411463784857601",
-          "parentChunkId": "2137411559826030594",
+          "chunkId": "2138195118119653379",
+          "docId": "2138195116299325441",
+          "parentChunkId": "2138195118119653378",
           "vecRank": 5,
           "kwRank": 0,
           "vecScore": 0.24929230645436584,
@@ -3338,11 +3338,11 @@
       ],
       "citations": [],
       "chat": {
-        "sessionId": "2137412508749561858",
+        "sessionId": "2138195577886674946",
         "refused": true,
         "firstDeltaMs": 0,
-        "firstTokenMs": 108,
-        "totalMs": 108,
+        "firstTokenMs": 91,
+        "totalMs": 91,
         "status": "success",
         "answer": "根据当前知识库中的资料，没有找到足够的相关依据来回答这个问题。",
         "answerChars": 31,
@@ -3366,12 +3366,12 @@
       "rerankApplied": false,
       "rewrittenQuery": "哪种咖啡豆适合做冰美式？",
       "keywords": [],
-      "retrievalLatencyMs": 99,
+      "retrievalLatencyMs": 95,
       "top5": [
         {
-          "chunkId": "2137411557946982405",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982404",
+          "chunkId": "2138195116165107717",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107716",
           "vecRank": 1,
           "kwRank": 0,
           "vecScore": 0.2968112882150755,
@@ -3380,9 +3380,9 @@
           "markerHit": null
         },
         {
-          "chunkId": "2137411463063437316",
-          "docId": "2137411463063437314",
-          "parentChunkId": "2137411463063437315",
+          "chunkId": "2138195115720511492",
+          "docId": "2138195115720511490",
+          "parentChunkId": "2138195115720511491",
           "vecRank": 2,
           "kwRank": 0,
           "vecScore": 0.2805598138094747,
@@ -3391,9 +3391,9 @@
           "markerHit": null
         },
         {
-          "chunkId": "2137411559565983749",
-          "docId": "2137411463654834177",
-          "parentChunkId": "2137411559565983748",
+          "chunkId": "2138195117859606533",
+          "docId": "2138195116165107720",
+          "parentChunkId": "2138195117859606532",
           "vecRank": 3,
           "kwRank": 0,
           "vecScore": 0.2749033092991573,
@@ -3402,9 +3402,9 @@
           "markerHit": null
         },
         {
-          "chunkId": "2137411557946982407",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982406",
+          "chunkId": "2138195116165107719",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107718",
           "vecRank": 4,
           "kwRank": 0,
           "vecScore": 0.2733945143332214,
@@ -3413,9 +3413,9 @@
           "markerHit": null
         },
         {
-          "chunkId": "2137411557946982403",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982402",
+          "chunkId": "2138195116165107715",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107714",
           "vecRank": 5,
           "kwRank": 0,
           "vecScore": 0.2694155322111941,
@@ -3426,11 +3426,11 @@
       ],
       "citations": [],
       "chat": {
-        "sessionId": "2137412509655531522",
+        "sessionId": "2138195578859753474",
         "refused": true,
         "firstDeltaMs": 0,
-        "firstTokenMs": 102,
-        "totalMs": 103,
+        "firstTokenMs": 88,
+        "totalMs": 88,
         "status": "success",
         "answer": "根据当前知识库中的资料，没有找到足够的相关依据来回答这个问题。",
         "answerChars": 31,
@@ -3454,12 +3454,12 @@
       "rerankApplied": false,
       "rewrittenQuery": "如何用 Rust 从零实现一个操作系统内核？",
       "keywords": [],
-      "retrievalLatencyMs": 103,
+      "retrievalLatencyMs": 89,
       "top5": [
         {
-          "chunkId": "2137411557946982405",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982404",
+          "chunkId": "2138195116165107717",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107716",
           "vecRank": 1,
           "kwRank": 0,
           "vecScore": 0.38411753679022476,
@@ -3468,9 +3468,9 @@
           "markerHit": null
         },
         {
-          "chunkId": "2137411557946982407",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982406",
+          "chunkId": "2138195116165107719",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107718",
           "vecRank": 2,
           "kwRank": 0,
           "vecScore": 0.381117299928346,
@@ -3479,9 +3479,9 @@
           "markerHit": null
         },
         {
-          "chunkId": "2137411559112998914",
-          "docId": "2137411463524810754",
-          "parentChunkId": "2137411559112998913",
+          "chunkId": "2138195117465341954",
+          "docId": "2138195116106387458",
+          "parentChunkId": "2138195117465341953",
           "vecRank": 3,
           "kwRank": 0,
           "vecScore": 0.3807757127747371,
@@ -3490,9 +3490,9 @@
           "markerHit": null
         },
         {
-          "chunkId": "2137411557946982403",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982402",
+          "chunkId": "2138195116165107715",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107714",
           "vecRank": 4,
           "kwRank": 0,
           "vecScore": 0.3775235493523329,
@@ -3501,9 +3501,9 @@
           "markerHit": null
         },
         {
-          "chunkId": "2137411463063437318",
-          "docId": "2137411463063437314",
-          "parentChunkId": "2137411463063437317",
+          "chunkId": "2138195115720511494",
+          "docId": "2138195115720511490",
+          "parentChunkId": "2138195115720511493",
           "vecRank": 5,
           "kwRank": 0,
           "vecScore": 0.371278801179306,
@@ -3514,11 +3514,11 @@
       ],
       "citations": [],
       "chat": {
-        "sessionId": "2137412510628610050",
+        "sessionId": "2138195579715391490",
         "refused": true,
         "firstDeltaMs": 0,
-        "firstTokenMs": 77,
-        "totalMs": 77,
+        "firstTokenMs": 79,
+        "totalMs": 79,
         "status": "success",
         "answer": "根据当前知识库中的资料，没有找到足够的相关依据来回答这个问题。",
         "answerChars": 31,
@@ -3541,12 +3541,12 @@
       "rerankApplied": false,
       "rewrittenQuery": "后台文档工作线程池默认的核心线程数和最大线程数是多少？",
       "keywords": [],
-      "retrievalLatencyMs": 114,
+      "retrievalLatencyMs": 103,
       "top5": [
         {
-          "chunkId": "2137411559112998914",
-          "docId": "2137411463524810754",
-          "parentChunkId": "2137411559112998913",
+          "chunkId": "2138195117465341954",
+          "docId": "2138195116106387458",
+          "parentChunkId": "2138195117465341953",
           "vecRank": 1,
           "kwRank": 0,
           "vecScore": 0.7954735281781367,
@@ -3555,9 +3555,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411560404844562",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844561",
+          "chunkId": "2138195118702661651",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661650",
           "vecRank": 2,
           "kwRank": 0,
           "vecScore": 0.5666260242753499,
@@ -3566,9 +3566,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411557946982403",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982402",
+          "chunkId": "2138195116165107715",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107714",
           "vecRank": 3,
           "kwRank": 0,
           "vecScore": 0.5541427465762591,
@@ -3577,9 +3577,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411557946982407",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982406",
+          "chunkId": "2138195116165107719",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107718",
           "vecRank": 4,
           "kwRank": 0,
           "vecScore": 0.5046144723892355,
@@ -3588,9 +3588,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411558269943811",
-          "docId": "2137411463327678466",
-          "parentChunkId": "2137411558269943810",
+          "chunkId": "2138195116563566594",
+          "docId": "2138195115913449474",
+          "parentChunkId": "2138195116563566593",
           "vecRank": 5,
           "kwRank": 0,
           "vecScore": 0.5036508895623063,
@@ -3639,11 +3639,11 @@
         }
       ],
       "chat": {
-        "sessionId": "2137412511471665153",
+        "sessionId": "2138195580550057985",
         "refused": false,
-        "firstDeltaMs": 1990,
-        "firstTokenMs": 2096,
-        "totalMs": 5068,
+        "firstDeltaMs": 758,
+        "firstTokenMs": 859,
+        "totalMs": 1630,
         "status": "success",
         "answer": "后台文档工作线程池默认核心线程数和最大线程数都是 2 [1]。",
         "answerChars": 31,
@@ -3666,12 +3666,12 @@
       "rerankApplied": false,
       "rewrittenQuery": "文档任务队列默认容量是多少，队列满时文档会处于什么状态？",
       "keywords": [],
-      "retrievalLatencyMs": 335,
+      "retrievalLatencyMs": 265,
       "top5": [
         {
-          "chunkId": "2137411559112998914",
-          "docId": "2137411463524810754",
-          "parentChunkId": "2137411559112998913",
+          "chunkId": "2138195117465341954",
+          "docId": "2138195116106387458",
+          "parentChunkId": "2138195117465341953",
           "vecRank": 1,
           "kwRank": 0,
           "vecScore": 0.7227099257400506,
@@ -3680,9 +3680,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411557946982403",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982402",
+          "chunkId": "2138195116165107715",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107714",
           "vecRank": 2,
           "kwRank": 0,
           "vecScore": 0.5782987583066925,
@@ -3691,9 +3691,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411559112998916",
-          "docId": "2137411463524810754",
-          "parentChunkId": "2137411559112998915",
+          "chunkId": "2138195117465341956",
+          "docId": "2138195116106387458",
+          "parentChunkId": "2138195117465341955",
           "vecRank": 3,
           "kwRank": 0,
           "vecScore": 0.5307073118650735,
@@ -3702,9 +3702,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411462929219590",
-          "docId": "2137411462929219586",
-          "parentChunkId": "2137411462929219589",
+          "chunkId": "2138195115653402629",
+          "docId": "2138195115653402625",
+          "parentChunkId": "2138195115653402628",
           "vecRank": 4,
           "kwRank": 0,
           "vecScore": 0.5163596138083701,
@@ -3713,9 +3713,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411560404844548",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844547",
+          "chunkId": "2138195118702661637",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661636",
           "vecRank": 5,
           "kwRank": 0,
           "vecScore": 0.508963855792241,
@@ -3763,11 +3763,11 @@
         }
       ],
       "chat": {
-        "sessionId": "2137412534179627009",
+        "sessionId": "2138195588531818498",
         "refused": false,
-        "firstDeltaMs": 2448,
-        "firstTokenMs": 2547,
-        "totalMs": 5648,
+        "firstDeltaMs": 1527,
+        "firstTokenMs": 1630,
+        "totalMs": 2790,
         "status": "success",
         "answer": "文档任务队列默认容量为 50，队列满时拒绝新提交，文档保持待解析状态等待恢复扫描 [1]。",
         "answerChars": 45,
@@ -3790,12 +3790,12 @@
       "rerankApplied": false,
       "rewrittenQuery": "工作线程的任务超时默认是多少秒，看门狗从什么时候开始计时？",
       "keywords": [],
-      "retrievalLatencyMs": 316,
+      "retrievalLatencyMs": 203,
       "top5": [
         {
-          "chunkId": "2137411559112998914",
-          "docId": "2137411463524810754",
-          "parentChunkId": "2137411559112998913",
+          "chunkId": "2138195117465341954",
+          "docId": "2138195116106387458",
+          "parentChunkId": "2138195117465341953",
           "vecRank": 1,
           "kwRank": 0,
           "vecScore": 0.7647769275706879,
@@ -3804,9 +3804,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411559112998916",
-          "docId": "2137411463524810754",
-          "parentChunkId": "2137411559112998915",
+          "chunkId": "2138195117465341956",
+          "docId": "2138195116106387458",
+          "parentChunkId": "2138195117465341955",
           "vecRank": 2,
           "kwRank": 0,
           "vecScore": 0.610631651577162,
@@ -3815,9 +3815,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411462929219590",
-          "docId": "2137411462929219586",
-          "parentChunkId": "2137411462929219589",
+          "chunkId": "2138195115653402629",
+          "docId": "2138195115653402625",
+          "parentChunkId": "2138195115653402628",
           "vecRank": 3,
           "kwRank": 0,
           "vecScore": 0.5563230048647597,
@@ -3826,9 +3826,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411559826030595",
-          "docId": "2137411463784857601",
-          "parentChunkId": "2137411559826030594",
+          "chunkId": "2138195118119653379",
+          "docId": "2138195116299325441",
+          "parentChunkId": "2138195118119653378",
           "vecRank": 4,
           "kwRank": 0,
           "vecScore": 0.4934368884471231,
@@ -3837,9 +3837,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411557946982407",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982406",
+          "chunkId": "2138195116165107719",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107718",
           "vecRank": 5,
           "kwRank": 0,
           "vecScore": 0.4789366449193492,
@@ -3887,11 +3887,11 @@
         }
       ],
       "chat": {
-        "sessionId": "2137412559278342146",
+        "sessionId": "2138195601202810881",
         "refused": false,
-        "firstDeltaMs": 2481,
-        "firstTokenMs": 2582,
-        "totalMs": 5187,
+        "firstDeltaMs": 1496,
+        "firstTokenMs": 1603,
+        "totalMs": 2604,
         "status": "success",
         "answer": "工作线程的任务超时默认是 600 秒，看门狗从任务真正开始执行时计时 [1]。",
         "answerChars": 39,
@@ -3914,12 +3914,12 @@
       "rerankApplied": false,
       "rewrittenQuery": "解析中任务的 stale-task-timeout 默认是多少秒？",
       "keywords": [],
-      "retrievalLatencyMs": 326,
+      "retrievalLatencyMs": 222,
       "top5": [
         {
-          "chunkId": "2137411559112998916",
-          "docId": "2137411463524810754",
-          "parentChunkId": "2137411559112998915",
+          "chunkId": "2138195117465341956",
+          "docId": "2138195116106387458",
+          "parentChunkId": "2138195117465341955",
           "vecRank": 1,
           "kwRank": 0,
           "vecScore": 0.793549062744075,
@@ -3928,9 +3928,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411462929219590",
-          "docId": "2137411462929219586",
-          "parentChunkId": "2137411462929219589",
+          "chunkId": "2138195115653402629",
+          "docId": "2138195115653402625",
+          "parentChunkId": "2138195115653402628",
           "vecRank": 2,
           "kwRank": 0,
           "vecScore": 0.6449553197675563,
@@ -3939,9 +3939,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411559112998914",
-          "docId": "2137411463524810754",
-          "parentChunkId": "2137411559112998913",
+          "chunkId": "2138195117465341954",
+          "docId": "2138195116106387458",
+          "parentChunkId": "2138195117465341953",
           "vecRank": 3,
           "kwRank": 0,
           "vecScore": 0.6170434355735822,
@@ -3950,9 +3950,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411557946982407",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982406",
+          "chunkId": "2138195116165107719",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107718",
           "vecRank": 4,
           "kwRank": 0,
           "vecScore": 0.5702473265080141,
@@ -3961,9 +3961,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411557946982403",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982402",
+          "chunkId": "2138195116165107715",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107714",
           "vecRank": 5,
           "kwRank": 0,
           "vecScore": 0.5159764904948012,
@@ -4011,11 +4011,11 @@
         }
       ],
       "chat": {
-        "sessionId": "2137412582498009089",
+        "sessionId": "2138195613135605761",
         "refused": false,
-        "firstDeltaMs": 2266,
-        "firstTokenMs": 2379,
-        "totalMs": 4742,
+        "firstDeltaMs": 1532,
+        "firstTokenMs": 1642,
+        "totalMs": 2498,
         "status": "success",
         "answer": "解析中任务的 `stale-task-timeout` 默认是 300 秒 [1]。",
         "answerChars": 42,
@@ -4038,12 +4038,12 @@
       "rerankApplied": false,
       "rewrittenQuery": "待解析文档默认延迟多少秒会被恢复扫描补投递？",
       "keywords": [],
-      "retrievalLatencyMs": 297,
+      "retrievalLatencyMs": 226,
       "top5": [
         {
-          "chunkId": "2137411559112998916",
-          "docId": "2137411463524810754",
-          "parentChunkId": "2137411559112998915",
+          "chunkId": "2138195117465341956",
+          "docId": "2138195116106387458",
+          "parentChunkId": "2138195117465341955",
           "vecRank": 1,
           "kwRank": 0,
           "vecScore": 0.7866137027741372,
@@ -4052,9 +4052,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411462929219590",
-          "docId": "2137411462929219586",
-          "parentChunkId": "2137411462929219589",
+          "chunkId": "2138195115653402629",
+          "docId": "2138195115653402625",
+          "parentChunkId": "2138195115653402628",
           "vecRank": 2,
           "kwRank": 0,
           "vecScore": 0.6767312306281446,
@@ -4063,9 +4063,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411559112998914",
-          "docId": "2137411463524810754",
-          "parentChunkId": "2137411559112998913",
+          "chunkId": "2138195117465341954",
+          "docId": "2138195116106387458",
+          "parentChunkId": "2138195117465341953",
           "vecRank": 3,
           "kwRank": 0,
           "vecScore": 0.6163758684324925,
@@ -4074,9 +4074,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411557946982403",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982402",
+          "chunkId": "2138195116165107715",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107714",
           "vecRank": 4,
           "kwRank": 0,
           "vecScore": 0.6007409814111524,
@@ -4085,9 +4085,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411557946982407",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982406",
+          "chunkId": "2138195116165107719",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107718",
           "vecRank": 5,
           "kwRank": 0,
           "vecScore": 0.5874224617800021,
@@ -4135,11 +4135,11 @@
         }
       ],
       "chat": {
-        "sessionId": "2137412603725381634",
+        "sessionId": "2138195624665747458",
         "refused": false,
-        "firstDeltaMs": 2275,
-        "firstTokenMs": 2370,
-        "totalMs": 5434,
+        "firstDeltaMs": 1504,
+        "firstTokenMs": 1615,
+        "totalMs": 2458,
         "status": "success",
         "answer": "待解析文档默认延迟 10 秒后会被恢复扫描补投递 [1]。",
         "answerChars": 29,
@@ -4162,12 +4162,12 @@
       "rerankApplied": false,
       "rewrittenQuery": "恢复扫描默认多久执行一次？",
       "keywords": [],
-      "retrievalLatencyMs": 303,
+      "retrievalLatencyMs": 204,
       "top5": [
         {
-          "chunkId": "2137411559112998916",
-          "docId": "2137411463524810754",
-          "parentChunkId": "2137411559112998915",
+          "chunkId": "2138195117465341956",
+          "docId": "2138195116106387458",
+          "parentChunkId": "2138195117465341955",
           "vecRank": 1,
           "kwRank": 0,
           "vecScore": 0.7059679171491172,
@@ -4176,9 +4176,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411462929219590",
-          "docId": "2137411462929219586",
-          "parentChunkId": "2137411462929219589",
+          "chunkId": "2138195115653402629",
+          "docId": "2138195115653402625",
+          "parentChunkId": "2138195115653402628",
           "vecRank": 2,
           "kwRank": 0,
           "vecScore": 0.5870707210025471,
@@ -4187,9 +4187,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411557946982407",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982406",
+          "chunkId": "2138195116165107719",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107718",
           "vecRank": 3,
           "kwRank": 0,
           "vecScore": 0.5627205353690313,
@@ -4198,9 +4198,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411559565983749",
-          "docId": "2137411463654834177",
-          "parentChunkId": "2137411559565983748",
+          "chunkId": "2138195117859606533",
+          "docId": "2138195116165107720",
+          "parentChunkId": "2138195117859606532",
           "vecRank": 4,
           "kwRank": 0,
           "vecScore": 0.5528911173090336,
@@ -4209,9 +4209,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411559112998914",
-          "docId": "2137411463524810754",
-          "parentChunkId": "2137411559112998913",
+          "chunkId": "2138195117465341954",
+          "docId": "2138195116106387458",
+          "parentChunkId": "2138195117465341953",
           "vecRank": 5,
           "kwRank": 0,
           "vecScore": 0.535067399601251,
@@ -4259,11 +4259,11 @@
         }
       ],
       "chat": {
-        "sessionId": "2137412627834241025",
+        "sessionId": "2138195635856150530",
         "refused": false,
-        "firstDeltaMs": 2327,
-        "firstTokenMs": 2426,
-        "totalMs": 6265,
+        "firstDeltaMs": 1812,
+        "firstTokenMs": 1913,
+        "totalMs": 3442,
         "status": "success",
         "answer": "恢复扫描默认每 15 秒执行一次，即 retry-scan-interval-ms 默认 15000 [1]。",
         "answerChars": 55,
@@ -4286,12 +4286,12 @@
       "rerankApplied": false,
       "rewrittenQuery": "解析失败后的文档重试退避默认是多少秒？",
       "keywords": [],
-      "retrievalLatencyMs": 333,
+      "retrievalLatencyMs": 171,
       "top5": [
         {
-          "chunkId": "2137411559112998916",
-          "docId": "2137411463524810754",
-          "parentChunkId": "2137411559112998915",
+          "chunkId": "2138195117465341956",
+          "docId": "2138195116106387458",
+          "parentChunkId": "2138195117465341955",
           "vecRank": 1,
           "kwRank": 0,
           "vecScore": 0.7624409936404299,
@@ -4300,9 +4300,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411462929219590",
-          "docId": "2137411462929219586",
-          "parentChunkId": "2137411462929219589",
+          "chunkId": "2138195115653402629",
+          "docId": "2138195115653402625",
+          "parentChunkId": "2138195115653402628",
           "vecRank": 2,
           "kwRank": 0,
           "vecScore": 0.6681289873277124,
@@ -4311,9 +4311,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411557946982403",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982402",
+          "chunkId": "2138195116165107715",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107714",
           "vecRank": 3,
           "kwRank": 0,
           "vecScore": 0.6064726495048939,
@@ -4322,9 +4322,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411557946982407",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982406",
+          "chunkId": "2138195116165107719",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107718",
           "vecRank": 4,
           "kwRank": 0,
           "vecScore": 0.5758934545199448,
@@ -4333,9 +4333,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411560404844556",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844555",
+          "chunkId": "2138195118702661645",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661644",
           "vecRank": 5,
           "kwRank": 0,
           "vecScore": 0.5756889924817933,
@@ -4383,11 +4383,11 @@
         }
       ],
       "chat": {
-        "sessionId": "2137412655604727810",
+        "sessionId": "2138195651081474049",
         "refused": false,
-        "firstDeltaMs": 2293,
-        "firstTokenMs": 2406,
-        "totalMs": 6611,
+        "firstDeltaMs": 1594,
+        "firstTokenMs": 1650,
+        "totalMs": 3062,
         "status": "success",
         "answer": "解析失败后的文档重试退避时间 `retry-backoff-seconds` 默认是 30 秒 [1]。",
         "answerChars": 52,
@@ -4410,12 +4410,12 @@
       "rerankApplied": false,
       "rewrittenQuery": "Embedding 调用失败时最多尝试几次，初始退避是多少毫秒？",
       "keywords": [],
-      "retrievalLatencyMs": 324,
+      "retrievalLatencyMs": 243,
       "top5": [
         {
-          "chunkId": "2137411557946982403",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982402",
+          "chunkId": "2138195116165107715",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107714",
           "vecRank": 1,
           "kwRank": 0,
           "vecScore": 0.6925932168961014,
@@ -4424,9 +4424,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411559112998916",
-          "docId": "2137411463524810754",
-          "parentChunkId": "2137411559112998915",
+          "chunkId": "2138195117465341956",
+          "docId": "2138195116106387458",
+          "parentChunkId": "2138195117465341955",
           "vecRank": 2,
           "kwRank": 0,
           "vecScore": 0.5998033166752339,
@@ -4435,9 +4435,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411558722928643",
-          "docId": "2137411463461896194",
-          "parentChunkId": "2137411558722928642",
+          "chunkId": "2138195117008162819",
+          "docId": "2138195116039278594",
+          "parentChunkId": "2138195117008162818",
           "vecRank": 3,
           "kwRank": 0,
           "vecScore": 0.565619937703633,
@@ -4446,9 +4446,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411462929219590",
-          "docId": "2137411462929219586",
-          "parentChunkId": "2137411462929219589",
+          "chunkId": "2138195115653402629",
+          "docId": "2138195115653402625",
+          "parentChunkId": "2138195115653402628",
           "vecRank": 4,
           "kwRank": 0,
           "vecScore": 0.5534640423145233,
@@ -4457,9 +4457,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411560404844548",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844547",
+          "chunkId": "2138195118702661637",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661636",
           "vecRank": 5,
           "kwRank": 0,
           "vecScore": 0.5436314778438062,
@@ -4507,11 +4507,11 @@
         }
       ],
       "chat": {
-        "sessionId": "2137412684759334913",
+        "sessionId": "2138195665052700674",
         "refused": false,
-        "firstDeltaMs": 2428,
-        "firstTokenMs": 2533,
-        "totalMs": 8230,
+        "firstDeltaMs": 1662,
+        "firstTokenMs": 1763,
+        "totalMs": 3210,
         "status": "success",
         "answer": "Embedding 调用失败时最多尝试 4 次，初始退避是 1000 毫秒 [1]。",
         "answerChars": 42,
@@ -4536,12 +4536,12 @@
       "keywords": [
         "MB"
       ],
-      "retrievalLatencyMs": 330,
+      "retrievalLatencyMs": 238,
       "top5": [
         {
-          "chunkId": "2137411557946982403",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982402",
+          "chunkId": "2138195116165107715",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107714",
           "vecRank": 1,
           "kwRank": 1,
           "vecScore": 0.7700994569596838,
@@ -4550,9 +4550,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411560404844562",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844561",
+          "chunkId": "2138195118702661651",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661650",
           "vecRank": 2,
           "kwRank": 2,
           "vecScore": 0.5761129674644784,
@@ -4561,9 +4561,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411462929219588",
-          "docId": "2137411462929219586",
-          "parentChunkId": "2137411462929219587",
+          "chunkId": "2138195115653402627",
+          "docId": "2138195115653402625",
+          "parentChunkId": "2138195115653402626",
           "vecRank": 4,
           "kwRank": 4,
           "vecScore": 0.5343378104360601,
@@ -4572,9 +4572,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411560404844548",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844547",
+          "chunkId": "2138195118702661637",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661636",
           "vecRank": 11,
           "kwRank": 3,
           "vecScore": 0.4597811942184161,
@@ -4583,9 +4583,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411557946982407",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982406",
+          "chunkId": "2138195116165107719",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107718",
           "vecRank": 6,
           "kwRank": 8,
           "vecScore": 0.49051862502987587,
@@ -4635,11 +4635,11 @@
         }
       ],
       "chat": {
-        "sessionId": "2137412720763240450",
+        "sessionId": "2138195679590158337",
         "refused": false,
-        "firstDeltaMs": 3184,
-        "firstTokenMs": 3301,
-        "totalMs": 7152,
+        "firstDeltaMs": 1497,
+        "firstTokenMs": 1599,
+        "totalMs": 2403,
         "status": "success",
         "answer": "上传文件大小的默认上限是 10 MB [33]。",
         "answerChars": 24,
@@ -4662,12 +4662,12 @@
       "rerankApplied": false,
       "rewrittenQuery": "上传接口允许哪些文件扩展名和编码？",
       "keywords": [],
-      "retrievalLatencyMs": 384,
+      "retrievalLatencyMs": 261,
       "top5": [
         {
-          "chunkId": "2137411557946982403",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982402",
+          "chunkId": "2138195116165107715",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107714",
           "vecRank": 1,
           "kwRank": 0,
           "vecScore": 0.6823038353346991,
@@ -4676,9 +4676,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411462929219588",
-          "docId": "2137411462929219586",
-          "parentChunkId": "2137411462929219587",
+          "chunkId": "2138195115653402627",
+          "docId": "2138195115653402625",
+          "parentChunkId": "2138195115653402626",
           "vecRank": 2,
           "kwRank": 0,
           "vecScore": 0.542759440644166,
@@ -4687,9 +4687,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411560404844556",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844555",
+          "chunkId": "2138195118702661645",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661644",
           "vecRank": 3,
           "kwRank": 0,
           "vecScore": 0.5255301968844088,
@@ -4698,9 +4698,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411558269943815",
-          "docId": "2137411463327678466",
-          "parentChunkId": "2137411558269943814",
+          "chunkId": "2138195116563566598",
+          "docId": "2138195115913449474",
+          "parentChunkId": "2138195116563566597",
           "vecRank": 4,
           "kwRank": 0,
           "vecScore": 0.522112159858815,
@@ -4709,9 +4709,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411560404844562",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844561",
+          "chunkId": "2138195118702661651",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661650",
           "vecRank": 5,
           "kwRank": 0,
           "vecScore": 0.49830928475120295,
@@ -4760,11 +4760,11 @@
         }
       ],
       "chat": {
-        "sessionId": "2137412752438624257",
+        "sessionId": "2138195690788950017",
         "refused": false,
-        "firstDeltaMs": 1999,
-        "firstTokenMs": 2086,
-        "totalMs": 6120,
+        "firstDeltaMs": 1369,
+        "firstTokenMs": 1469,
+        "totalMs": 3163,
         "status": "success",
         "answer": "上传接口只允许 .md、.markdown、.txt 扩展名的 UTF-8 文本文件 [1]。",
         "answerChars": 47,
@@ -4790,12 +4790,12 @@
         "KB_JWT_SECRET",
         "JWT"
       ],
-      "retrievalLatencyMs": 319,
+      "retrievalLatencyMs": 473,
       "top5": [
         {
-          "chunkId": "2137411560404844546",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844545",
+          "chunkId": "2138195118702661635",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661634",
           "vecRank": 2,
           "kwRank": 1,
           "vecScore": 0.6870686839623794,
@@ -4804,9 +4804,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411557946982405",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982404",
+          "chunkId": "2138195116165107717",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107716",
           "vecRank": 1,
           "kwRank": 3,
           "vecScore": 0.7226680086453071,
@@ -4815,9 +4815,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411559826030595",
-          "docId": "2137411463784857601",
-          "parentChunkId": "2137411559826030594",
+          "chunkId": "2138195118119653379",
+          "docId": "2138195116299325441",
+          "parentChunkId": "2138195118119653378",
           "vecRank": 3,
           "kwRank": 2,
           "vecScore": 0.6193480676218515,
@@ -4826,9 +4826,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411462929219588",
-          "docId": "2137411462929219586",
-          "parentChunkId": "2137411462929219587",
+          "chunkId": "2138195115653402627",
+          "docId": "2138195115653402625",
+          "parentChunkId": "2138195115653402626",
           "vecRank": 5,
           "kwRank": 4,
           "vecScore": 0.48889694411978746,
@@ -4837,9 +4837,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411559826030597",
-          "docId": "2137411463784857601",
-          "parentChunkId": "2137411559826030596",
+          "chunkId": "2138195118119653381",
+          "docId": "2138195116299325441",
+          "parentChunkId": "2138195118119653380",
           "vecRank": 4,
           "kwRank": 9,
           "vecScore": 0.4967460047915,
@@ -4888,11 +4888,11 @@
         }
       ],
       "chat": {
-        "sessionId": "2137412779483496450",
+        "sessionId": "2138195706106548225",
         "refused": false,
-        "firstDeltaMs": 2557,
-        "firstTokenMs": 2651,
-        "totalMs": 10103,
+        "firstDeltaMs": 1681,
+        "firstTokenMs": 1778,
+        "totalMs": 3517,
         "status": "success",
         "answer": "未设置 KB_JWT_SECRET 时，服务会为本次进程生成随机临时 JWT 签名密钥，重启后旧 token 失效 [2]。",
         "answerChars": 62,
@@ -4917,12 +4917,12 @@
       "keywords": [
         "KB_CHAT_REASONING_EFFORT"
       ],
-      "retrievalLatencyMs": 338,
+      "retrievalLatencyMs": 233,
       "top5": [
         {
-          "chunkId": "2137411557946982405",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982404",
+          "chunkId": "2138195116165107717",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107716",
           "vecRank": 1,
           "kwRank": 1,
           "vecScore": 0.5632956027984659,
@@ -4931,9 +4931,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411559826030597",
-          "docId": "2137411463784857601",
-          "parentChunkId": "2137411559826030596",
+          "chunkId": "2138195118119653381",
+          "docId": "2138195116299325441",
+          "parentChunkId": "2138195118119653380",
           "vecRank": 3,
           "kwRank": 2,
           "vecScore": 0.5009945330040139,
@@ -4942,9 +4942,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411557946982407",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982406",
+          "chunkId": "2138195116165107719",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107718",
           "vecRank": 2,
           "kwRank": 6,
           "vecScore": 0.5140998669922354,
@@ -4953,9 +4953,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411559826030595",
-          "docId": "2137411463784857601",
-          "parentChunkId": "2137411559826030594",
+          "chunkId": "2138195118119653379",
+          "docId": "2138195116299325441",
+          "parentChunkId": "2138195118119653378",
           "vecRank": 5,
           "kwRank": 4,
           "vecScore": 0.4464879733164384,
@@ -4964,9 +4964,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411462929219588",
-          "docId": "2137411462929219586",
-          "parentChunkId": "2137411462929219587",
+          "chunkId": "2138195115653402627",
+          "docId": "2138195115653402625",
+          "parentChunkId": "2138195115653402626",
           "vecRank": 12,
           "kwRank": 3,
           "vecScore": 0.4234728420853471,
@@ -5014,19 +5014,19 @@
         }
       ],
       "chat": {
-        "sessionId": "2137412823355916290",
+        "sessionId": "2138195721931657217",
         "refused": false,
-        "firstDeltaMs": 6981,
-        "firstTokenMs": 7103,
-        "totalMs": 11607,
+        "firstDeltaMs": 1636,
+        "firstTokenMs": 1751,
+        "totalMs": 4117,
         "status": "success",
-        "answer": "环境变量 KB_CHAT_REASONING_EFFORT 设为 none 可以关闭 Qwen/Ollama 的思考模式 [1]。",
-        "answerChars": 65,
+        "answer": "环境变量 `KB_CHAT_REASONING_EFFORT` 设为 `none` 可以关闭 Qwen/Ollama 的思考模式 [1]。",
+        "answerChars": 69,
         "citationCount": 4,
         "citationMarkerHit": true,
         "promptTokens": 775,
-        "completionTokens": 27,
-        "totalTokens": 802
+        "completionTokens": 31,
+        "totalTokens": 806
       }
     },
     {
@@ -5043,12 +5043,12 @@
       "keywords": [
         "KB_EVAL_ENABLED"
       ],
-      "retrievalLatencyMs": 357,
+      "retrievalLatencyMs": 276,
       "top5": [
         {
-          "chunkId": "2137411557946982405",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982404",
+          "chunkId": "2138195116165107717",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107716",
           "vecRank": 2,
           "kwRank": 1,
           "vecScore": 0.6227584998771857,
@@ -5057,9 +5057,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411557946982407",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982406",
+          "chunkId": "2138195116165107719",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107718",
           "vecRank": 1,
           "kwRank": 4,
           "vecScore": 0.6348491036532172,
@@ -5068,9 +5068,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411462929219588",
-          "docId": "2137411462929219586",
-          "parentChunkId": "2137411462929219587",
+          "chunkId": "2138195115653402627",
+          "docId": "2138195115653402625",
+          "parentChunkId": "2138195115653402626",
           "vecRank": 6,
           "kwRank": 2,
           "vecScore": 0.48490340237467655,
@@ -5079,9 +5079,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411559826030595",
-          "docId": "2137411463784857601",
-          "parentChunkId": "2137411559826030594",
+          "chunkId": "2138195118119653379",
+          "docId": "2138195116299325441",
+          "parentChunkId": "2138195118119653378",
           "vecRank": 8,
           "kwRank": 3,
           "vecScore": 0.4765905228052947,
@@ -5090,9 +5090,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411560404844546",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844545",
+          "chunkId": "2138195118702661635",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661634",
           "vecRank": 12,
           "kwRank": 5,
           "vecScore": 0.46499967709171697,
@@ -5140,11 +5140,11 @@
         }
       ],
       "chat": {
-        "sessionId": "2137412873658204162",
+        "sessionId": "2138195740457897985",
         "refused": false,
-        "firstDeltaMs": 2789,
-        "firstTokenMs": 2906,
-        "totalMs": 8323,
+        "firstDeltaMs": 1648,
+        "firstTokenMs": 1750,
+        "totalMs": 3448,
         "status": "success",
         "answer": "KB_EVAL_ENABLED 的默认值是 false，只有设为 true 才启用 /api/eval/retrieve 评测接口 [1][37]。",
         "answerChars": 74,
@@ -5169,12 +5169,12 @@
       "keywords": [
         "KB_TOMCAT_BASEDIR"
       ],
-      "retrievalLatencyMs": 345,
+      "retrievalLatencyMs": 243,
       "top5": [
         {
-          "chunkId": "2137411557946982405",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982404",
+          "chunkId": "2138195116165107717",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107716",
           "vecRank": 1,
           "kwRank": 1,
           "vecScore": 0.7174735005027197,
@@ -5183,9 +5183,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411557946982407",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982406",
+          "chunkId": "2138195116165107719",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107718",
           "vecRank": 2,
           "kwRank": 5,
           "vecScore": 0.5134923554604796,
@@ -5194,9 +5194,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411560404844546",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844545",
+          "chunkId": "2138195118702661635",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661634",
           "vecRank": 5,
           "kwRank": 6,
           "vecScore": 0.4330136942087982,
@@ -5205,9 +5205,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411462929219588",
-          "docId": "2137411462929219586",
-          "parentChunkId": "2137411462929219587",
+          "chunkId": "2138195115653402627",
+          "docId": "2138195115653402625",
+          "parentChunkId": "2138195115653402626",
           "vecRank": 9,
           "kwRank": 4,
           "vecScore": 0.4117185771468227,
@@ -5216,9 +5216,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411559826030595",
-          "docId": "2137411463784857601",
-          "parentChunkId": "2137411559826030594",
+          "chunkId": "2138195118119653379",
+          "docId": "2138195116299325441",
+          "parentChunkId": "2138195118119653378",
           "vecRank": 13,
           "kwRank": 2,
           "vecScore": 0.3852354178096872,
@@ -5267,19 +5267,19 @@
         }
       ],
       "chat": {
-        "sessionId": "2137412910115094529",
+        "sessionId": "2138195755968434177",
         "refused": false,
-        "firstDeltaMs": 2359,
-        "firstTokenMs": 2465,
-        "totalMs": 6995,
+        "firstDeltaMs": 1555,
+        "firstTokenMs": 1664,
+        "totalMs": 4092,
         "status": "success",
-        "answer": "KB_TOMCAT_BASEDIR 的默认值是 ./data/tomcat，用于存放 Tomcat 上传临时目录与工作目录 [38]。",
-        "answerChars": 67,
+        "answer": "KB_TOMCAT_BASEDIR 的默认值是 ./data/tomcat，用于存放 Tomcat 上传临时目录与工作目录 [1]。",
+        "answerChars": 66,
         "citationCount": 4,
         "citationMarkerHit": false,
         "promptTokens": 774,
-        "completionTokens": 32,
-        "totalTokens": 806
+        "completionTokens": 31,
+        "totalTokens": 805
       }
     },
     {
@@ -5296,12 +5296,12 @@
       "keywords": [
         "KB_RETRIEVAL_MODE"
       ],
-      "retrievalLatencyMs": 317,
+      "retrievalLatencyMs": 272,
       "top5": [
         {
-          "chunkId": "2137411557946982407",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982406",
+          "chunkId": "2138195116165107719",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107718",
           "vecRank": 1,
           "kwRank": 1,
           "vecScore": 0.7690724775963969,
@@ -5310,9 +5310,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411557946982405",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982404",
+          "chunkId": "2138195116165107717",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107716",
           "vecRank": 2,
           "kwRank": 2,
           "vecScore": 0.6123750112727315,
@@ -5321,9 +5321,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411462929219588",
-          "docId": "2137411462929219586",
-          "parentChunkId": "2137411462929219587",
+          "chunkId": "2138195115653402627",
+          "docId": "2138195115653402625",
+          "parentChunkId": "2138195115653402626",
           "vecRank": 7,
           "kwRank": 5,
           "vecScore": 0.5225501549006106,
@@ -5332,9 +5332,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411559112998916",
-          "docId": "2137411463524810754",
-          "parentChunkId": "2137411559112998915",
+          "chunkId": "2138195117465341956",
+          "docId": "2138195116106387458",
+          "parentChunkId": "2138195117465341955",
           "vecRank": 5,
           "kwRank": 7,
           "vecScore": 0.5287784899737589,
@@ -5343,9 +5343,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411559826030595",
-          "docId": "2137411463784857601",
-          "parentChunkId": "2137411559826030594",
+          "chunkId": "2138195118119653379",
+          "docId": "2138195116299325441",
+          "parentChunkId": "2138195118119653378",
           "vecRank": 11,
           "kwRank": 3,
           "vecScore": 0.4741339167119639,
@@ -5393,11 +5393,11 @@
         }
       ],
       "chat": {
-        "sessionId": "2137412940834177026",
+        "sessionId": "2138195774368845826",
         "refused": false,
-        "firstDeltaMs": 2673,
-        "firstTokenMs": 2787,
-        "totalMs": 8467,
+        "firstDeltaMs": 1662,
+        "firstTokenMs": 1777,
+        "totalMs": 3401,
         "status": "success",
         "answer": "KB_RETRIEVAL_MODE 的默认值是 hybrid，支持 vector、hybrid、hybrid-rerank 三种取值 [1]。",
         "answerChars": 71,
@@ -5422,12 +5422,12 @@
       "keywords": [
         "KB_EVIDENCE_MODE"
       ],
-      "retrievalLatencyMs": 324,
+      "retrievalLatencyMs": 250,
       "top5": [
         {
-          "chunkId": "2137411557946982407",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982406",
+          "chunkId": "2138195116165107719",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107718",
           "vecRank": 1,
           "kwRank": 1,
           "vecScore": 0.718574898327925,
@@ -5436,9 +5436,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411557946982405",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982404",
+          "chunkId": "2138195116165107717",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107716",
           "vecRank": 2,
           "kwRank": 6,
           "vecScore": 0.612003611087386,
@@ -5447,9 +5447,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411462929219588",
-          "docId": "2137411462929219586",
-          "parentChunkId": "2137411462929219587",
+          "chunkId": "2138195115653402627",
+          "docId": "2138195115653402625",
+          "parentChunkId": "2138195115653402626",
           "vecRank": 7,
           "kwRank": 2,
           "vecScore": 0.4578964738456315,
@@ -5458,9 +5458,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411557946982403",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982402",
+          "chunkId": "2138195116165107715",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107714",
           "vecRank": 3,
           "kwRank": 9,
           "vecScore": 0.47931295633319104,
@@ -5469,9 +5469,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411559826030595",
-          "docId": "2137411463784857601",
-          "parentChunkId": "2137411559826030594",
+          "chunkId": "2138195118119653379",
+          "docId": "2138195116299325441",
+          "parentChunkId": "2138195118119653378",
           "vecRank": 11,
           "kwRank": 3,
           "vecScore": 0.43402372497251807,
@@ -5519,11 +5519,11 @@
         }
       ],
       "chat": {
-        "sessionId": "2137412977760829442",
+        "sessionId": "2138195789724192770",
         "refused": false,
-        "firstDeltaMs": 2483,
-        "firstTokenMs": 2584,
-        "totalMs": 4734,
+        "firstDeltaMs": 1546,
+        "firstTokenMs": 1653,
+        "totalMs": 2365,
         "status": "success",
         "answer": "KB_EVIDENCE_MODE 的默认值是 hybrid [2]。",
         "answerChars": 34,
@@ -5548,12 +5548,12 @@
       "keywords": [
         "TTL"
       ],
-      "retrievalLatencyMs": 319,
+      "retrievalLatencyMs": 268,
       "top5": [
         {
-          "chunkId": "2137411557946982407",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982406",
+          "chunkId": "2138195116165107719",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107718",
           "vecRank": 1,
           "kwRank": 2,
           "vecScore": 0.7226675648688293,
@@ -5562,9 +5562,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411559112998916",
-          "docId": "2137411463524810754",
-          "parentChunkId": "2137411559112998915",
+          "chunkId": "2138195117465341956",
+          "docId": "2138195116106387458",
+          "parentChunkId": "2138195117465341955",
           "vecRank": 3,
           "kwRank": 7,
           "vecScore": 0.5536878715043767,
@@ -5573,9 +5573,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411557946982403",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982402",
+          "chunkId": "2138195116165107715",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107714",
           "vecRank": 8,
           "kwRank": 5,
           "vecScore": 0.4685851969021857,
@@ -5584,9 +5584,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411558269943815",
-          "docId": "2137411463327678466",
-          "parentChunkId": "2137411558269943814",
+          "chunkId": "2138195116563566598",
+          "docId": "2138195115913449474",
+          "parentChunkId": "2138195116563566597",
           "vecRank": 11,
           "kwRank": 6,
           "vecScore": 0.44934522068400007,
@@ -5595,9 +5595,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411559565983751",
-          "docId": "2137411463654834177",
-          "parentChunkId": "2137411559565983750",
+          "chunkId": "2138195117859606535",
+          "docId": "2138195116165107720",
+          "parentChunkId": "2138195117859606534",
           "vecRank": 20,
           "kwRank": 3,
           "vecScore": 0.37828852844121474,
@@ -5645,11 +5645,11 @@
         }
       ],
       "chat": {
-        "sessionId": "2137412999051116546",
+        "sessionId": "2138195800897818625",
         "refused": false,
-        "firstDeltaMs": 1740,
-        "firstTokenMs": 1862,
-        "totalMs": 3888,
+        "firstDeltaMs": 1533,
+        "firstTokenMs": 1652,
+        "totalMs": 3478,
         "status": "success",
         "answer": "根据当前知识库资料，Redis 对话窗口默认保留 12 条消息，memory-ttl-hours 默认 24 小时 [1]。",
         "answerChars": 62,
@@ -5674,12 +5674,12 @@
       "keywords": [
         "KB_JWT_SECRET"
       ],
-      "retrievalLatencyMs": 320,
+      "retrievalLatencyMs": 255,
       "top5": [
         {
-          "chunkId": "2137411560404844546",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844545",
+          "chunkId": "2138195118702661635",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661634",
           "vecRank": 1,
           "kwRank": 1,
           "vecScore": 0.7599952268577718,
@@ -5688,9 +5688,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411557946982405",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982404",
+          "chunkId": "2138195116165107717",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107716",
           "vecRank": 2,
           "kwRank": 3,
           "vecScore": 0.6205715413434536,
@@ -5699,9 +5699,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411559826030595",
-          "docId": "2137411463784857601",
-          "parentChunkId": "2137411559826030594",
+          "chunkId": "2138195118119653379",
+          "docId": "2138195116299325441",
+          "parentChunkId": "2138195118119653378",
           "vecRank": 3,
           "kwRank": 2,
           "vecScore": 0.5504635156858629,
@@ -5710,9 +5710,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411557946982407",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982406",
+          "chunkId": "2138195116165107719",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107718",
           "vecRank": 4,
           "kwRank": 6,
           "vecScore": 0.49595711992765623,
@@ -5721,9 +5721,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411462929219588",
-          "docId": "2137411462929219586",
-          "parentChunkId": "2137411462929219587",
+          "chunkId": "2138195115653402627",
+          "docId": "2138195115653402625",
+          "parentChunkId": "2138195115653402626",
           "vecRank": 8,
           "kwRank": 4,
           "vecScore": 0.45715853741598067,
@@ -5772,11 +5772,11 @@
         }
       ],
       "chat": {
-        "sessionId": "2137413016801411073",
+        "sessionId": "2138195816613875714",
         "refused": false,
-        "firstDeltaMs": 1789,
-        "firstTokenMs": 1893,
-        "totalMs": 3569,
+        "firstDeltaMs": 1556,
+        "firstTokenMs": 1672,
+        "totalMs": 3052,
         "status": "success",
         "answer": "如果 KB_JWT_SECRET 少于 32 字节，服务启动会失败并抛出 IllegalStateException 【F42】。",
         "answerChars": 65,
@@ -5799,12 +5799,12 @@
       "rerankApplied": false,
       "rewrittenQuery": "Embedding 维度不匹配时文档任务会如何记录错误？",
       "keywords": [],
-      "retrievalLatencyMs": 306,
+      "retrievalLatencyMs": 242,
       "top5": [
         {
-          "chunkId": "2137411560404844548",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844547",
+          "chunkId": "2138195118702661637",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661636",
           "vecRank": 1,
           "kwRank": 0,
           "vecScore": 0.7997346162321535,
@@ -5813,9 +5813,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411557946982403",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982402",
+          "chunkId": "2138195116165107715",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107714",
           "vecRank": 2,
           "kwRank": 0,
           "vecScore": 0.613703319308861,
@@ -5824,9 +5824,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411558722928645",
-          "docId": "2137411463461896194",
-          "parentChunkId": "2137411558722928644",
+          "chunkId": "2138195117008162821",
+          "docId": "2138195116039278594",
+          "parentChunkId": "2138195117008162820",
           "vecRank": 3,
           "kwRank": 0,
           "vecScore": 0.6099934861073797,
@@ -5835,9 +5835,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411462929219588",
-          "docId": "2137411462929219586",
-          "parentChunkId": "2137411462929219587",
+          "chunkId": "2138195115653402627",
+          "docId": "2138195115653402625",
+          "parentChunkId": "2138195115653402626",
           "vecRank": 4,
           "kwRank": 0,
           "vecScore": 0.5549264984250122,
@@ -5846,9 +5846,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411558722928643",
-          "docId": "2137411463461896194",
-          "parentChunkId": "2137411558722928642",
+          "chunkId": "2138195117008162819",
+          "docId": "2138195116039278594",
+          "parentChunkId": "2138195117008162818",
           "vecRank": 5,
           "kwRank": 0,
           "vecScore": 0.5465409648306043,
@@ -5897,19 +5897,19 @@
         }
       ],
       "chat": {
-        "sessionId": "2137413033096282113",
+        "sessionId": "2138195830513799169",
         "refused": false,
-        "firstDeltaMs": 1681,
-        "firstTokenMs": 1790,
-        "totalMs": 6600,
+        "firstDeltaMs": 1743,
+        "firstTokenMs": 1842,
+        "totalMs": 5235,
         "status": "success",
-        "answer": "当 Embedding 维度不匹配时，文档任务会失败，且 error_msg 中包含“维度不匹配”提示【F43】。此外，错误码 ERR_AIFRAG_5003 表示向量维度不匹配：写入或查询向量的维度与知识库配置不一致【F23】。",
-        "answerChars": 115,
+        "answer": "Embedding 维度不匹配时，文档任务会失败，且 error_msg 中包含“维度不匹配”提示 [1]。错误码 ERR_AIFRAG_5003 表示向量维度不匹配：写入或查询向量的维度与知识库配置不一致 [3]。",
+        "answerChars": 108,
         "citationCount": 4,
         "citationMarkerHit": true,
         "promptTokens": 718,
-        "completionTokens": 69,
-        "totalTokens": 787
+        "completionTokens": 62,
+        "totalTokens": 780
       }
     },
     {
@@ -5924,12 +5924,12 @@
       "rerankApplied": false,
       "rewrittenQuery": "跨用户访问别人的知识库或文档会返回 404 还是 403？",
       "keywords": [],
-      "retrievalLatencyMs": 315,
+      "retrievalLatencyMs": 252,
       "top5": [
         {
-          "chunkId": "2137411560404844550",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844549",
+          "chunkId": "2138195118702661639",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661638",
           "vecRank": 1,
           "kwRank": 0,
           "vecScore": 0.811543822288565,
@@ -5938,9 +5938,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411559826030595",
-          "docId": "2137411463784857601",
-          "parentChunkId": "2137411559826030594",
+          "chunkId": "2138195118119653379",
+          "docId": "2138195116299325441",
+          "parentChunkId": "2138195118119653378",
           "vecRank": 2,
           "kwRank": 0,
           "vecScore": 0.5836643701883578,
@@ -5949,9 +5949,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411558722928645",
-          "docId": "2137411463461896194",
-          "parentChunkId": "2137411558722928644",
+          "chunkId": "2138195117008162821",
+          "docId": "2138195116039278594",
+          "parentChunkId": "2138195117008162820",
           "vecRank": 3,
           "kwRank": 0,
           "vecScore": 0.5534463524818775,
@@ -5960,9 +5960,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411560404844564",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844563",
+          "chunkId": "2138195118702661653",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661652",
           "vecRank": 4,
           "kwRank": 0,
           "vecScore": 0.5402731025381985,
@@ -5971,9 +5971,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411558722928643",
-          "docId": "2137411463461896194",
-          "parentChunkId": "2137411558722928642",
+          "chunkId": "2138195117008162819",
+          "docId": "2138195116039278594",
+          "parentChunkId": "2138195117008162818",
           "vecRank": 5,
           "kwRank": 0,
           "vecScore": 0.5262852373803265,
@@ -6023,11 +6023,11 @@
         }
       ],
       "chat": {
-        "sessionId": "2137413062213140481",
+        "sessionId": "2138195853616025601",
         "refused": false,
-        "firstDeltaMs": 1463,
-        "firstTokenMs": 1581,
-        "totalMs": 3045,
+        "firstDeltaMs": 1362,
+        "firstTokenMs": 1461,
+        "totalMs": 2658,
         "status": "success",
         "answer": "跨用户访问别人的知识库或文档会返回 404，不暴露资源是否存在 [1]。",
         "answerChars": 36,
@@ -6053,12 +6053,12 @@
         "POST",
         "SSE"
       ],
-      "retrievalLatencyMs": 302,
+      "retrievalLatencyMs": 222,
       "top5": [
         {
-          "chunkId": "2137411560404844552",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844551",
+          "chunkId": "2138195118702661641",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661640",
           "vecRank": 1,
           "kwRank": 3,
           "vecScore": 0.6570963842445678,
@@ -6067,9 +6067,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411560404844558",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844557",
+          "chunkId": "2138195118702661647",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661646",
           "vecRank": 3,
           "kwRank": 1,
           "vecScore": 0.4243635056885977,
@@ -6078,9 +6078,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411560404844556",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844555",
+          "chunkId": "2138195118702661645",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661644",
           "vecRank": 4,
           "kwRank": 2,
           "vecScore": 0.4222092217900224,
@@ -6089,9 +6089,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411558269943815",
-          "docId": "2137411463327678466",
-          "parentChunkId": "2137411558269943814",
+          "chunkId": "2138195116563566598",
+          "docId": "2138195115913449474",
+          "parentChunkId": "2138195116563566597",
           "vecRank": 5,
           "kwRank": 4,
           "vecScore": 0.41623810674891093,
@@ -6100,9 +6100,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411559565983747",
-          "docId": "2137411463654834177",
-          "parentChunkId": "2137411559565983746",
+          "chunkId": "2138195117859606531",
+          "docId": "2138195116165107720",
+          "parentChunkId": "2138195117859606530",
           "vecRank": 8,
           "kwRank": 12,
           "vecScore": 0.30728742697464684,
@@ -6153,19 +6153,19 @@
         }
       ],
       "chat": {
-        "sessionId": "2137413076322779137",
+        "sessionId": "2138195865779507201",
         "refused": false,
-        "firstDeltaMs": 1619,
-        "firstTokenMs": 1719,
-        "totalMs": 2721,
+        "firstDeltaMs": 1521,
+        "firstTokenMs": 1634,
+        "totalMs": 3202,
         "status": "success",
-        "answer": "POST SSE 的第一个事件名是 citations [1]。",
-        "answerChars": 32,
+        "answer": "POST SSE 的第一个事件名是 citations，随后才是 delta 和 done，失败时发送 error【F45】[1]。",
+        "answerChars": 66,
         "citationCount": 4,
         "citationMarkerHit": true,
         "promptTokens": 615,
-        "completionTokens": 13,
-        "totalTokens": 628
+        "completionTokens": 30,
+        "totalTokens": 645
       }
     },
     {
@@ -6180,12 +6180,12 @@
       "rerankApplied": false,
       "rewrittenQuery": "取消生成后消息状态是什么，usage 是否可能为空？",
       "keywords": [],
-      "retrievalLatencyMs": 327,
+      "retrievalLatencyMs": 252,
       "top5": [
         {
-          "chunkId": "2137411560404844554",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844553",
+          "chunkId": "2138195118702661643",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661642",
           "vecRank": 1,
           "kwRank": 0,
           "vecScore": 0.8066549877361202,
@@ -6194,9 +6194,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411462929219590",
-          "docId": "2137411462929219586",
-          "parentChunkId": "2137411462929219589",
+          "chunkId": "2138195115653402629",
+          "docId": "2138195115653402625",
+          "parentChunkId": "2138195115653402628",
           "vecRank": 2,
           "kwRank": 0,
           "vecScore": 0.5559228658676187,
@@ -6205,9 +6205,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411559826030597",
-          "docId": "2137411463784857601",
-          "parentChunkId": "2137411559826030596",
+          "chunkId": "2138195118119653381",
+          "docId": "2138195116299325441",
+          "parentChunkId": "2138195118119653380",
           "vecRank": 3,
           "kwRank": 0,
           "vecScore": 0.5337969302302364,
@@ -6216,9 +6216,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411557946982405",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982404",
+          "chunkId": "2138195116165107717",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107716",
           "vecRank": 4,
           "kwRank": 0,
           "vecScore": 0.5268632205561662,
@@ -6227,9 +6227,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411559826030595",
-          "docId": "2137411463784857601",
-          "parentChunkId": "2137411559826030594",
+          "chunkId": "2138195118119653379",
+          "docId": "2138195116299325441",
+          "parentChunkId": "2138195118119653378",
           "vecRank": 5,
           "kwRank": 0,
           "vecScore": 0.5195370804297814,
@@ -6278,11 +6278,11 @@
         }
       ],
       "chat": {
-        "sessionId": "2137413089153155073",
+        "sessionId": "2138195880329547778",
         "refused": false,
-        "firstDeltaMs": 2019,
-        "firstTokenMs": 2107,
-        "totalMs": 3732,
+        "firstDeltaMs": 1592,
+        "firstTokenMs": 1716,
+        "totalMs": 2949,
         "status": "success",
         "answer": "取消生成后消息状态为 cancelled，半截内容会保存，usage 统计可能为空 [1]。",
         "answerChars": 46,
@@ -6305,12 +6305,12 @@
       "rerankApplied": false,
       "rewrittenQuery": "重新解析文档使用哪个接口？",
       "keywords": [],
-      "retrievalLatencyMs": 311,
+      "retrievalLatencyMs": 238,
       "top5": [
         {
-          "chunkId": "2137411560404844556",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844555",
+          "chunkId": "2138195118702661645",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661644",
           "vecRank": 1,
           "kwRank": 0,
           "vecScore": 0.7559509568272934,
@@ -6319,9 +6319,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411559112998916",
-          "docId": "2137411463524810754",
-          "parentChunkId": "2137411559112998915",
+          "chunkId": "2138195117465341956",
+          "docId": "2138195116106387458",
+          "parentChunkId": "2138195117465341955",
           "vecRank": 2,
           "kwRank": 0,
           "vecScore": 0.5882222442097249,
@@ -6330,9 +6330,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411462929219590",
-          "docId": "2137411462929219586",
-          "parentChunkId": "2137411462929219589",
+          "chunkId": "2138195115653402629",
+          "docId": "2138195115653402625",
+          "parentChunkId": "2138195115653402628",
           "vecRank": 3,
           "kwRank": 0,
           "vecScore": 0.5780887259192045,
@@ -6341,9 +6341,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411463063437318",
-          "docId": "2137411463063437314",
-          "parentChunkId": "2137411463063437317",
+          "chunkId": "2138195115720511494",
+          "docId": "2138195115720511490",
+          "parentChunkId": "2138195115720511493",
           "vecRank": 4,
           "kwRank": 0,
           "vecScore": 0.5648051605209481,
@@ -6352,9 +6352,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411560404844558",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844557",
+          "chunkId": "2138195118702661647",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661646",
           "vecRank": 5,
           "kwRank": 0,
           "vecScore": 0.5632208215788325,
@@ -6403,11 +6403,11 @@
         }
       ],
       "chat": {
-        "sessionId": "2137413106169446401",
+        "sessionId": "2138195893793263617",
         "refused": false,
-        "firstDeltaMs": 1844,
-        "firstTokenMs": 1930,
-        "totalMs": 3107,
+        "firstDeltaMs": 1869,
+        "firstTokenMs": 1968,
+        "totalMs": 3553,
         "status": "success",
         "answer": "重新解析文档使用的接口是 POST /api/documents/{id}/reparse [1]。",
         "answerChars": 50,
@@ -6430,12 +6430,12 @@
       "rerankApplied": false,
       "rewrittenQuery": "自动重试达到上限后如何再次处理失败文档？",
       "keywords": [],
-      "retrievalLatencyMs": 334,
+      "retrievalLatencyMs": 324,
       "top5": [
         {
-          "chunkId": "2137411560404844558",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844557",
+          "chunkId": "2138195118702661647",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661646",
           "vecRank": 1,
           "kwRank": 0,
           "vecScore": 0.7201460862335156,
@@ -6444,9 +6444,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411559112998916",
-          "docId": "2137411463524810754",
-          "parentChunkId": "2137411559112998915",
+          "chunkId": "2138195117465341956",
+          "docId": "2138195116106387458",
+          "parentChunkId": "2138195117465341955",
           "vecRank": 2,
           "kwRank": 0,
           "vecScore": 0.6404632256206391,
@@ -6455,9 +6455,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411462929219590",
-          "docId": "2137411462929219586",
-          "parentChunkId": "2137411462929219589",
+          "chunkId": "2138195115653402629",
+          "docId": "2138195115653402625",
+          "parentChunkId": "2138195115653402628",
           "vecRank": 3,
           "kwRank": 0,
           "vecScore": 0.6204861937504529,
@@ -6466,9 +6466,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411557946982403",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982402",
+          "chunkId": "2138195116165107715",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107714",
           "vecRank": 4,
           "kwRank": 0,
           "vecScore": 0.6133882633812805,
@@ -6477,9 +6477,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411560404844556",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844555",
+          "chunkId": "2138195118702661645",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661644",
           "vecRank": 5,
           "kwRank": 0,
           "vecScore": 0.597492600384025,
@@ -6528,11 +6528,11 @@
         }
       ],
       "chat": {
-        "sessionId": "2137413120681738242",
+        "sessionId": "2138195910092328961",
         "refused": false,
-        "firstDeltaMs": 1829,
-        "firstTokenMs": 1934,
-        "totalMs": 3757,
+        "firstDeltaMs": 1682,
+        "firstTokenMs": 1780,
+        "totalMs": 3197,
         "status": "success",
         "answer": "自动重试达到上限后，需要人工调用 POST /api/documents/{id}/retry 接口进行再次处理 [1]。",
         "answerChars": 61,
@@ -6557,12 +6557,12 @@
       "keywords": [
         "rerankApplied"
       ],
-      "retrievalLatencyMs": 334,
+      "retrievalLatencyMs": 275,
       "top5": [
         {
-          "chunkId": "2137411560404844560",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844559",
+          "chunkId": "2138195118702661649",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661648",
           "vecRank": 1,
           "kwRank": 1,
           "vecScore": 0.8185650434676448,
@@ -6571,9 +6571,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411557946982407",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982406",
+          "chunkId": "2138195116165107719",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107718",
           "vecRank": 3,
           "kwRank": 2,
           "vecScore": 0.5131313832119425,
@@ -6582,9 +6582,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411559565983749",
-          "docId": "2137411463654834177",
-          "parentChunkId": "2137411559565983748",
+          "chunkId": "2138195117859606533",
+          "docId": "2138195116165107720",
+          "parentChunkId": "2138195117859606532",
           "vecRank": 2,
           "kwRank": 3,
           "vecScore": 0.5175748859747863,
@@ -6593,9 +6593,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411559112998916",
-          "docId": "2137411463524810754",
-          "parentChunkId": "2137411559112998915",
+          "chunkId": "2138195117465341956",
+          "docId": "2138195116106387458",
+          "parentChunkId": "2138195117465341955",
           "vecRank": 5,
           "kwRank": 7,
           "vecScore": 0.5049644702715635,
@@ -6604,9 +6604,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411559565983751",
-          "docId": "2137411463654834177",
-          "parentChunkId": "2137411559565983750",
+          "chunkId": "2138195117859606535",
+          "docId": "2138195116165107720",
+          "parentChunkId": "2138195117859606534",
           "vecRank": 4,
           "kwRank": 10,
           "vecScore": 0.5072398185730125,
@@ -6655,11 +6655,11 @@
         }
       ],
       "chat": {
-        "sessionId": "2137413137937104897",
+        "sessionId": "2138195924738838530",
         "refused": false,
-        "firstDeltaMs": 1723,
-        "firstTokenMs": 1838,
-        "totalMs": 3619,
+        "firstDeltaMs": 1582,
+        "firstTokenMs": 1705,
+        "totalMs": 4025,
         "status": "success",
         "answer": "未配置 Reranker 时，返回的 `rerankApplied` 为 false，并保持 RRF 顺序 [1]。",
         "answerChars": 58,
@@ -6682,12 +6682,12 @@
       "rerankApplied": false,
       "rewrittenQuery": "系统默认最多选取几个父切片进入上下文？",
       "keywords": [],
-      "retrievalLatencyMs": 320,
+      "retrievalLatencyMs": 292,
       "top5": [
         {
-          "chunkId": "2137411560404844562",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844561",
+          "chunkId": "2138195118702661651",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661650",
           "vecRank": 1,
           "kwRank": 0,
           "vecScore": 0.7999226093846686,
@@ -6696,9 +6696,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411463063437318",
-          "docId": "2137411463063437314",
-          "parentChunkId": "2137411463063437317",
+          "chunkId": "2138195115720511494",
+          "docId": "2138195115720511490",
+          "parentChunkId": "2138195115720511493",
           "vecRank": 2,
           "kwRank": 0,
           "vecScore": 0.6163934877661318,
@@ -6707,9 +6707,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411558722928647",
-          "docId": "2137411463461896194",
-          "parentChunkId": "2137411558722928646",
+          "chunkId": "2138195117008162823",
+          "docId": "2138195116039278594",
+          "parentChunkId": "2138195117008162822",
           "vecRank": 3,
           "kwRank": 0,
           "vecScore": 0.6141488875987797,
@@ -6718,9 +6718,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411463063437316",
-          "docId": "2137411463063437314",
-          "parentChunkId": "2137411463063437315",
+          "chunkId": "2138195115720511492",
+          "docId": "2138195115720511490",
+          "parentChunkId": "2138195115720511491",
           "vecRank": 4,
           "kwRank": 0,
           "vecScore": 0.5907836719590965,
@@ -6729,9 +6729,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411557946982403",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982402",
+          "chunkId": "2138195116165107715",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107714",
           "vecRank": 5,
           "kwRank": 0,
           "vecScore": 0.5425193633150915,
@@ -6780,11 +6780,11 @@
         }
       ],
       "chat": {
-        "sessionId": "2137413154512994306",
+        "sessionId": "2138195942933729281",
         "refused": false,
-        "firstDeltaMs": 1450,
-        "firstTokenMs": 1554,
-        "totalMs": 2596,
+        "firstDeltaMs": 1417,
+        "firstTokenMs": 1511,
+        "totalMs": 2341,
         "status": "success",
         "answer": "系统默认最多选取 4 个父切片进入上下文 [1]。",
         "answerChars": 25,
@@ -6809,12 +6809,12 @@
       "keywords": [
         "SSE"
       ],
-      "retrievalLatencyMs": 314,
+      "retrievalLatencyMs": 236,
       "top5": [
         {
-          "chunkId": "2137411560404844564",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844563",
+          "chunkId": "2138195118702661653",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661652",
           "vecRank": 1,
           "kwRank": 2,
           "vecScore": 0.818759424982208,
@@ -6823,9 +6823,9 @@
           "markerHit": true
         },
         {
-          "chunkId": "2137411560404844554",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844553",
+          "chunkId": "2138195118702661643",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661642",
           "vecRank": 5,
           "kwRank": 1,
           "vecScore": 0.5723259104128474,
@@ -6834,9 +6834,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411560404844552",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844551",
+          "chunkId": "2138195118702661641",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661640",
           "vecRank": 2,
           "kwRank": 5,
           "vecScore": 0.7225670914472538,
@@ -6845,9 +6845,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411560404844558",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844557",
+          "chunkId": "2138195118702661647",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661646",
           "vecRank": 4,
           "kwRank": 3,
           "vecScore": 0.5858112182167763,
@@ -6856,9 +6856,9 @@
           "markerHit": false
         },
         {
-          "chunkId": "2137411558269943815",
-          "docId": "2137411463327678466",
-          "parentChunkId": "2137411558269943814",
+          "chunkId": "2138195116563566598",
+          "docId": "2138195115913449474",
+          "parentChunkId": "2138195116563566597",
           "vecRank": 3,
           "kwRank": 6,
           "vecScore": 0.5907014540465303,
@@ -6910,11 +6910,11 @@
         }
       ],
       "chat": {
-        "sessionId": "2137413166814887937",
+        "sessionId": "2138195953826336769",
         "refused": false,
-        "firstDeltaMs": 1605,
-        "firstTokenMs": 1712,
-        "totalMs": 3464,
+        "firstDeltaMs": 1456,
+        "firstTokenMs": 1565,
+        "totalMs": 3193,
         "status": "success",
         "answer": "SSE 事件的正常顺序是 citations、delta、done [1][3]。失败时发送 error 事件 [1][3]。",
         "answerChars": 63,
@@ -6938,12 +6938,12 @@
       "rerankApplied": false,
       "rewrittenQuery": "如何训练一个大型语言模型？",
       "keywords": [],
-      "retrievalLatencyMs": 294,
+      "retrievalLatencyMs": 299,
       "top5": [
         {
-          "chunkId": "2137411559565983749",
-          "docId": "2137411463654834177",
-          "parentChunkId": "2137411559565983748",
+          "chunkId": "2138195117859606533",
+          "docId": "2138195116165107720",
+          "parentChunkId": "2138195117859606532",
           "vecRank": 1,
           "kwRank": 0,
           "vecScore": 0.4644785471288251,
@@ -6952,9 +6952,9 @@
           "markerHit": null
         },
         {
-          "chunkId": "2137411462929219588",
-          "docId": "2137411462929219586",
-          "parentChunkId": "2137411462929219587",
+          "chunkId": "2138195115653402627",
+          "docId": "2138195115653402625",
+          "parentChunkId": "2138195115653402626",
           "vecRank": 2,
           "kwRank": 0,
           "vecScore": 0.4422009100613138,
@@ -6963,9 +6963,9 @@
           "markerHit": null
         },
         {
-          "chunkId": "2137411559112998914",
-          "docId": "2137411463524810754",
-          "parentChunkId": "2137411559112998913",
+          "chunkId": "2138195117465341954",
+          "docId": "2138195116106387458",
+          "parentChunkId": "2138195117465341953",
           "vecRank": 3,
           "kwRank": 0,
           "vecScore": 0.4387992641805085,
@@ -6974,9 +6974,9 @@
           "markerHit": null
         },
         {
-          "chunkId": "2137411557946982403",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982402",
+          "chunkId": "2138195116165107715",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107714",
           "vecRank": 4,
           "kwRank": 0,
           "vecScore": 0.4304012279037688,
@@ -6985,9 +6985,9 @@
           "markerHit": null
         },
         {
-          "chunkId": "2137411559565983747",
-          "docId": "2137411463654834177",
-          "parentChunkId": "2137411559565983746",
+          "chunkId": "2138195117859606531",
+          "docId": "2138195116165107720",
+          "parentChunkId": "2138195117859606530",
           "vecRank": 5,
           "kwRank": 0,
           "vecScore": 0.4275437630215888,
@@ -6998,11 +6998,11 @@
       ],
       "citations": [],
       "chat": {
-        "sessionId": "2137413182631608322",
+        "sessionId": "2138195968518983682",
         "refused": true,
         "firstDeltaMs": 0,
-        "firstTokenMs": 102,
-        "totalMs": 102,
+        "firstTokenMs": 86,
+        "totalMs": 86,
         "status": "success",
         "answer": "根据当前知识库中的资料，没有找到足够的相关依据来回答这个问题。",
         "answerChars": 31,
@@ -7026,12 +7026,12 @@
       "rerankApplied": false,
       "rewrittenQuery": "番茄炒蛋应该先炒蛋还是先炒番茄？",
       "keywords": [],
-      "retrievalLatencyMs": 114,
+      "retrievalLatencyMs": 97,
       "top5": [
         {
-          "chunkId": "2137411560404844564",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844563",
+          "chunkId": "2138195118702661653",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661652",
           "vecRank": 1,
           "kwRank": 0,
           "vecScore": 0.3937398746633829,
@@ -7040,9 +7040,9 @@
           "markerHit": null
         },
         {
-          "chunkId": "2137411560404844552",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844551",
+          "chunkId": "2138195118702661641",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661640",
           "vecRank": 2,
           "kwRank": 0,
           "vecScore": 0.35351819160909004,
@@ -7051,9 +7051,9 @@
           "markerHit": null
         },
         {
-          "chunkId": "2137411463063437318",
-          "docId": "2137411463063437314",
-          "parentChunkId": "2137411463063437317",
+          "chunkId": "2138195115720511494",
+          "docId": "2138195115720511490",
+          "parentChunkId": "2138195115720511493",
           "vecRank": 3,
           "kwRank": 0,
           "vecScore": 0.35040870589847284,
@@ -7062,9 +7062,9 @@
           "markerHit": null
         },
         {
-          "chunkId": "2137411463063437316",
-          "docId": "2137411463063437314",
-          "parentChunkId": "2137411463063437315",
+          "chunkId": "2138195115720511492",
+          "docId": "2138195115720511490",
+          "parentChunkId": "2138195115720511491",
           "vecRank": 4,
           "kwRank": 0,
           "vecScore": 0.34235338933307224,
@@ -7073,9 +7073,9 @@
           "markerHit": null
         },
         {
-          "chunkId": "2137411557946982405",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982404",
+          "chunkId": "2138195116165107717",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107716",
           "vecRank": 5,
           "kwRank": 0,
           "vecScore": 0.3365088500673318,
@@ -7086,11 +7086,11 @@
       ],
       "citations": [],
       "chat": {
-        "sessionId": "2137413183608881153",
+        "sessionId": "2138195969362038786",
         "refused": true,
         "firstDeltaMs": 0,
-        "firstTokenMs": 110,
-        "totalMs": 110,
+        "firstTokenMs": 96,
+        "totalMs": 96,
         "status": "success",
         "answer": "根据当前知识库中的资料，没有找到足够的相关依据来回答这个问题。",
         "answerChars": 31,
@@ -7114,12 +7114,12 @@
       "rerankApplied": false,
       "rewrittenQuery": "火星上有没有液态水海洋？",
       "keywords": [],
-      "retrievalLatencyMs": 106,
+      "retrievalLatencyMs": 92,
       "top5": [
         {
-          "chunkId": "2137411559565983749",
-          "docId": "2137411463654834177",
-          "parentChunkId": "2137411559565983748",
+          "chunkId": "2138195117859606533",
+          "docId": "2138195116165107720",
+          "parentChunkId": "2138195117859606532",
           "vecRank": 1,
           "kwRank": 0,
           "vecScore": 0.3071266663897697,
@@ -7128,9 +7128,9 @@
           "markerHit": null
         },
         {
-          "chunkId": "2137411557946982405",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982404",
+          "chunkId": "2138195116165107717",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107716",
           "vecRank": 2,
           "kwRank": 0,
           "vecScore": 0.30610335360110796,
@@ -7139,9 +7139,9 @@
           "markerHit": null
         },
         {
-          "chunkId": "2137411558269943811",
-          "docId": "2137411463327678466",
-          "parentChunkId": "2137411558269943810",
+          "chunkId": "2138195116563566594",
+          "docId": "2138195115913449474",
+          "parentChunkId": "2138195116563566593",
           "vecRank": 3,
           "kwRank": 0,
           "vecScore": 0.3053471719039428,
@@ -7150,9 +7150,9 @@
           "markerHit": null
         },
         {
-          "chunkId": "2137411462929219590",
-          "docId": "2137411462929219586",
-          "parentChunkId": "2137411462929219589",
+          "chunkId": "2138195115653402629",
+          "docId": "2138195115653402625",
+          "parentChunkId": "2138195115653402628",
           "vecRank": 4,
           "kwRank": 0,
           "vecScore": 0.2913720931494005,
@@ -7161,9 +7161,9 @@
           "markerHit": null
         },
         {
-          "chunkId": "2137411560404844560",
-          "docId": "2137411463914881025",
-          "parentChunkId": "2137411560404844559",
+          "chunkId": "2138195118702661649",
+          "docId": "2138195116366434305",
+          "parentChunkId": "2138195118702661648",
           "vecRank": 5,
           "kwRank": 0,
           "vecScore": 0.28502830474050445,
@@ -7174,11 +7174,11 @@
       ],
       "citations": [],
       "chat": {
-        "sessionId": "2137413184590348290",
+        "sessionId": "2138195970263814146",
         "refused": true,
         "firstDeltaMs": 0,
-        "firstTokenMs": 110,
-        "totalMs": 110,
+        "firstTokenMs": 102,
+        "totalMs": 102,
         "status": "success",
         "answer": "根据当前知识库中的资料，没有找到足够的相关依据来回答这个问题。",
         "answerChars": 31,
@@ -7202,12 +7202,12 @@
       "rerankApplied": false,
       "rewrittenQuery": "2025 年诺贝尔文学奖得主是谁？",
       "keywords": [],
-      "retrievalLatencyMs": 102,
+      "retrievalLatencyMs": 87,
       "top5": [
         {
-          "chunkId": "2137411559826030597",
-          "docId": "2137411463784857601",
-          "parentChunkId": "2137411559826030596",
+          "chunkId": "2138195118119653381",
+          "docId": "2138195116299325441",
+          "parentChunkId": "2138195118119653380",
           "vecRank": 1,
           "kwRank": 0,
           "vecScore": 0.2739922914532592,
@@ -7216,9 +7216,9 @@
           "markerHit": null
         },
         {
-          "chunkId": "2137411557946982405",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982404",
+          "chunkId": "2138195116165107717",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107716",
           "vecRank": 2,
           "kwRank": 0,
           "vecScore": 0.26683698494214336,
@@ -7227,9 +7227,9 @@
           "markerHit": null
         },
         {
-          "chunkId": "2137411557946982407",
-          "docId": "2137411463193460737",
-          "parentChunkId": "2137411557946982406",
+          "chunkId": "2138195116165107719",
+          "docId": "2138195115783426050",
+          "parentChunkId": "2138195116165107718",
           "vecRank": 3,
           "kwRank": 0,
           "vecScore": 0.26351687312126915,
@@ -7238,9 +7238,9 @@
           "markerHit": null
         },
         {
-          "chunkId": "2137411558269943815",
-          "docId": "2137411463327678466",
-          "parentChunkId": "2137411558269943814",
+          "chunkId": "2138195116563566598",
+          "docId": "2138195115913449474",
+          "parentChunkId": "2138195116563566597",
           "vecRank": 4,
           "kwRank": 0,
           "vecScore": 0.24876276392605123,
@@ -7249,9 +7249,9 @@
           "markerHit": null
         },
         {
-          "chunkId": "2137411559565983749",
-          "docId": "2137411463654834177",
-          "parentChunkId": "2137411559565983748",
+          "chunkId": "2138195117859606533",
+          "docId": "2138195116165107720",
+          "parentChunkId": "2138195117859606532",
           "vecRank": 5,
           "kwRank": 0,
           "vecScore": 0.24817272966290993,
@@ -7262,7 +7262,7 @@
       ],
       "citations": [],
       "chat": {
-        "sessionId": "2137413185567621122",
+        "sessionId": "2138195971111063553",
         "refused": true,
         "firstDeltaMs": 0,
         "firstTokenMs": 97,

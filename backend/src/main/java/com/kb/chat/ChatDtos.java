@@ -48,7 +48,9 @@ public final class ChatDtos {
     }
 
     public record AskRequest(
-            @NotBlank @Size(max = 4000) String question) {
+            @NotBlank @Size(max = 4000) String question,
+            /** Optional evaluation override: vector | hybrid | hybrid-rerank. Null uses the configured default. */
+            String mode) {
     }
 
     public record CitationsEvent(

@@ -62,7 +62,7 @@ public class ChatController {
         // Create first: validation/ownership/conflict errors before this point are
         // rendered as ordinary JSON error responses (404/400/409) instead of being
         // constrained to text/event-stream by a produces attribute.
-        SseEmitter emitter = chatStreamService.createStream(UserContext.requireUserId(), id, request.question());
+        SseEmitter emitter = chatStreamService.createStream(UserContext.requireUserId(), id, request.question(), request.mode());
         response.setContentType(MediaType.TEXT_EVENT_STREAM_VALUE);
         response.setCharacterEncoding(java.nio.charset.StandardCharsets.UTF_8.name());
         response.setHeader("Cache-Control", "no-cache");

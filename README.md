@@ -154,7 +154,28 @@ npm run dev                 # http://127.0.0.1:5173
 
 Vite 将 `/api` 代理到 `http://127.0.0.1:8080`。打开页面后注册/登录 → 新建知识库 → 上传 `.md/.markdown/.txt` → 等待文档状态变为「已完成」→ 勾选知识库 → 新建对话 → 提问。右侧面板展示引用卡片，输入框右侧的「停止生成」会触发前端 `AbortController` 并调用取消接口。
 
-### 5. 快速验收命令
+### 5. 本机 Reranker（可选）
+
+仓库提供 `scripts/local_reranker.py`，用 FastEmbed + ONNX Runtime 在本机加载真实的跨编码器重排模型，并暴露与 `RerankService` 兼容的 `/v1/rerank` 接口；无需云服务或 API Key：
+
+```bash
+python -m pip install -r scripts/local_reranker_requirements.txt
+python scripts/local_reranker.py --port 9997 --model BAAI/bge-reranker-v2-m3-int8
+```
+
+首次启动会下载 ONNX 模型（约 570MB，CPU 可运行；也可用 `--model-dir <目录>` 指向已下载的本地模型目录，目录需含 `config.json`、`tokenizer*.json` 和 `onnx/model_int8.onnx`）。脚本会把 BGE 的原始 logits 转成 0..1 的 `relevance_score`（同时保留 `raw_score`），因此 `KB_EVIDENCE_RERANK_THRESHOLD=0.30` 具有概率含义。启动后端时设置：
+
+```bash
+export KB_RERANK_URL=http://127.0.0.1:9997/v1/rerank
+export KB_RERANK_MODEL=BAAI/bge-reranker-v2-m3-int8
+export KB_RERANK_API_KEY=
+export KB_RETRIEVAL_MODE=hybrid-rerank
+export KB_EVIDENCE_MODE=rerank
+```
+
+`KB_RERANK_API_KEY` 留空即可；本机重排服务不可用时，后端会记录 `rerankApplied=false` 并保持 RRF 顺序，不会伪造精排结果。
+
+### 6. 快速验收命令
 
 ```bash
 # 真实端到端：上传→异步入库→MD5 去重→权限隔离→SSE→历史→多轮改写→中断取消→继续对话
@@ -163,6 +184,7 @@ node scripts/e2e-smoke.mjs --base http://127.0.0.1:8080
 # 小样本评测（评测接口需后端以 KB_EVAL_ENABLED=true 启动）
 node eval/run.mjs --mode vector --full
 node eval/run.mjs --mode hybrid --full
+node eval/run.mjs --mode hybrid-rerank --full   # 需先启动本机或远端 Reranker
 ```
 
 ## 核心实现说明
@@ -244,7 +266,7 @@ node eval/run.mjs --mode hybrid --full
 | GET/POST | `/api/chat/sessions` | 会话列表 / 新建（`title?`, `kbIds`） |
 | PATCH/DELETE | `/api/chat/sessions/{id}` | 更新 / 删除会话 |
 | GET | `/api/chat/sessions/{id}/messages` | 历史消息（引用快照叠加 `sourceDeleted`） |
-| POST | `/api/chat/sessions/{id}/messages/stream` | POST SSE 问答（`{question}`） |
+| POST | `/api/chat/sessions/{id}/messages/stream` | POST SSE 问答（`{question}`，可选 `mode`: `vector` / `hybrid` / `hybrid-rerank`，用于评测时覆盖默认检索模式） |
 | POST | `/api/chat/messages/{messageId}/cancel` | 取消生成并落库半截内容 |
 | POST | `/api/eval/retrieve` | 仅 `KB_EVAL_ENABLED=true` 时可用的评测检索接口 |
 
@@ -269,7 +291,7 @@ node eval/run.mjs --mode hybrid --full
 | `KB_VECTOR_MIN_SCORE` | `0.0` | 向量粗筛下限（0 表示不启用粗筛） |
 | `KB_EVIDENCE_MODE` | `hybrid` | `vector` / `hybrid` / `rrf` / `rerank` / `none`；阈值见下一行 |
 | `KB_EVIDENCE_VECTOR_THRESHOLD` / `KB_EVIDENCE_KEYWORD_THRESHOLD` / `KB_EVIDENCE_RRF_THRESHOLD` / `KB_EVIDENCE_RERANK_THRESHOLD` | `0.50` / `0.02` / `0.015` / `0.30` | 全部为待评测初值，换模型/数据必须重评 |
-| `KB_RERANK_URL` / `KB_RERANK_API_KEY` / `KB_RERANK_MODEL` | 空 | 配置后配合 `KB_RETRIEVAL_MODE=hybrid-rerank` 启用 Rerank |
+| `KB_RERANK_URL` / `KB_RERANK_API_KEY` / `KB_RERANK_MODEL` | 空 | 配置后配合 `KB_RETRIEVAL_MODE=hybrid-rerank` 启用 Rerank；本机服务用 `http://127.0.0.1:9997/v1/rerank`、API Key 留空 |
 | `KB_EVAL_ENABLED` | `false` | 启用 `/api/eval/retrieve` 评测接口 |
 | `POSTGRES_PASSWORD` / `REDIS_PASSWORD` | `aifrag` / `aifrag` | 仅 Compose 使用；后端对应 `DB_PASSWORD` / `REDIS_PASSWORD` |
 
@@ -320,21 +342,24 @@ node eval/run.mjs --mode hybrid-rerank --full
 
 报告写入 `eval/reports/<mode>-<full|retrieval>-<timestamp>.json/.md`，含逐题 top5 分数、关键词抽取、改写语句、引用、答案和时延。
 
-### 实际验收记录（本次开发机，2026-12-27/28）
+`--full` 模式下，评测脚本会把 `mode` 显式传给 SSE 问答请求（`/api/chat/sessions/{id}/messages/stream` 的可选 `mode` 字段），避免聊天链路使用服务端默认模式导致三组对照混用不同召回策略。
 
-> 以下为本机 60 题内部小样本结果，只支持项目内对照，不宣称普遍结论；模型为 `qwen3.5:9b`（`reasoning_effort=none`）+ `bge-m3`（1024 维，Ollama），温度 0.2。`--full` 每题使用独立新会话并先热身。
+### 实际验收记录（本次开发机，2026-12-27/28/30）
+
+> 以下为本机 60 题内部小样本结果，只支持项目内对照，不宣称普遍结论；模型为 `qwen3.5:9b`（`reasoning_effort=none`）+ `bge-m3`（1024 维，Ollama），温度 0.2；Reranker 为本机 `BAAI/bge-reranker-v2-m3-int8` ONNX。`--full` 每题使用独立新会话并先热身，且聊天请求显式携带 `mode`，三组走各自独立的检索链路。
 
 | 对照 | Recall@5 | 拒答正确率 | 引用标记命中 | TTFT P50/P95 (ms) | 总时延 P50/P95 (ms) | Rerank |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 纯向量（full，细化标题后） | 52/52 | 60/60 | 51/52 | 1789 / 2127 | 3425 / 6122 | 未应用 |
-| 向量 + 关键词 + RRF（full，细化标题后） | 52/52 | 60/60 | 51/52 | 2406 / 3301 | 6120 / 11607 | 未应用 |
-| 混合 + Rerank | 未运行 | 未运行 | 未运行 | — | — | 未配置真实 Reranker |
+| 纯向量（full） | 52/52 | 60/60 | 51/52 | 1717 / 1974 | 3243 / 5386 | 未应用 |
+| 向量 + 关键词 + RRF（full） | 52/52 | 60/60 | 51/52 | 1664 / 1968 | 3197 / 5037 | 未应用 |
+| 混合 + 本机 Rerank（full） | 52/52 | 60/60 | 51/52 | 2706 / 2990 | 4394 / 6147 | 已应用 |
 
 * 基线（60 题、9 文档/48 切片，commit `d66357c`）：vector 与 hybrid 的 Recall@5 均为 51/52 = 98.1%，都漏检 **Q52**（“重新解析文档使用哪个接口？”，期望事实标记 F47）；引用标记命中 50/52。诊断发现 `troubleshooting.md` 的“SSE 与消息”小节把 4 条事实塞在同一父子切片内，目标切片相似度未进前 5，问题也不含可抽取的代码型关键词。
 * 修复与复测（2026-12-28）：只把 `troubleshooting.md` 的事实拆成更细粒度的三级标题小节（问题、期望标记、检索和答流代码均未改），切片从 48 增至 62；Q52 生效为向量第 1 名（约 0.756 相似度），vector 与 hybrid 的 Recall@5 均为 52/52，引用标记命中 51/52，拒答仍为 60/60。说明**更清晰的文档标题结构本身会显著影响检索质量**；这不是算法改动，基线结果保留在 git 历史与旧报告中，不掩盖。
 * 关键词分支：hybrid 下 25 个问题抽出了关键词（如 `KB_JWT_SECRET`、`KB_EVAL_ENABLED`、`KB_RETRIEVAL_MODE`、`ERR_*`、`ParentDeduplicator` 等），但修复前后 `keywordOnlyMarkerHits` 都是 0：本小样本上仍未观察到 pg_trgm 关键词分支带来的额外 top5 召回或排序增益。如实记录，不据此宣称关键词分支普遍有用或无用。
-* 延迟波动说明：本机 Ollama 模型加载/换入存在明显抖动，更早的重复运行曾出现 TTFT P95 约 30.8s（单题 Q13 达约 96s），而缓存稳定后的最终两次运行如上表（每题独立新会话、单轮问题，不做问题改写；TTFT 从服务端开始生成计时）。请以报告文件与你的硬件/缓存状态为准，不把 P50/P95 当作跨机器结论。
-* 实际报告（修复后）：`eval/reports/vector-full-2026-12-28T04-52-54-283Z.json`、`eval/reports/hybrid-full-2026-12-28T04-59-49-428Z.json`（各有同名 `.md` 摘要）；修复前 60 题基线报告见 commit `d66357c`。
+* Rerank 对照结论（2026-12-30）：本机真实 Reranker 已被调用（`rerankApplied=true`），但在这 60 题合成样本上 Recall@5、拒答正确率、引用标记命中与无 Rerank 的两组完全相同，TTFT/总时延反而增加约 1s。这是本次小样本的真实结果，不据此宣称 Rerank 普遍无效或无增益；真实数据上需重新评测 `KB_EVIDENCE_RERANK_THRESHOLD` 与收益。
+* 延迟波动说明：本机 Ollama 模型加载/换入存在明显抖动，更早的重复运行曾出现 TTFT P95 约 30.8s（单题 Q13 达约 96s），而缓存稳定后的最终三次运行如上表（每题独立新会话、单轮问题，不做问题改写；TTFT 从服务端开始生成计时）。请以报告文件与你的硬件/缓存状态为准，不把 P50/P95 当作跨机器结论。
+* 实际报告（修复后三组，2026-12-30）：`eval/reports/vector-full-2026-12-30T08-46-49-819Z.json`、`eval/reports/hybrid-full-2026-12-30T08-50-20-063Z.json`、`eval/reports/hybrid-rerank-full-2026-12-30T08-56-43-592Z.json`（各有同名 `.md` 摘要）；修复前 60 题基线报告见 commit `d66357c`。
 * 端到端：`node scripts/e2e-smoke.mjs` → `E2E SMOKE PASSED`（MD5 秒传、跨用户 404、首事件 `citations`、回答含知识事实、历史落库、多轮改写、`AbortController` 取消后状态 `cancelled` 且半截内容落库、取消后继续提问成功）。
 * 界面：无头 Chrome（Playwright-core 驱动本机 Chrome）实际执行通过——注册、创建知识库、上传并等待解析、问答（含 8099 事实与引用卡片）、停止生成 → 已停止、刷新后历史仍在。截图见 [docs/ui-screenshot.png](docs/ui-screenshot.png)。
 * 构建与测试：`mvn test` 36/36；`mvn verify` 36 单元 + 4 集成全部通过；`npm run build` 成功（仅有大 chunk 提示）；/actuator/health 返回 UP。
@@ -393,7 +418,7 @@ docker compose exec -T postgres rm -f /tmp/aifrag.dump
 * 当前仅支持 UTF-8 的 Markdown/TXT 上传；PDF/Word 解析未实现（对应接口会返回不支持的扩展名错误），可按方案后置接入 Apache Tika 或独立 Python 解析侧车。
 * 未实现超长对话异步摘要（`chat_session.summary` 字段保留）、MinIO/OSS 存储切换、多实例分布式调度锁与复杂限流；文档任务状态抢占依赖单库条件更新，适合个人/单实例场景。
 * 无真实 Tokenizer，`TokenEstimator` 是近似口径（CJK 1/字、非 CJK 约 4 字符/token）；接入真实 tokenizer 后预算会更准确。
-* Rerank 适配器与失败回退已实现并单测，但本次环境没有可用的真实 Reranker 服务/模型，因此第 3 组「混合 + Rerank」对照未产生实际效果数据；不伪造该结果。
+* 本机真实 Reranker（FastEmbed ONNX `BAAI/bge-reranker-v2-m3-int8`）已接入并完成 60 题三组对照：`rerankApplied=true`，但在这批合成样本上 Recall@5/拒答/引用指标未提升、延迟增加约 1s；是否在真实知识库启用 Rerank 应基于真实数据重评。远端服务可按同一协议配置。
 * `pg_trgm` 关键词分支与向量检索在小样本上未见额外召回增益（见下节）；是否保留/调参应以你的数据评测为准，默认配置保留该分支且可关闭。
 * 本机 Compose 未实际执行（Docker 不可用）；在 Docker 环境首次启动时务必核验 `pgvector/pgvector:pg16` 镜像内扩展版本 ≥ 0.8.0。低于 0.8.0 时后端会跳过 `hnsw.iterative_scan` 并记录警告，过滤条件下的 HNSW 召回可能下降。
 * 本次集成测试使用本机 PostgreSQL 16.2 与从 v0.8.7 源码编译的 pgvector、pg_trgm 1.6；代码与 SQL 不绑定该安装方式，Compose 使用官方镜像即可。

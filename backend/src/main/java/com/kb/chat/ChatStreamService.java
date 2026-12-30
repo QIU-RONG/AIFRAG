@@ -96,12 +96,20 @@ public class ChatStreamService {
     }
 
     public SseEmitter createStream(Long userId, Long sessionId, String question) {
+        return createStream(userId, sessionId, question, null);
+    }
+
+    public SseEmitter createStream(Long userId, Long sessionId, String question, String modeOverride) {
         String q = question == null ? "" : question.trim();
         if (q.isEmpty()) {
             throw ApiException.badRequest("问题不能为空");
         }
         if (q.length() > props.getChat().getMaxQuestionChars()) {
             throw ApiException.badRequest("问题长度超过限制");
+        }
+        String requestedMode = modeOverride == null || modeOverride.isBlank() ? null : modeOverride.trim().toLowerCase();
+        if (requestedMode != null && !List.of("vector", "hybrid", "hybrid-rerank").contains(requestedMode)) {
+            throw ApiException.badRequest("不支持的检索模式: " + modeOverride);
         }
         ChatSession session = ownershipService.requireSession(userId, sessionId);
         // Ownership + vector-space validation up front, before any message row is written.
@@ -167,11 +175,11 @@ public class ChatStreamService {
         emitter.onTimeout(() -> finalizeStream(handle, "failed", "生成超时", null));
 
         scheduleHeartbeat(handle);
-        streamExecutor.submit(() -> run(handle, session));
+        streamExecutor.submit(() -> run(handle, session, requestedMode));
         return emitter;
     }
 
-    private void run(ChatStreamHandle handle, ChatSession session) {
+    private void run(ChatStreamHandle handle, ChatSession session, String modeOverride) {
         try {
             List<DialogueMessage> history = handle.history == null ? List.of() : handle.history;
             memoryService.append(handle.userId, handle.sessionId, "user", handle.question);
@@ -179,7 +187,7 @@ public class ChatStreamService {
                 return;
             }
             RetrievalOutcome outcome = ragService.retrieve(handle.userId, handle.question, history,
-                    session.getKbIds(), null);
+                    session.getKbIds(), modeOverride);
             if (handle.finished.get()) {
                 return;
             }

@@ -157,7 +157,7 @@ if (FULL) {
   const warmSession = await call('/api/chat/sessions', { method: 'POST', token, body: { title: `Eval-warmup-${MODE}`, kbIds } })
   const warmStart = performance.now()
   try {
-    await stream(`/api/chat/sessions/${warmSession.id}/messages/stream`, token, { question: 'AIFRAG 后端默认监听哪个端口？' }, AbortSignal.timeout(180000))
+    await stream(`/api/chat/sessions/${warmSession.id}/messages/stream`, token, { question: 'AIFRAG 后端默认监听哪个端口？', mode: MODE }, AbortSignal.timeout(180000))
     console.log(`warm-up chat completed in ${Math.round(performance.now() - warmStart)} ms (discarded)`)
   } catch (e) {
     console.warn('warm-up failed (continuing):', e.message)
@@ -208,7 +208,7 @@ for (const item of dataset) {
       // Each question is an independent single-turn request: a fresh session
       // avoids one question's context/history affecting the next one.
       const qSession = await call('/api/chat/sessions', { method: 'POST', token, body: { title: `Eval-${item.id}`, kbIds } })
-      const streamResult = await stream(`/api/chat/sessions/${qSession.id}/messages/stream`, token, { question: item.question }, AbortSignal.timeout(240000))
+      const streamResult = await stream(`/api/chat/sessions/${qSession.id}/messages/stream`, token, { question: item.question, mode: MODE }, AbortSignal.timeout(240000))
       const citationsEvent = streamResult.events.find((e) => e.event === 'citations')
       const doneEvent = streamResult.events.find((e) => e.event === 'done')
       const deltas = streamResult.events.filter((e) => e.event === 'delta')
