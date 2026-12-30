@@ -11,6 +11,7 @@ import com.kb.persistence.mapper.KbDocumentChunkMapper;
 import com.kb.rag.EmbeddingService;
 import com.kb.rag.HybridRetriever;
 import com.kb.rag.model.ChunkCandidate;
+import com.kb.security.RateLimitService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -44,6 +45,8 @@ class InfrastructureIT {
     @Autowired
     StringRedisTemplate redisTemplate;
     @Autowired
+    RateLimitService rateLimitService;
+    @Autowired
     EmbeddingService embeddingService;
     @Autowired
     KbProperties props;
@@ -66,6 +69,21 @@ class InfrastructureIT {
         redisTemplate.opsForValue().set(key, "pong", Duration.ofSeconds(10));
         assertThat(redisTemplate.opsForValue().get(key)).isEqualTo("pong");
         redisTemplate.delete(key);
+
+        String rlSubject = "it:" + UUID.randomUUID();
+        try {
+            RateLimitService.Decision d1 = rateLimitService.check("it", rlSubject, 2, 30);
+            RateLimitService.Decision d2 = rateLimitService.check("it", rlSubject, 2, 30);
+            RateLimitService.Decision d3 = rateLimitService.check("it", rlSubject, 2, 30);
+            assertThat(d1.allowed()).isTrue();
+            assertThat(d1.remaining()).isEqualTo(1);
+            assertThat(d2.allowed()).isTrue();
+            assertThat(d2.remaining()).isZero();
+            assertThat(d3.allowed()).isFalse();
+            assertThat(d3.retryAfterSeconds()).isBetween(1L, 30L);
+        } finally {
+            redisTemplate.delete("kb:ratelimit:it:" + rlSubject);
+        }
 
         float[] vector = embeddingService.embedQuery("向量维度连通性验证");
         assertThat(vector).hasSize(props.getAi().getEmbeddingDim());

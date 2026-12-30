@@ -256,6 +256,7 @@ node eval/run.mjs --mode hybrid-rerank --full   # 需先启动本机或远端 Re
 
 * 极简 JWT（HS256，JJWT 0.12.6）+ BCrypt；`JwtAuthFilter` 仅放行注册/登录；`/actuator/health` 在 `/api/*` 过滤器之外。仓库不再内置固定 JWT 密钥：未设置 `KB_JWT_SECRET` 时进程内生成随机 48 字节临时密钥（重启后旧 token 失效，适合本地开发）；生产必须设置 ≥32 字节随机值以保持 token 跨重启有效并避免可预测密钥。
 * 统一 `OwnershipService` 校验知识库、文档、会话归属；`chat_session.kb_ids` 中每个知识库都验证属于当前用户且向量空间与当前配置一致；禁止仅依赖前端参数。跨用户访问返回 404。
+* **接口限流与安全响应头**：`SecurityHeadersFilter` 为所有 `/api/*` 响应添加 `X-Content-Type-Options: nosniff`、`X-Frame-Options: DENY`、`Referrer-Policy: no-referrer` 与 `Permissions-Policy`；`RateLimitFilter` 基于 Redis 原子 Lua 固定窗口脚本（Redis 不可用时自动降级到进程内窗口）对登录/注册（按 IP，默认 30/min）、流式问答（按用户，默认 60/min）、上传（按用户，默认 30/min）与其余接口（默认 300/min）限流并返回 `429`、`Retry-After` 与 `X-RateLimit-*`；默认不信任 `X-Forwarded-For`（防 IP 伪造，仅在反代后通过 `KB_TRUST_PROXY_HEADERS=true` 启用）。
 * 文件存储路径由服务端生成并校验必须位于存储根目录之内；上传支持 Markdown/TXT UTF-8 文本、文本型 PDF 与 Word (`.docx`)，并对魔数头、ZIP 结构与 Zip Bomb 上限做前置校验。
 
 ## API 概览
@@ -302,6 +303,8 @@ node eval/run.mjs --mode hybrid-rerank --full   # 需先启动本机或远端 Re
 | `KB_EVIDENCE_VECTOR_THRESHOLD` / `KB_EVIDENCE_KEYWORD_THRESHOLD` / `KB_EVIDENCE_RRF_THRESHOLD` / `KB_EVIDENCE_RERANK_THRESHOLD` | `0.50` / `0.50` / `0.015` / `0.30` | 全部为待评测初值，换模型/数据必须重评 |
 | `KB_RERANK_URL` / `KB_RERANK_API_KEY` / `KB_RERANK_MODEL` | 空 | 配置后配合 `KB_RETRIEVAL_MODE=hybrid-rerank` 启用 Rerank；本机服务用 `http://127.0.0.1:9997/v1/rerank`、API Key 留空 |
 | `KB_EVAL_ENABLED` | `false` | 启用 `/api/eval/retrieve` 评测接口 |
+| `KB_RATE_LIMIT_ENABLED` / `KB_TRUST_PROXY_HEADERS` | `true` / `false` | 开关接口限流；仅在可信反向代理后开启 `KB_TRUST_PROXY_HEADERS` |
+| `KB_RATE_LIMIT_AUTH_PER_MIN` / `CHAT` / `UPLOAD` / `GENERAL` | `30` / `60` / `30` / `300` | 登录注册(IP)、流式问答(用户)、上传(用户)、通用接口每分钟限流上限 |
 | `POSTGRES_PASSWORD` / `REDIS_PASSWORD` | `aifrag` / `aifrag` | 仅 Compose 使用；后端对应 `DB_PASSWORD` / `REDIS_PASSWORD` |
 
 其余内部参数（工作线程池、队列容量、超时、切片 token 目标/上限/重叠、批大小、重试次数、Prompt/上下文预算、Rerank TopN 等）见 `application.yml` 的 `kb.document.*`、`kb.rag.*`、`kb.chat.*`。

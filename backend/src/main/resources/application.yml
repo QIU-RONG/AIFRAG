@@ -159,3 +159,12 @@ kb:
       - http://127.0.0.1:5173
   eval:
     enabled: ${KB_EVAL_ENABLED:false}
+  security:
+    rate-limit:
+      enabled: ${KB_RATE_LIMIT_ENABLED:true}
+      trust-proxy-headers: ${KB_TRUST_PROXY_HEADERS:false}
+      window-seconds: 60
+      auth-per-minute: ${KB_RATE_LIMIT_AUTH_PER_MIN:30}
+      chat-per-minute: ${KB_RATE_LIMIT_CHAT_PER_MIN:60}
+      upload-per-minute: ${KB_RATE_LIMIT_UPLOAD_PER_MIN:30}
+      general-per-minute: ${KB_RATE_LIMIT_GENERAL_PER_MIN:300}

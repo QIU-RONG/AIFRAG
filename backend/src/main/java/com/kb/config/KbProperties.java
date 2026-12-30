@@ -22,6 +22,7 @@ public class KbProperties {
     private Chat chat = new Chat();
     private Cors cors = new Cors();
     private Eval eval = new Eval();
+    private Security security = new Security();
 
     @Data
     public static class Auth {
@@ -146,5 +147,21 @@ public class KbProperties {
     @Data
     public static class Eval {
         private boolean enabled = false;
+    }
+
+    @Data
+    public static class Security {
+        private RateLimit rateLimit = new RateLimit();
+
+        @Data
+        public static class RateLimit {
+            private boolean enabled = true;
+            private boolean trustProxyHeaders = false;
+            private int windowSeconds = 60;
+            private int authPerMinute = 30;
+            private int chatPerMinute = 60;
+            private int uploadPerMinute = 30;
+            private int generalPerMinute = 300;
+        }
     }
 }
