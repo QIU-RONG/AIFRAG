@@ -6,6 +6,9 @@
  * run against PostgreSQL/pgvector + Redis without a real model service.
  *
  *   node scripts/fake-embedding-server.mjs --port 18080 --dim 1024
+ *
+ * Optional `--delay-ms 1000` delays every embedding response to simulate a slow
+ * model; useful for deterministic document-queue stress tests. CI leaves it at 0.
  */
 import http from 'node:http'
 
@@ -16,6 +19,7 @@ function arg(name, fallback) {
 }
 const PORT = Number(arg('port', process.env.FAKE_EMBEDDING_PORT || 18080))
 const DIM = Number(arg('dim', process.env.FAKE_EMBEDDING_DIM || 1024))
+const DELAY_MS = Number(arg('delay-ms', process.env.FAKE_EMBEDDING_DELAY_MS || 0))
 
 function features(text) {
   const s = String(text ?? '').toLowerCase()
@@ -80,30 +84,34 @@ const server = http.createServer((req, res) => {
   const chunks = []
   req.on('data', (c) => chunks.push(c))
   req.on('end', () => {
-    try {
-      const body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')
-      const inputs = Array.isArray(body.input) ? body.input : [body.input]
-      let total = 0
-      const data = inputs.map((input, index) => {
-        const text = typeof input === 'string' ? input : JSON.stringify(input ?? '')
-        const { vector, count } = embed(text)
-        total += count
-        return { object: 'embedding', index, embedding: vector }
-      })
-      sendJson(res, 200, {
-        object: 'list',
-        data,
-        model: body.model || 'fake-embedding',
-        usage: { prompt_tokens: total, total_tokens: total },
-      })
-    } catch (e) {
-      sendJson(res, 400, { error: { message: e.message } })
+    const respond = () => {
+      try {
+        const body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')
+        const inputs = Array.isArray(body.input) ? body.input : [body.input]
+        let total = 0
+        const data = inputs.map((input, index) => {
+          const text = typeof input === 'string' ? input : JSON.stringify(input ?? '')
+          const { vector, count } = embed(text)
+          total += count
+          return { object: 'embedding', index, embedding: vector }
+        })
+        sendJson(res, 200, {
+          object: 'list',
+          data,
+          model: body.model || 'fake-embedding',
+          usage: { prompt_tokens: total, total_tokens: total },
+        })
+      } catch (e) {
+        sendJson(res, 400, { error: { message: e.message } })
+      }
     }
+    if (DELAY_MS > 0) setTimeout(respond, DELAY_MS)
+    else respond()
   })
 })
 
 server.listen(PORT, '127.0.0.1', () => {
-  console.log(`fake embedding server on http://127.0.0.1:${PORT} dimension=${DIM} (CI/testing only)`)
+  console.log(`fake embedding server on http://127.0.0.1:${PORT} dimension=${DIM} delayMs=${DELAY_MS} (CI/testing only)`)
 })
 
 for (const signal of ['SIGINT', 'SIGTERM']) {

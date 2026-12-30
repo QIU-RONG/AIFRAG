@@ -1,0 +1,32 @@
+{
+  "base": "http://127.0.0.1:8080",
+  "verifiedAt": "2026-12-30T09:49:33.403Z",
+  "passed": true,
+  "problems": [],
+  "observed": {
+    "interruptedAssistant": {
+      "status": "failed",
+      "errorMsg": "服务重启，生成已中断",
+      "contentChars": 0,
+      "observedDeltaCharsBeforeKill": 13,
+      "citations": 4
+    },
+    "streamEnd": {
+      "ok": false,
+      "httpStatus": 200,
+      "doneStatus": null,
+      "error": "terminated",
+      "observedDeltaChars": 13
+    },
+    "bigDocument": {
+      "parseStatus": 2,
+      "retryCount": 1,
+      "chunkCount": 480,
+      "errorMsg": null
+    }
+  },
+  "notes": [
+    "强制终止进程会丢失正在流式生成的内存中半截回答；重启后该消息被标记为 failed（原因：服务重启，生成已中断），已落库内容与引用保留。用户主动取消/连接断开时才保存 cancelled 半截内容。",
+    "大文档在解析中被强制终止，重启后由 stale-task 恢复重新入队并完成；retryCount 反映恢复次数。"
+  ]
+}

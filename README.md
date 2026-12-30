@@ -52,7 +52,7 @@
 │   │   ├── application.yml
 │   │   ├── application-local.yml.example
 │   │   └── mapper/                   # MyBatis XML（状态机与核心检索 SQL）
-│   └── src/test/                     # 36 个单元测试 + 4 个真实服务集成测试
+│   └── src/test/                     # 41 个单元测试 + 6 个真实服务集成测试
 ├── frontend/                         # Vue 3 + Vite + Element Plus 三栏界面
 ├── sql/init.sql                      # 扩展、表、索引、约束
 ├── docker-compose.yml                # PostgreSQL(pgvector) + Redis
@@ -61,7 +61,13 @@
 │   ├── dataset.jsonl                 # 60 题（52 可答，其中 11 题关键词型；8 无关）
 │   ├── run.mjs                       # 评测脚本
 │   └── reports/                      # 本次实际运行生成的 JSON/Markdown 报告
-├── scripts/e2e-smoke.mjs             # 真实端到端冒烟（含权限、SSE、多轮、取消）
+├── scripts/
+│   ├── e2e-smoke.mjs                 # 真实端到端冒烟（含权限、SSE、多轮、取消）
+│   ├── stress.mjs                    # 并发 SSE、取消、重复上传、队列打满与恢复
+│   ├── restart-recovery.mjs          # 崩溃重启恢复验证（prepare / verify）
+│   ├── fake-embedding-server.mjs     # 确定性 Embedding 服务（CI/压力测试，可设延迟）
+│   └── local_reranker.py             # 本机 ONNX Reranker 服务
+├── stress/reports/                   # 压力、队列恢复与崩溃重启恢复的实际运行报告
 ├── .env.example
 └── README.md
 ```
@@ -125,7 +131,7 @@ KB_EMBEDDING_DIM=1024
 
 ```bash
 cd backend
-mvn test                    # 36 个单元测试，不需要外部服务
+mvn test                    # 41 个单元测试，不需要外部服务
 mvn spring-boot:run         # http://127.0.0.1:8080
 ```
 
@@ -303,12 +309,12 @@ node eval/run.mjs --mode hybrid-rerank --full   # 需先启动本机或远端 Re
 
 ```bash
 cd backend
-mvn test          # 单元测试（36 个，全部通过）
-mvn verify        # 单元 + 真实服务集成测试（4 个，全部通过；需 PostgreSQL/pgvector、Redis、Ollama 可用）
+mvn test          # 单元测试（41 个，全部通过）
+mvn verify        # 单元 + 真实服务集成测试（6 个，全部通过；需 PostgreSQL/pgvector、Redis、Ollama 可用）
 ```
 
-* 单元测试覆盖：Token 估算/截断与代理对安全、Markdown/TXT 父子切片与重叠、文件校验、关键词抽取与 LLM 回退、证据判断（多策略/独立阈值）、Prompt 注入中和与预算、Embedding 批处理/维度校验/重试分类、问题改写回退、Rerank 排序与失败保持 RRF、JWT、TypeHandler JSONB/vector。
-* 集成测试（`InfrastructureIT`、`RagFlowIT`）在真实 PostgreSQL 16.2 + pgvector 0.8.7 + pg_trgm 1.6、Redis、Ollama 上通过：扩展版本/Redis/Embedding 维度连通性；向量/KW/数组 `ANY`/JSONB/父子关系映射；上传→异步入库→MD5 去重→检索→跨用户隔离→引用快照→删除后 `sourceDeleted`；超时「解析中」任务恢复与人工重试。
+* 单元测试覆盖：Token 估算/截断与代理对安全、Markdown/TXT 父子切片与重叠、文件校验、关键词抽取与 LLM 回退、证据判断（多策略/独立阈值）、Prompt 注入中和与预算、Embedding 批处理/维度校验/重试分类、问题改写回退、Rerank 排序与失败保持 RRF、JWT、TypeHandler JSONB/vector、文档队列拒绝后可重提/重复提交去重/看门狗中断、恢复扫描策略（启动标记中断消息、周期扫描、异常隔离）。
+* 集成测试（`InfrastructureIT`、`RagFlowIT`、`RecoveryIT`）在真实 PostgreSQL 16.2 + pgvector 0.8.7 + pg_trgm 1.6、Redis、Ollama 上通过：扩展版本/Redis/Embedding 维度连通性；向量/KW/数组 `ANY`/JSONB/父子关系映射；上传→异步入库→MD5 去重→检索→跨用户隔离→引用快照→删除后 `sourceDeleted`；超时「解析中」任务恢复与人工重试；启动时把 `generating` 聊天消息标记为 `failed`（保留已有内容）、孤儿 pending 文档与可重试失败文档被恢复扫描重新入队并完成。
 * 本次开发机上测试命令实际执行于 Maven 3.9.15 与上述本机服务，结果见下文「实际验收记录」。
 
 ### 端到端冒烟
@@ -318,6 +324,42 @@ node scripts/e2e-smoke.mjs --base http://127.0.0.1:8080
 ```
 
 脚本会真实注册用户、创建知识库、上传并等待解析、验证 MD5 秒传、跨用户 404 隔离、首事件 `citations`、回答包含知识事实、历史落库、多轮改写、在首个 delta 后触发 `AbortController` + 取消接口、核对半截内容与 `cancelled` 状态、取消后继续提问。通过时输出 `E2E SMOKE PASSED`。
+
+### 压力与崩溃恢复测试
+
+`scripts/stress.mjs` 面向真实运行中的后端，自动注册用户、创建知识库并在结束后清理，依次执行：
+
+* `concurrent-sse`：N 个独立会话并发提问，核对首事件为 `citations`、`done=success`、回答包含知识事实、引用存在、历史落库内容与流式内容一致。
+* `cancel-under-load`：M 路长回答在已产生首段内容后同时取消，核对接口返回与落库均为 `cancelled`、半截内容与引用保留。
+* `same-session-conflict`：同一会话生成中再发请求应返回 HTTP 409 且不产生孤儿消息；取消后追问成功，历史恰为 4 条。
+* `concurrent-duplicate-upload`：同一内容并发上传，最终仅 1 篇文档、1 个 `created`，其余全部去重。
+* `upload-burst-queue-recovery`：突发上传；配合 1 worker + 1 排队的后端，部分提交会被拒绝并保持 pending。加 `--expect-queue-overflow --backend-log <后端日志>` 时，会要求日志里确实出现 `queue is full` 与 `Document recovery resubmitted`，再断言最终全部完成，而不是只看最终状态。
+
+`scripts/restart-recovery.mjs` 分 `prepare` / `verify` 两步，验证真实进程崩溃后的恢复：`prepare` 创建知识库、上传大文档（解析需要数秒）并启动长回答；等状态文件写入 `"ready": true` 后强制结束后端，再以相同数据库与固定 `KB_JWT_SECRET` 重启；`verify` 核对未完成回答被标记 `failed` 且 `errorMsg` 为“服务重启，生成已中断”、用户消息仍在，以及解析中的大文档经恢复扫描重新入队并完成。需要把 `kb.document.stale-task-timeout-seconds` 调小（如 10s）以便快速恢复；固定 `KB_JWT_SECRET` 是为了重启后旧 token 仍有效。
+
+本机复现的关键配置（PowerShell，仓库根目录；先按「快速开始」配好 PG/Redis/Ollama，建议使用独立测试库如 `aifrag_stress` 并执行 `sql/init.sql`；另将 `KB_EMBEDDING_BASE_URL` 指向 `http://127.0.0.1:18080`、`KB_EMBEDDING_MODEL=fake-embedding`、`KB_EMBEDDING_API_KEY=ci`，重启恢复测试还需固定 `KB_JWT_SECRET`）：
+
+```powershell
+# ① 确定性慢 Embedding（--delay-ms 让文档处理变慢，便于可控打满队列）
+node scripts/fake-embedding-server.mjs --port 18080 --delay-ms 1200
+# ② 后端：单 worker + 单个排队槽 + 小超时；将 stdout/stderr 抓到日志，供 stress 脚本核对
+java -jar backend/target/aifrag-backend-1.0.0.jar `
+  --kb.document.worker-core-size=1 --kb.document.worker-max-size=1 `
+  --kb.document.worker-queue-capacity=1 --kb.document.pending-resubmit-delay-seconds=2 `
+  --kb.document.retry-scan-interval-ms=1500 --kb.document.stale-task-timeout-seconds=10 `
+  --kb.document.retry-backoff-seconds=2 --kb.ai.chat-read-timeout-ms=240000 *> .tools/backend-stress.log
+# ③ 压力测试
+node scripts/stress.mjs --base http://127.0.0.1:8080 --expect-queue-overflow --backend-log .tools/backend-stress.log
+# ④ 崩溃重启：prepare 后等状态文件 "ready": true，强制结束 java 进程，再用相同 DB/JWT secret/参数启动，然后 verify
+node scripts/restart-recovery.mjs prepare --state .tools/restart-state.json
+node scripts/restart-recovery.mjs verify --state .tools/restart-state.json
+```
+
+本机 2026-12-30 实际运行结果（报告见 `stress/reports/`）：
+
+* 压力：6/6 并发问答成功（TTFT P50/P95 2680/5205 ms，总时延 3729/5376 ms）；2 路并发取消均落库 `cancelled` 并保留 25/24 字符与 4 条引用；同会话并发返回 409、取消后追问成功、历史 4 条；6 个并发同内容上传最终 created 1 / deduped 5 / 落库 1 篇；8 篇突发上传初始 7 pending + 1 parsing，日志确认 queue-full 16 次、恢复重提 16 篇，最终 8/8 完成。报告：`stress/reports/stress-2026-12-30T09-47-07-211Z.{json,md}`。
+* 崩溃重启：回答已收到 13 字符时强制结束后端；重启后消息 `status=failed`、`errorMsg=服务重启，生成已中断`、引用 4 条保留，**内存中 13 字符半截内容未落库（content 为 0 字符）**；解析中的大文档恢复为 `parseStatus=2`、`retryCount=1`、`chunkCount=480`。报告：`stress/reports/restart-recovery-2026-12-30T09-49-33-406Z.{json,md}`。
+* 环境说明：以上压力/恢复运行使用真实 PostgreSQL/pgvector + Redis + Ollama `qwen3.5:9b` 聊天；文档向量由 `fake-embedding-server.mjs --delay-ms 1200` 提供，未启用 Reranker。本机 8GB GPU 同时常驻 9B 聊天模型与 `bge-m3` 时 Embedding 会明显抖动，且延迟便于确定性触发队列打满；真实 Embedding 与 Rerank 链路见上方 60 题三组评测。压力指标只代表本机本次运行，不构成容量承诺。
 
 ### 评测口径
 
@@ -362,7 +404,8 @@ node eval/run.mjs --mode hybrid-rerank --full
 * 实际报告（修复后三组，2026-12-30）：`eval/reports/vector-full-2026-12-30T08-46-49-819Z.json`、`eval/reports/hybrid-full-2026-12-30T08-50-20-063Z.json`、`eval/reports/hybrid-rerank-full-2026-12-30T08-56-43-592Z.json`（各有同名 `.md` 摘要）；修复前 60 题基线报告见 commit `d66357c`。
 * 端到端：`node scripts/e2e-smoke.mjs` → `E2E SMOKE PASSED`（MD5 秒传、跨用户 404、首事件 `citations`、回答含知识事实、历史落库、多轮改写、`AbortController` 取消后状态 `cancelled` 且半截内容落库、取消后继续提问成功）。
 * 界面：无头 Chrome（Playwright-core 驱动本机 Chrome）实际执行通过——注册、创建知识库、上传并等待解析、问答（含 8099 事实与引用卡片）、停止生成 → 已停止、刷新后历史仍在。截图见 [docs/ui-screenshot.png](docs/ui-screenshot.png)。
-* 构建与测试：`mvn test` 36/36；`mvn verify` 36 单元 + 4 集成全部通过；`npm run build` 成功（仅有大 chunk 提示）；/actuator/health 返回 UP。
+* 压力与恢复（2026-12-30）：`scripts/stress.mjs` 全部阶段通过（队列打满与恢复有后端日志证据）；`scripts/restart-recovery.mjs` 真实强制终止/重启通过，具体数据见「压力与崩溃恢复测试」及 `stress/reports/`。
+* 构建与测试：`mvn test` 41/41；`mvn verify` 41 单元 + 6 集成全部通过；`npm run build` 成功（仅有大 chunk 提示）；/actuator/health 返回 UP。
 
 ## CI 与备份
 
@@ -370,11 +413,11 @@ node eval/run.mjs --mode hybrid-rerank --full
 
 `.github/workflows/ci.yml` 在 push / pull request 时运行三个 Job：
 
-1. `backend-unit`：JDK 21，`mvn -B test`（36 个单元测试，不依赖外部服务）。
+1. `backend-unit`：JDK 21，`mvn -B test`（41 个单元测试，不依赖外部服务）。
 2. `frontend-build`：Node 24，`npm ci && npm run build`。
-3. `compose-and-integration`：执行 `docker compose config -q` 和 `docker compose up -d --wait`，真实启动 `pgvector/pgvector:pg16` 与 `redis:7-alpine`，检查 `vector` 版本 ≥ 0.8.0 和 `pg_trgm`，启动 `scripts/fake-embedding-server.mjs`（仅 CI/测试用的确定性 token-hash 1024 维 Embedding 服务，无语义理解），再运行 `mvn -B verify`（36 单元 + 4 真实数据库/Redis 集成测试）。这样 CI 不需要 Ollama，但仍验证了 Compose、建表脚本、pgvector/pg_trgm、TypeHandler、异步入库与检索链路。
+3. `compose-and-integration`：执行 `docker compose config -q` 和 `docker compose up -d --wait`，真实启动 `pgvector/pgvector:pg16` 与 `redis:7-alpine`，检查 `vector` 版本 ≥ 0.8.0 和 `pg_trgm`，启动 `scripts/fake-embedding-server.mjs`（仅 CI/测试用的确定性 token-hash 1024 维 Embedding 服务，无语义理解），再运行 `mvn -B verify`（41 单元 + 6 真实数据库/Redis 集成测试）。这样 CI 不需要 Ollama，但仍验证了 Compose、建表脚本、pgvector/pg_trgm、TypeHandler、异步入库、检索与恢复链路。
 
-说明：该工作流已在 GitHub Actions 远端实际运行通过（run [52113394500](https://github.com/QIU-RONG/AIFRAG/actions/runs/52113394500)，2026-12-27）：`backend-unit`、`frontend-build`、`compose-and-integration` 三个 Job 全部 success；其中 `compose-and-integration` 在本机之外的真实 Docker 环境完成了 `docker compose up -d --wait`、pgvector/pg_trgm 版本检查、确定性 Embedding 服务启动和 `mvn verify`。集成测试在本地使用同一确定性 Embedding 服务也验证通过（4/4）。E2E 冒烟、无头界面和真实模型评测仍需要 Ollama/OpenAI 兼容模型服务，不在 CI 第三步中。
+说明：该工作流已在 GitHub Actions 远端实际运行通过（run [52113394500](https://github.com/QIU-RONG/AIFRAG/actions/runs/52113394500)，2026-12-27）：`backend-unit`、`frontend-build`、`compose-and-integration` 三个 Job 全部 success；其中 `compose-and-integration` 在本机之外的真实 Docker 环境完成了 `docker compose up -d --wait`、pgvector/pg_trgm 版本检查、确定性 Embedding 服务启动和 `mvn verify`。集成测试在 CI 的确定性 Embedding 服务下通过（6/6），本机使用真实 Ollama 的 `mvn verify` 也通过（6/6）。E2E 冒烟、无头界面、真实模型评测和压力/崩溃恢复脚本仍需要真实运行中的后端/模型，不在 CI 第三步中。
 
 工作流使用 `actions/checkout@v7`：本仓库是 SHA-256 对象格式，`actions/checkout` 从 v6.0.3 起才修复 SHA-256 仓库的 checkout；使用旧的 `@v4` 会在 checkout 步骤报 `couldn't find remote ref <64位SHA>`。
 
@@ -422,6 +465,7 @@ docker compose exec -T postgres rm -f /tmp/aifrag.dump
 * `pg_trgm` 关键词分支与向量检索在小样本上未见额外召回增益（见下节）；是否保留/调参应以你的数据评测为准，默认配置保留该分支且可关闭。
 * 本机 Compose 未实际执行（Docker 不可用）；在 Docker 环境首次启动时务必核验 `pgvector/pgvector:pg16` 镜像内扩展版本 ≥ 0.8.0。低于 0.8.0 时后端会跳过 `hnsw.iterative_scan` 并记录警告，过滤条件下的 HNSW 召回可能下降。
 * 本次集成测试使用本机 PostgreSQL 16.2 与从 v0.8.7 源码编译的 pgvector、pg_trgm 1.6；代码与 SQL 不绑定该安装方式，Compose 使用官方镜像即可。
+* 后端进程被强制终止/崩溃时，正在流式生成的内存中半截回答会丢失；重启后该消息被标记为 `failed`（`errorMsg=服务重启，生成已中断`），已落库的引用保留，内容为空。只有用户取消或客户端断开才会把 `cancelled` 半截内容落库。该行为已由 `scripts/restart-recovery.mjs` 真实 kill/重启验证（见「压力与崩溃恢复测试」）；如需崩溃也保留半截内容，需要额外做增量持久化。
 
 ## 换机快速启动清单（排除镜像/依赖下载时间）
 
@@ -429,6 +473,6 @@ docker compose exec -T postgres rm -f /tmp/aifrag.dump
 2. 复制 `.env.example` 为 `.env`，按需修改密码；`docker compose up -d`，等待两个 healthcheck 通过。
 3. 核验 pgvector 扩展版本 ≥ 0.8.0；`cd backend && mvn -DskipTests package && java -jar target/aifrag-backend-1.0.0.jar`。
 4. `cd frontend && npm install && npm run dev`，打开 `http://127.0.0.1:5173`。
-5. 可选：`node scripts/e2e-smoke.mjs`、`mvn verify`、`node eval/run.mjs --mode hybrid --full`（需 `KB_EVAL_ENABLED=true`）。
+5. 可选：`node scripts/e2e-smoke.mjs`、`mvn verify`、`node eval/run.mjs --mode hybrid --full`（需 `KB_EVAL_ENABLED=true`）、`node scripts/stress.mjs`、`node scripts/restart-recovery.mjs`（见「压力与崩溃恢复测试」）。
 
 必须设置/确认的环境变量：`DB_URL/DB_USERNAME/DB_PASSWORD`、`REDIS_HOST/REDIS_PORT/REDIS_PASSWORD`、`KB_JWT_SECRET`、`KB_CHAT_*`、`KB_EMBEDDING_*`（模型与 1024 维一致）；可选 `KB_STORAGE_ROOT`、检索/拒答阈值、Rerank 配置、`KB_EVAL_ENABLED`。默认值可直接对齐 Compose + 本机 Ollama。

@@ -1,0 +1,429 @@
+{
+  "base": "http://127.0.0.1:8080",
+  "startedAt": "2026-12-30T09:46:33.896Z",
+  "finishedAt": "2026-12-30T09:47:07.213Z",
+  "config": {
+    "sseConcurrency": 6,
+    "cancelConcurrency": 2,
+    "duplicateUploads": 6,
+    "burstUploads": 8,
+    "expectQueueOverflow": true,
+    "mode": "(backend default)",
+    "note": "chat=Ollama qwen3.5:9b (thinking disabled); embeddings=scripts/fake-embedding-server.mjs --delay-ms 1200; PostgreSQL/pgvector + Redis real; rerank disabled; tiny worker queue (1 worker + 1 queued)",
+    "backendLog": "D:\\AIFRAG\\.tools\\backend-stress.log"
+  },
+  "passed": true,
+  "failures": [],
+  "phases": [
+    {
+      "name": "setup",
+      "ok": true,
+      "durationMs": 4303,
+      "username": "stress_my9yabs8",
+      "kbId": "2138210126593396737",
+      "baseChunks": 8
+    },
+    {
+      "name": "warmup",
+      "ok": true,
+      "durationMs": 2958,
+      "doneStatus": "success",
+      "answerChars": 7,
+      "attempts": [
+        {
+          "attempt": 1,
+          "http": 200,
+          "done": "success",
+          "error": null,
+          "ms": 2909
+        }
+      ]
+    },
+    {
+      "name": "concurrent-sse",
+      "ok": true,
+      "durationMs": 5532,
+      "requests": 6,
+      "succeeded": 6,
+      "wallMs": 5419,
+      "ttftMs": {
+        "count": 6,
+        "p50": 2680,
+        "p95": 5205,
+        "min": 1493,
+        "max": 5205
+      },
+      "totalMs": {
+        "count": 6,
+        "p50": 3729,
+        "p95": 5376,
+        "min": 1699,
+        "max": 5376
+      },
+      "answers": [
+        {
+          "session": 0,
+          "chars": 7,
+          "done": "success",
+          "refused": false,
+          "citations": 4
+        },
+        {
+          "session": 1,
+          "chars": 6,
+          "done": "success",
+          "refused": false,
+          "citations": 4
+        },
+        {
+          "session": 2,
+          "chars": 20,
+          "done": "success",
+          "refused": false,
+          "citations": 4
+        },
+        {
+          "session": 3,
+          "chars": 62,
+          "done": "success",
+          "refused": false,
+          "citations": 4
+        },
+        {
+          "session": 4,
+          "chars": 7,
+          "done": "success",
+          "refused": false,
+          "citations": 4
+        },
+        {
+          "session": 5,
+          "chars": 6,
+          "done": "success",
+          "refused": false,
+          "citations": 4
+        }
+      ]
+    },
+    {
+      "name": "cancel-under-load",
+      "ok": true,
+      "durationMs": 2731,
+      "cancellations": 2,
+      "persistedContentChars": [
+        25,
+        24
+      ],
+      "citations": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "same-session-conflict",
+      "ok": true,
+      "durationMs": 4331,
+      "conflictHttpStatus": 409,
+      "firstStreamDone": "cancelled",
+      "cancelStatus": "cancelled",
+      "followUpStatus": "success",
+      "historyRows": 4
+    },
+    {
+      "name": "concurrent-duplicate-upload",
+      "ok": true,
+      "durationMs": 384,
+      "uploads": 6,
+      "created": 1,
+      "deduped": 5,
+      "actions": [
+        "in_progress",
+        "in_progress",
+        "in_progress",
+        "in_progress",
+        "in_progress",
+        "created"
+      ],
+      "documentId": "2138210206008348674",
+      "storedDocuments": 1
+    },
+    {
+      "name": "upload-burst-queue-recovery",
+      "ok": true,
+      "durationMs": 11852,
+      "uploads": 8,
+      "documentIds": [
+        "2138210212106866690",
+        "2138210212173975555",
+        "2138210212106866692",
+        "2138210212106866691",
+        "2138210212173975553",
+        "2138210212173975617",
+        "2138210212173975556",
+        "2138210212173975554"
+      ],
+      "initialCounts": {
+        "pending": 7,
+        "parsing": 1,
+        "completed": 0,
+        "failed": 0,
+        "total": 8
+      },
+      "finalCounts": {
+        "pending": 0,
+        "parsing": 0,
+        "completed": 8,
+        "failed": 0,
+        "total": 8
+      },
+      "totalMs": 11839,
+      "samples": [
+        {
+          "atMs": 93,
+          "pending": 7,
+          "parsing": 1,
+          "completed": 0,
+          "failed": 0,
+          "total": 8
+        },
+        {
+          "atMs": 518,
+          "pending": 7,
+          "parsing": 1,
+          "completed": 0,
+          "failed": 0,
+          "total": 8
+        },
+        {
+          "atMs": 934,
+          "pending": 7,
+          "parsing": 1,
+          "completed": 0,
+          "failed": 0,
+          "total": 8
+        },
+        {
+          "atMs": 1358,
+          "pending": 7,
+          "parsing": 1,
+          "completed": 0,
+          "failed": 0,
+          "total": 8
+        },
+        {
+          "atMs": 1778,
+          "pending": 6,
+          "parsing": 1,
+          "completed": 1,
+          "failed": 0,
+          "total": 8
+        },
+        {
+          "atMs": 2197,
+          "pending": 6,
+          "parsing": 1,
+          "completed": 1,
+          "failed": 0,
+          "total": 8
+        },
+        {
+          "atMs": 2613,
+          "pending": 6,
+          "parsing": 1,
+          "completed": 1,
+          "failed": 0,
+          "total": 8
+        },
+        {
+          "atMs": 3034,
+          "pending": 6,
+          "parsing": 0,
+          "completed": 2,
+          "failed": 0,
+          "total": 8
+        },
+        {
+          "atMs": 3453,
+          "pending": 5,
+          "parsing": 1,
+          "completed": 2,
+          "failed": 0,
+          "total": 8
+        },
+        {
+          "atMs": 3871,
+          "pending": 5,
+          "parsing": 1,
+          "completed": 2,
+          "failed": 0,
+          "total": 8
+        },
+        {
+          "atMs": 4295,
+          "pending": 5,
+          "parsing": 1,
+          "completed": 2,
+          "failed": 0,
+          "total": 8
+        },
+        {
+          "atMs": 4708,
+          "pending": 4,
+          "parsing": 1,
+          "completed": 3,
+          "failed": 0,
+          "total": 8
+        },
+        {
+          "atMs": 5126,
+          "pending": 4,
+          "parsing": 1,
+          "completed": 3,
+          "failed": 0,
+          "total": 8
+        },
+        {
+          "atMs": 5541,
+          "pending": 4,
+          "parsing": 1,
+          "completed": 3,
+          "failed": 0,
+          "total": 8
+        },
+        {
+          "atMs": 5966,
+          "pending": 4,
+          "parsing": 1,
+          "completed": 3,
+          "failed": 0,
+          "total": 8
+        },
+        {
+          "atMs": 6384,
+          "pending": 3,
+          "parsing": 1,
+          "completed": 4,
+          "failed": 0,
+          "total": 8
+        },
+        {
+          "atMs": 6805,
+          "pending": 3,
+          "parsing": 1,
+          "completed": 4,
+          "failed": 0,
+          "total": 8
+        },
+        {
+          "atMs": 7225,
+          "pending": 3,
+          "parsing": 1,
+          "completed": 4,
+          "failed": 0,
+          "total": 8
+        },
+        {
+          "atMs": 7644,
+          "pending": 2,
+          "parsing": 1,
+          "completed": 5,
+          "failed": 0,
+          "total": 8
+        },
+        {
+          "atMs": 8067,
+          "pending": 2,
+          "parsing": 1,
+          "completed": 5,
+          "failed": 0,
+          "total": 8
+        },
+        {
+          "atMs": 8485,
+          "pending": 2,
+          "parsing": 1,
+          "completed": 5,
+          "failed": 0,
+          "total": 8
+        },
+        {
+          "atMs": 8907,
+          "pending": 1,
+          "parsing": 1,
+          "completed": 6,
+          "failed": 0,
+          "total": 8
+        },
+        {
+          "atMs": 9325,
+          "pending": 1,
+          "parsing": 1,
+          "completed": 6,
+          "failed": 0,
+          "total": 8
+        },
+        {
+          "atMs": 9746,
+          "pending": 1,
+          "parsing": 1,
+          "completed": 6,
+          "failed": 0,
+          "total": 8
+        },
+        {
+          "atMs": 10166,
+          "pending": 1,
+          "parsing": 1,
+          "completed": 6,
+          "failed": 0,
+          "total": 8
+        },
+        {
+          "atMs": 10584,
+          "pending": 0,
+          "parsing": 1,
+          "completed": 7,
+          "failed": 0,
+          "total": 8
+        },
+        {
+          "atMs": 11002,
+          "pending": 0,
+          "parsing": 1,
+          "completed": 7,
+          "failed": 0,
+          "total": 8
+        },
+        {
+          "atMs": 11420,
+          "pending": 0,
+          "parsing": 1,
+          "completed": 7,
+          "failed": 0,
+          "total": 8
+        },
+        {
+          "atMs": 11839,
+          "pending": 0,
+          "parsing": 0,
+          "completed": 8,
+          "failed": 0,
+          "total": 8
+        }
+      ],
+      "expectedQueueOverflow": true,
+      "backendLog": {
+        "available": true,
+        "queueFull": 16,
+        "recoveryRounds": 5,
+        "resubmitted": 16,
+        "path": "D:\\AIFRAG\\.tools\\backend-stress.log"
+      }
+    }
+  ],
+  "cleanup": {
+    "sessions": 10,
+    "knowledgeBases": 3,
+    "errors": []
+  }
+}
