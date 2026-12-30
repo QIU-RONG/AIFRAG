@@ -16,10 +16,10 @@ import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+@SuppressWarnings("unchecked")
 class RateLimitServiceTest {
 
     @Test
-    @SuppressWarnings("unchecked")
     void usesRedisLuaResultWhenAvailable() {
         StringRedisTemplate redis = mock(StringRedisTemplate.class);
         when(redis.execute(any(RedisScript.class), anyList(), any()))

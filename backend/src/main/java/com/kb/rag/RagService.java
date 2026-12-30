@@ -154,7 +154,7 @@ public class RagService {
                 .collect(Collectors.toMap(KbDocumentChunk::getId, Function.identity(), (a, b) -> a));
         List<Long> docIds = deduped.stream().map(ChunkCandidate::getDocId).distinct().toList();
         Map<Long, KbDocument> docMap = docIds.isEmpty() ? Map.of()
-                : documentMapper.selectBatchIds(docIds).stream()
+                : documentMapper.selectByIds(docIds).stream()
                 .collect(Collectors.toMap(KbDocument::getId, Function.identity(), (a, b) -> a));
 
         int promptBudget = props.getRag().getPromptTokenBudget();

@@ -1,0 +1,70 @@
+<script setup>
+import { reactive, watch } from 'vue'
+import { ElMessage } from 'element-plus'
+
+const props = defineProps({
+  modelValue: { type: Boolean, default: false },
+  loading: { type: Boolean, default: false },
+})
+
+const emit = defineEmits(['update:modelValue', 'submit'])
+
+const form = reactive({
+  name: '',
+  description: '',
+})
+
+watch(
+  () => props.modelValue,
+  (visible) => {
+    if (visible) {
+      form.name = ''
+      form.description = ''
+    }
+  },
+)
+
+function close() {
+  emit('update:modelValue', false)
+}
+
+function submit() {
+  const name = form.name.trim()
+  if (!name) {
+    ElMessage.warning('请输入知识库名称')
+    return
+  }
+  emit('submit', {
+    name,
+    description: form.description.trim() || undefined,
+  })
+}
+</script>
+
+<template>
+  <el-dialog
+    :model-value="modelValue"
+    title="新建知识库"
+    width="440px"
+    append-to-body
+    @update:model-value="emit('update:modelValue', $event)"
+  >
+    <el-form label-position="top">
+      <el-form-item label="名称">
+        <el-input
+          v-model="form.name"
+          maxlength="120"
+          placeholder="例如：Java 笔记"
+          @keyup.enter="submit"
+        />
+      </el-form-item>
+      <el-form-item label="描述（可选）">
+        <el-input v-model="form.description" type="textarea" :rows="3" maxlength="500" />
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button @click="close">取消</el-button>
+      <el-button type="primary" :loading="loading" @click="submit">创建</el-button>
+    </template>
+  </el-dialog>
+</template>

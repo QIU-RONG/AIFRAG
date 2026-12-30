@@ -616,6 +616,272 @@ button {
   background: #e6ebff;
 }
 
+.cite-chip.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.msg-markdown {
+  font-size: 13.5px;
+  line-height: 1.72;
+  color: var(--text);
+}
+
+.msg-markdown > :first-child {
+  margin-top: 0;
+}
+
+.msg-markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.msg-markdown p {
+  margin: 0.55em 0;
+}
+
+.msg-markdown h1,
+.msg-markdown h2,
+.msg-markdown h3,
+.msg-markdown h4 {
+  margin: 0.85em 0 0.4em;
+  line-height: 1.38;
+  font-weight: 700;
+  color: #162033;
+}
+
+.msg-markdown h1 {
+  font-size: 1.24em;
+}
+
+.msg-markdown h2 {
+  font-size: 1.13em;
+}
+
+.msg-markdown h3 {
+  font-size: 1.04em;
+}
+
+.msg-markdown ul,
+.msg-markdown ol {
+  margin: 0.45em 0;
+  padding-left: 1.45em;
+}
+
+.msg-markdown li {
+  margin: 0.22em 0;
+}
+
+.msg-markdown blockquote {
+  margin: 0.65em 0;
+  padding: 6px 11px;
+  border-left: 3px solid #bac8f7;
+  background: #f1f4fc;
+  color: #46536b;
+  border-radius: 0 8px 8px 0;
+}
+
+.msg-markdown a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.msg-markdown a:hover {
+  color: var(--accent-dark);
+}
+
+.msg-markdown hr {
+  border: none;
+  border-top: 1px solid var(--line);
+  margin: 0.85em 0;
+}
+
+.msg-markdown table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0.7em 0;
+  font-size: 12.5px;
+  display: block;
+  overflow-x: auto;
+}
+
+.msg-markdown th,
+.msg-markdown td {
+  border: 1px solid #dbe2ef;
+  padding: 6px 9px;
+  text-align: left;
+}
+
+.msg-markdown th {
+  background: #eef2fa;
+  font-weight: 600;
+}
+
+.msg-markdown :not(pre) > code {
+  font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+  font-size: 0.9em;
+  background: #eaedf6;
+  color: #26396b;
+  padding: 1px 5px;
+  border-radius: 5px;
+}
+
+.msg-markdown .code-block {
+  margin: 0.75em 0;
+  border: 1px solid #dde3f0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #f8faff;
+}
+
+.msg-markdown .code-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 10px;
+  background: #eef2fa;
+  border-bottom: 1px solid #dde3f0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.msg-markdown .code-lang {
+  font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+  text-transform: lowercase;
+}
+
+.msg-markdown .code-copy-btn {
+  border: 1px solid #d4dcf0;
+  background: #fff;
+  color: #41506b;
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: 0.15s ease;
+}
+
+.msg-markdown .code-copy-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.msg-markdown .code-copy-btn.copied {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+
+.msg-markdown pre.hljs {
+  margin: 0;
+  padding: 10px 12px;
+  overflow-x: auto;
+  font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.58;
+  background: #fbfcff;
+  color: #24292f;
+}
+
+.msg-markdown .inline-cite {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: 1px;
+  margin: 0 2px;
+  padding: 0 5px;
+  height: 18px;
+  border: 1px solid #cfd8f8;
+  border-radius: 5px;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: 0.15s ease;
+}
+
+.msg-markdown .inline-cite:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.msg-markdown.is-generating::after {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 14px;
+  margin-left: 3px;
+  vertical-align: -2px;
+  background: var(--accent);
+  border-radius: 1px;
+  animation: blink 0.9s steps(2, start) infinite;
+}
+
+/* Highlight.js GitHub-inspired light tokens */
+.hljs-comment,
+.hljs-quote {
+  color: #6e7781;
+  font-style: italic;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-subst {
+  color: #cf222e;
+  font-weight: 600;
+}
+
+.hljs-number,
+.hljs-literal,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-attr {
+  color: #0550ae;
+}
+
+.hljs-string,
+.hljs-doctag {
+  color: #0a3069;
+}
+
+.hljs-title,
+.hljs-section,
+.hljs-selector-id {
+  color: #8250df;
+  font-weight: 600;
+}
+
+.hljs-type,
+.hljs-class .hljs-title,
+.hljs-built_in {
+  color: #953800;
+}
+
+.hljs-tag,
+.hljs-name,
+.hljs-attribute {
+  color: #116329;
+}
+
+.hljs-symbol,
+.hljs-bullet,
+.hljs-link {
+  color: #0550ae;
+}
+
+.hljs-addition {
+  background: #dafbe1;
+  color: #116329;
+}
+
+.hljs-deletion {
+  background: #ffebe9;
+  color: #82071e;
+}
+
 .typing-cursor::after {
   content: "";
   display: inline-block;
@@ -689,6 +955,18 @@ button {
 .citations-title {
   font-size: 14px;
   font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.citations-count {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+  border-radius: 999px;
+  padding: 1px 7px;
 }
 
 .citations-sub {
@@ -711,6 +989,34 @@ button {
   padding: 11px 12px;
   background: linear-gradient(180deg, #fcfdff, #f8faff);
   margin-bottom: 10px;
+  cursor: pointer;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.citation-card:hover {
+  border-color: #c5d1f7;
+}
+
+.citation-card.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(59, 91, 219, 0.14);
+  background: linear-gradient(180deg, #f8faff, #f1f5ff);
+}
+
+.citation-card.pulse {
+  animation: cite-pulse 1.1s ease;
+}
+
+@keyframes cite-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(59, 91, 219, 0.42);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(59, 91, 219, 0.16);
+  }
+  100% {
+    box-shadow: 0 0 0 2px rgba(59, 91, 219, 0.14);
+  }
 }
 
 .citation-top {
