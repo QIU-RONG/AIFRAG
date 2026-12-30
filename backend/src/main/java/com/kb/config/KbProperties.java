@@ -66,6 +66,7 @@ public class KbProperties {
         private int workerQueueCapacity = 50;
         private int workerTimeoutSeconds = 600;
         private int pendingResubmitDelaySeconds = 10;
+        private int maxPdfPages = 500;
         private Embedding embedding = new Embedding();
         private Chunk chunk = new Chunk();
 
@@ -97,7 +98,7 @@ public class KbProperties {
         private int keywordTopK = 20;
         private int fusionTopK = 15;
         private int hnswEfSearch = 100;
-        private double pgTrgmThreshold = 0.01;
+        private double pgTrgmThreshold = 0.30;
         private double vectorMinScore = 0.0;
         private Rerank rerank = new Rerank();
         private Evidence evidence = new Evidence();
@@ -120,7 +121,7 @@ public class KbProperties {
         public static class Evidence {
             private String mode = "hybrid";
             private double vectorThreshold = 0.50;
-            private double keywordThreshold = 0.02;
+            private double keywordThreshold = 0.50;
             private double rrfThreshold = 0.015;
             private double rerankThreshold = 0.30;
         }

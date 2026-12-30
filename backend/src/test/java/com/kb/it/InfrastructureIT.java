@@ -78,6 +78,7 @@ class InfrastructureIT {
         long docId = IdWorker.getId();
         long parentId = IdWorker.getId();
         long childId = IdWorker.getId();
+        long secondChildId = IdWorker.getId();
         long sessionId = IdWorker.getId();
         String md5 = UUID.randomUUID().toString().replace("-", "");
         float[] embedding = new float[1024];
@@ -93,7 +94,7 @@ class InfrastructureIT {
                             INSERT INTO kb_document
                                 (id, kb_id, user_id, file_name, file_ext, file_size, file_md5, storage_path,
                                  parse_status, chunk_count)
-                            VALUES (?, ?, ?, 'it.md', 'md', 10, ?, 'it/test.md', 2, 1)
+                            VALUES (?, ?, ?, 'it.md', 'md', 10, ?, 'it/test.md', 2, 3)
                             """, docId, kbId, userId, md5);
 
             ObjectNode metadata = objectMapper.createObjectNode();
@@ -123,23 +124,41 @@ class InfrastructureIT {
             child.setMetadata(metadata);
             child.setEmbedding(embedding);
             child.setCreatedAt(OffsetDateTime.now());
-            chunkMapper.insertBatch(List.of(parent, child));
 
-            List<ChunkCandidate> vectorHits = hybridRetriever.retrieve("vector", embedding, null, new Long[]{kbId});
+            KbDocumentChunk secondChild = new KbDocumentChunk();
+            secondChild.setId(secondChildId);
+            secondChild.setKbId(kbId);
+            secondChild.setDocId(docId);
+            secondChild.setParentChunkId(parentId);
+            secondChild.setChunkType(1);
+            secondChild.setChunkIndex(2);
+            secondChild.setTokenCount(24);
+            secondChild.setContent("在 EmbeddingService 中触发 ERR_IT_4021 时，会按指数退避策略重试最多 4 次。");
+            secondChild.setMetadata(metadata.deepCopy());
+            secondChild.setEmbedding(embedding);
+            secondChild.setCreatedAt(OffsetDateTime.now());
+            chunkMapper.insertBatch(List.of(parent, child, secondChild));
+
+            List<ChunkCandidate> vectorHits = hybridRetriever.retrieve("vector", embedding, (List<String>) null, new Long[]{kbId});
             assertThat(vectorHits).isNotEmpty();
-            assertThat(vectorHits.get(0).getChunkId()).isEqualTo(childId);
+            assertThat(vectorHits.stream().map(ChunkCandidate::getChunkId)).contains(childId, secondChildId);
             assertThat(vectorHits.get(0).getVecScore()).isCloseTo(1.0, within(1e-4));
             assertThat(vectorHits.get(0).getMetadata().path("headingPath").get(0).asText()).isEqualTo("故障排查");
 
-            // Opposite query vector: vector branch is filtered out, keyword branch must still find the chunk.
-            List<ChunkCandidate> keywordHits = hybridRetriever.retrieve("hybrid", queryVector, "ERR_IT_4021", new Long[]{kbId});
-            assertThat(keywordHits).isNotEmpty();
-            ChunkCandidate keywordHit = keywordHits.stream()
+            // Opposite query vector: vector branch is filtered out, multi-keyword word_similarity
+            // branch must find both chunks and rank the chunk matching both keywords first.
+            List<ChunkCandidate> keywordHits = hybridRetriever.retrieve(
+                    "hybrid", queryVector, List.of("ERR_IT_4021", "EmbeddingService"), new Long[]{kbId});
+            assertThat(keywordHits).hasSizeGreaterThanOrEqualTo(2);
+            assertThat(keywordHits.get(0).getChunkId()).isEqualTo(secondChildId);
+            assertThat(keywordHits.get(0).getKwRank()).isEqualTo(1);
+            assertThat(keywordHits.get(0).getKwScore()).isGreaterThanOrEqualTo(0.8);
+            assertThat(keywordHits.get(0).getVecScore()).isEqualTo(0.0);
+            assertThat(keywordHits.get(0).getRrfScore()).isGreaterThan(0.0);
+            ChunkCandidate singleKwHit = keywordHits.stream()
                     .filter(c -> c.getChunkId().equals(childId)).findFirst().orElseThrow();
-            assertThat(keywordHit.getKwRank()).isNotNull();
-            assertThat(keywordHit.getKwScore()).isGreaterThan(0.0);
-            assertThat(keywordHit.getVecScore()).isEqualTo(0.0);
-            assertThat(keywordHit.getRrfScore()).isGreaterThan(0.0);
+            assertThat(singleKwHit.getKwRank()).isEqualTo(2);
+            assertThat(singleKwHit.getKwScore()).isGreaterThanOrEqualTo(0.8);
 
             ChatSession session = new ChatSession();
             session.setId(sessionId);

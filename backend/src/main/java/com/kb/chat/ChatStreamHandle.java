@@ -8,6 +8,7 @@ import reactor.core.Disposable;
 import java.util.List;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.locks.ReentrantLock;
 
 /**
  * Mutable state of one in-flight SSE answer. Kept out of the controller so a
@@ -23,7 +24,7 @@ public final class ChatStreamHandle {
     public final long startMs;
     public final StringBuilder content = new StringBuilder();
     public final AtomicBoolean finished = new AtomicBoolean(false);
-    public final Object sendLock = new Object();
+    public final ReentrantLock sendLock = new ReentrantLock();
     public final Object contentLock = new Object();
     public volatile Disposable subscription;
     public volatile Future<?> heartbeat;

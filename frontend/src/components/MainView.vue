@@ -533,7 +533,7 @@ onBeforeUnmount(() => {
             <button class="mini-btn" @click="kbDialogVisible = true">+ 新建</button>
           </div>
           <div v-if="!kbs.length" class="empty-block">
-            还没有知识库<br />创建一个并上传 Markdown / TXT 笔记
+            还没有知识库<br />创建一个并上传 Markdown / TXT / PDF / DOCX 笔记
           </div>
           <div
             v-for="kb in kbs"
@@ -564,12 +564,12 @@ onBeforeUnmount(() => {
               <input
                 ref="fileInput"
                 type="file"
-                accept=".md,.markdown,.txt,text/markdown,text/plain"
+                accept=".md,.markdown,.txt,.pdf,.docx,text/markdown,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                 hidden
                 @change="onFileChange"
               />
             </div>
-            <div v-if="!docs.length" class="hint">支持 Markdown / TXT，最大 10MB；上传后自动异步解析。</div>
+            <div v-if="!docs.length" class="hint">支持 Markdown / TXT / PDF / DOCX，最大 10MB；上传后自动异步解析。</div>
             <div v-for="doc in docs" :key="doc.id" class="doc-item">
               <div class="doc-top">
                 <span class="doc-name" :title="doc.fileName">{{ doc.fileName }}</span>
@@ -652,7 +652,7 @@ onBeforeUnmount(() => {
       <div ref="messagesEl" class="messages">
         <div v-if="!messages.length" class="chat-empty">
           <strong>基于你的笔记回答问题</strong>
-          先在左侧创建知识库并上传 Markdown / TXT 文档，勾选知识库后点击「新对话」提问。<br />
+          先在左侧创建知识库并上传 Markdown / TXT / PDF / DOCX 文档，勾选知识库后点击「新对话」提问。<br />
           回答会先推送引用卡片，再逐字流式输出；点击引用可查看命中的子切片与父切片定位。
         </div>
         <template v-for="(msg, index) in messages" :key="msg.id || index">

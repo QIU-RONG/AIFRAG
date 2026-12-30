@@ -89,7 +89,6 @@ public class RagService {
 
         String rewritten = queryRewriter.rewrite(question, history == null ? List.of() : history);
         List<String> keywords = vectorOnly ? List.of() : keywordExtractor.extract(rewritten);
-        String keywordText = keywords.isEmpty() ? null : keywords.get(0);
 
         float[] queryVector = embeddingService.embedQuery(rewritten);
         if (queryVector == null || queryVector.length != props.getAi().getEmbeddingDim()) {
@@ -98,9 +97,9 @@ public class RagService {
                             + "，实际 " + (queryVector == null ? 0 : queryVector.length));
         }
 
-        String retrievalMode = vectorOnly || keywordText == null ? "vector" : "hybrid";
+        String retrievalMode = vectorOnly || keywords.isEmpty() ? "vector" : "hybrid";
         List<ChunkCandidate> candidates = new ArrayList<>(hybridRetriever.retrieve(
-                retrievalMode, queryVector, keywordText, validKbIds));
+                retrievalMode, queryVector, keywords, validKbIds));
 
         boolean rerankApplied = false;
         if (rerankRequested) {

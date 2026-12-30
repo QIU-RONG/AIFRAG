@@ -11,7 +11,7 @@
 | 第 3 阶段：异步入库与基础 RAG | Markdown/TXT 上传、流式 MD5 幂等分支（完成/进行中/失败显式重试）、状态条件抢占、启动与定时恢复、失败重试上限、Markdown 结构感知父子切片、批量向量化与有限指数退避、纯向量问答与引用 |
 | 第 4 阶段：检索精度升级 | 标题路径 metadata、Hybrid 召回与 RRF、父切片去重、父切片上下文与 Prompt Token 预算、可配置 Rerank 适配器、可配置拒答策略、引用卡片与可展开定位信息 |
 | 第 5 阶段：工程收尾与评测 | 前端中断 + 后端取消感知 + 半截内容 `cancelled` 落库、全局异常、上传安全校验、60 题小样本评测集与脚本、README 与启动说明 |
-| 可后置扩展 | PDF/Word 解析、对话摘要、对象存储、Agentic RAG 未实现（README 末尾列明） |
+| 可后置扩展 | 扫描件 PDF OCR、旧版 `.doc`、对话摘要、对象存储、Agentic RAG 未实现（README 末尾列明）；文本型 PDF 与 Word (`.docx`) 已接入 |
 
 ## 技术栈与版本核验
 
@@ -210,7 +210,7 @@ node eval/run.mjs --mode hybrid-rerank --full   # 需先启动本机或远端 Re
 
 上传接口 `POST /api/kbs/{kbId}/documents`（multipart，字段 `file`，可选 `retryFailed=true`）：
 
-1. 校验知识库归属、扩展名（仅 md/markdown/txt）、大小上限（默认 10MB）、UTF-8 可解码、无 NUL/二进制控制字符、非空；原始文件名清洗后仅作展示，磁盘路径由服务端生成 `kb-{kbId}/{uuid}.{ext}`。
+1. 校验知识库归属、扩展名（支持 `md`/`markdown`/`txt`/`pdf`/`docx`，旧版 `.doc` 提示另存为 `.docx`）、大小上限（默认 10MB）、格式内容安全校验（文本文件校验 UTF-8 可解码且无 NUL/控制字符；PDF 校验 `%PDF-` 魔数头；DOCX 校验 ZIP 魔数、必含 `[Content_Types].xml` 与 `word/document.xml` 及条目数/解压体积防 Zip Bomb 上限）；原始文件名清洗后仅作展示，磁盘路径由服务端生成 `kb-{kbId}/{uuid}.{ext}`。
 2. 上传流边写临时文件边计算 MD5；完成校验后在同一知识库未删除文档中查询：
    * `parse_status=2` 已完成：删除临时文件，直接返回原文档（`deduped=true, action=existing_completed`）；
    * `0/1` 待解析/解析中：返回原文档和任务状态（`action=in_progress`），不重复建任务；
@@ -238,7 +238,7 @@ node eval/run.mjs --mode hybrid-rerank --full   # 需先启动本机或远端 Re
 
 1. **改写**：有对话历史且开启时调用 LLM 生成独立检索语句（去除 `<think>`、代码围栏与常见前缀），失败或无历史直接使用原问题；原问题始终用于最终回答。
 2. **关键词抽取**：默认启发式（反引号内容、配置项/全限定名、snake_case、CamelCase、`*Exception/*Error`、错误码/缩写），支持 `kb.rag.keyword-extraction-mode=llm` 的 JSON 数组抽取并在失败时回退启发式。pg_trgm 关键词分支主要面向专有名词、类名、代码符号和报错码，不宣称通用中文全文检索效果。
-3. **混合召回**：在同一个只读事务中先 `set_config('hnsw.ef_search', ..., true)`、`hnsw.iterative_scan = relaxed_order`（仅 pgvector ≥ 0.8.0 时设置，旧版本降级并警告）、`pg_trgm.similarity_threshold`；向量召回与关键词召回各取 Top 20，经 RRF（k=60）后取 Top 15。关键词为空时自动走纯向量 SQL，避免无意义 trigram 判断。检索只返回 `parse_status=2` 且未删除文档的子切片。
+3. **混合召回**：在同一个只读事务中先 `set_config('hnsw.ef_search', ..., true)`、`hnsw.iterative_scan = relaxed_order`（仅 pgvector ≥ 0.8.0 时设置，旧版本降级并警告）、`pg_trgm.word_similarity_threshold`；向量召回与多关键词 `pg_trgm` `word_similarity` 召回（`c.content %> kw` 走部分 GIN 索引，按命中词总相似度排序、`kw_score` 取最佳命中词相似度）各取 Top 20，经 RRF（k=60）后取 Top 15。关键词为空时自动走纯向量 SQL，避免无意义 trigram 判断。检索只返回 `parse_status=2` 且未删除文档的子切片。
 4. **Rerank**：`kb.rag.retrieval-mode=hybrid-rerank` 且 `kb.rag.rerank.url` 非空时调用 OpenAI/Cohere/Jina/BGE 风格 JSON 重排接口（`{model, query, documents, top_n}` → `results[].index/relevance_score`）；未配置则保持 RRF 顺序并记录 `rerankApplied=false`，请求失败/超时保留 RRF 顺序，不伪造精排结果。
 5. **父子去重与预算**：按 `parent_chunk_id` 去重，父切片最多 4 个；Prompt 使用父切片全文，引用卡片保留命中子切片摘录、父切片定位、`headingPath` 与各阶段分数。系统先按 `prompt-token-budget` 扣除系统提示/问题/历史估算后，在 `context-token-budget` 内截断父切片上下文。
 6. **证据判断与拒答**：`kb.rag.evidence.mode` 支持 `vector`、`hybrid`、`rrf`、`rerank`、`none`。`rerank` 模式在未实际生效时回退到 `hybrid`。**默认 `hybrid` 是无 Rerank 时的拒答回退策略：向量分达到 `vector-threshold` 或关键词分支命中且 `kwScore ≥ keyword-threshold`，两个分数各用各的阈值，不做任何分数相加/混合**；启用真实 Rerank 后可将模式设为 `rerank` 以使用 `rerank-threshold`。所有阈值均为待评测参数（本机初值见 `application.yml`，不代表通用结论）。拒答时不调用回答模型，直接以固定拒答文案流式返回。
@@ -256,7 +256,7 @@ node eval/run.mjs --mode hybrid-rerank --full   # 需先启动本机或远端 Re
 
 * 极简 JWT（HS256，JJWT 0.12.6）+ BCrypt；`JwtAuthFilter` 仅放行注册/登录；`/actuator/health` 在 `/api/*` 过滤器之外。仓库不再内置固定 JWT 密钥：未设置 `KB_JWT_SECRET` 时进程内生成随机 48 字节临时密钥（重启后旧 token 失效，适合本地开发）；生产必须设置 ≥32 字节随机值以保持 token 跨重启有效并避免可预测密钥。
 * 统一 `OwnershipService` 校验知识库、文档、会话归属；`chat_session.kb_ids` 中每个知识库都验证属于当前用户且向量空间与当前配置一致；禁止仅依赖前端参数。跨用户访问返回 404。
-* 文件存储路径由服务端生成并校验必须位于存储根目录之内；上传只接受 Markdown/TXT UTF-8 文本。
+* 文件存储路径由服务端生成并校验必须位于存储根目录之内；上传支持 Markdown/TXT UTF-8 文本、文本型 PDF 与 Word (`.docx`)，并对魔数头、ZIP 结构与 Zip Bomb 上限做前置校验。
 
 ## API 概览
 
@@ -296,10 +296,10 @@ node eval/run.mjs --mode hybrid-rerank --full   # 需先启动本机或远端 Re
 | `KB_CHAT_REASONING_EFFORT` | `none` | Qwen/Ollama 关闭思考模式；不兼容的服务商请置空 |
 | `KB_RETRIEVAL_MODE` | `hybrid` | `vector` / `hybrid` / `hybrid-rerank` |
 | `KB_REWRITE_ENABLED` / `KB_KEYWORD_EXTRACTION_ENABLED` / `KB_KEYWORD_EXTRACTION_MODE` | `true` / `true` / `heuristic` | 改写与关键词开关；关键词模式支持 `llm` |
-| `KB_PG_TRGM_THRESHOLD` | `0.01` | `pg_trgm.similarity_threshold` 的本地初值，待评测 |
+| `KB_PG_TRGM_THRESHOLD` | `0.30` | `pg_trgm.word_similarity_threshold` 的本地初值，待评测 |
 | `KB_VECTOR_MIN_SCORE` | `0.0` | 向量粗筛下限（0 表示不启用粗筛） |
 | `KB_EVIDENCE_MODE` | `hybrid` | `vector` / `hybrid` / `rrf` / `rerank` / `none`；阈值见下一行 |
-| `KB_EVIDENCE_VECTOR_THRESHOLD` / `KB_EVIDENCE_KEYWORD_THRESHOLD` / `KB_EVIDENCE_RRF_THRESHOLD` / `KB_EVIDENCE_RERANK_THRESHOLD` | `0.50` / `0.02` / `0.015` / `0.30` | 全部为待评测初值，换模型/数据必须重评 |
+| `KB_EVIDENCE_VECTOR_THRESHOLD` / `KB_EVIDENCE_KEYWORD_THRESHOLD` / `KB_EVIDENCE_RRF_THRESHOLD` / `KB_EVIDENCE_RERANK_THRESHOLD` | `0.50` / `0.50` / `0.015` / `0.30` | 全部为待评测初值，换模型/数据必须重评 |
 | `KB_RERANK_URL` / `KB_RERANK_API_KEY` / `KB_RERANK_MODEL` | 空 | 配置后配合 `KB_RETRIEVAL_MODE=hybrid-rerank` 启用 Rerank；本机服务用 `http://127.0.0.1:9997/v1/rerank`、API Key 留空 |
 | `KB_EVAL_ENABLED` | `false` | 启用 `/api/eval/retrieve` 评测接口 |
 | `POSTGRES_PASSWORD` / `REDIS_PASSWORD` | `aifrag` / `aifrag` | 仅 Compose 使用；后端对应 `DB_PASSWORD` / `REDIS_PASSWORD` |
@@ -480,7 +480,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\restore.ps1 `
 
 ## 已知限制与可后置扩展
 
-* 当前仅支持 UTF-8 的 Markdown/TXT 上传；PDF/Word 解析未实现（对应接口会返回不支持的扩展名错误），可按方案后置接入 Apache Tika 或独立 Python 解析侧车。
+* 文档解析已支持 UTF-8 的 Markdown/TXT、文本型 PDF（Apache PDFBox，按页生成 `第 N 页` 路径，默认上限 500 页 `KB_MAX_PDF_PAGES`，加密或纯图片扫描件会明确报错）与 Word `.docx`（Apache POI，保留 Word 标题层级与表格内容）；纯图片扫描件 PDF OCR 与旧版二进制 `.doc` 仍可后置扩展。
 * 未实现超长对话异步摘要（`chat_session.summary` 字段保留）、MinIO/OSS 存储切换、多实例分布式调度锁与复杂限流；文档任务状态抢占依赖单库条件更新，适合个人/单实例场景。
 * 无真实 Tokenizer，`TokenEstimator` 是近似口径（CJK 1/字、非 CJK 约 4 字符/token）；接入真实 tokenizer 后预算会更准确。
 * 本机真实 Reranker（FastEmbed ONNX `BAAI/bge-reranker-v2-m3-int8`）已接入并完成 60 题三组对照：`rerankApplied=true`，但在这批合成样本上 Recall@5/拒答/引用指标未提升、延迟增加约 1s；是否在真实知识库启用 Rerank 应基于真实数据重评。远端服务可按同一协议配置。

@@ -30,10 +30,19 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
+
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDPage;
+import org.apache.pdfbox.pdmodel.PDPageContentStream;
+import org.apache.pdfbox.pdmodel.font.PDType1Font;
+import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
+import org.apache.poi.xwpf.usermodel.XWPFDocument;
+import org.apache.poi.xwpf.usermodel.XWPFParagraph;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -258,6 +267,79 @@ class RagFlowIT {
         } finally {
             cleanup(userId, kbId, docId == null ? List.of() : List.of(docId),
                     storagePath == null ? List.of() : List.of(storagePath), null, null);
+        }
+    }
+
+    @Test
+    void uploadParseAndRetrievePdfAndDocxDocuments() throws Exception {
+        Long userId = register("it_richfmt");
+        Long kbId = null;
+        java.util.ArrayList<Long> docIds = new java.util.ArrayList<>();
+        java.util.ArrayList<String> paths = new java.util.ArrayList<>();
+        try {
+            KbDtos.KbView kb = kbService.create(userId, new KbDtos.CreateRequest("富文档IT " + suffix(), "PDF/DOCX"));
+            kbId = kb.id();
+
+            byte[] pdfBytes;
+            try (PDDocument pdf = new PDDocument(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+                PDPage page = new PDPage();
+                pdf.addPage(page);
+                try (PDPageContentStream stream = new PDPageContentStream(pdf, page)) {
+                    stream.beginText();
+                    stream.setFont(new PDType1Font(Standard14Fonts.FontName.HELVETICA), 12);
+                    stream.newLineAtOffset(50, 700);
+                    stream.showText("ERR_PDF_IT_9001 indicates upstream gateway timeout after 30s.");
+                    stream.endText();
+                }
+                pdf.save(out);
+                pdfBytes = out.toByteArray();
+            }
+
+            byte[] docxBytes;
+            try (XWPFDocument docx = new XWPFDocument(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+                XWPFParagraph heading = docx.createParagraph();
+                heading.setStyle("Heading1");
+                heading.createRun().setText("运维手册");
+                XWPFParagraph para = docx.createParagraph();
+                para.createRun().setText("ERR_DOCX_IT_9002 表示向量索引需要重建并重新解析知识库文档。");
+                docx.write(out);
+                docxBytes = out.toByteArray();
+            }
+
+            DocumentDtos.UploadView pdfUpload = documentService.upload(userId, kbId,
+                    new MockMultipartFile("file", "ops.pdf", "application/pdf", pdfBytes), false);
+            DocumentDtos.UploadView docxUpload = documentService.upload(userId, kbId,
+                    new MockMultipartFile("file", "manual.docx",
+                            "application/vnd.openxmlformats-officedocument.wordprocessingml.document", docxBytes), false);
+            docIds.add(pdfUpload.document().id());
+            docIds.add(docxUpload.document().id());
+
+            DocumentDtos.DocumentView pdfDone = waitForTerminal(userId, kbId, pdfUpload.document().id());
+            DocumentDtos.DocumentView docxDone = waitForTerminal(userId, kbId, docxUpload.document().id());
+            assertThat(pdfDone.parseStatus()).as("pdf error: %s", pdfDone.errorMsg()).isEqualTo(2);
+            assertThat(docxDone.parseStatus()).as("docx error: %s", docxDone.errorMsg()).isEqualTo(2);
+            paths.add(documentMapper.selectById(pdfDone.id()).getStoragePath());
+            paths.add(documentMapper.selectById(docxDone.id()).getStoragePath());
+
+            RetrievalOutcome pdfHit = ragService.retrieve(userId, "ERR_PDF_IT_9001 是什么？",
+                    List.of(), new Long[]{kbId}, "hybrid");
+            assertThat(pdfHit.isRefused()).isFalse();
+            assertThat(pdfHit.getCitations()).anySatisfy(c -> {
+                assertThat(c.getDocName()).isEqualTo("ops.pdf");
+                assertThat(c.getHeadingPath()).containsExactly("第 1 页");
+                assertThat(c.getExcerpt()).contains("ERR_PDF_IT_9001");
+            });
+
+            RetrievalOutcome docxHit = ragService.retrieve(userId, "ERR_DOCX_IT_9002 怎么处理？",
+                    List.of(), new Long[]{kbId}, "hybrid");
+            assertThat(docxHit.isRefused()).isFalse();
+            assertThat(docxHit.getCitations()).anySatisfy(c -> {
+                assertThat(c.getDocName()).isEqualTo("manual.docx");
+                assertThat(c.getHeadingPath()).containsExactly("运维手册");
+                assertThat(c.getExcerpt()).contains("ERR_DOCX_IT_9002");
+            });
+        } finally {
+            cleanup(userId, kbId, docIds, paths, null, null);
         }
     }
 }

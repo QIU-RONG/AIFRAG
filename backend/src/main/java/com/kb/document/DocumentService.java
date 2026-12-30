@@ -20,7 +20,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.file.Files;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Objects;
@@ -79,7 +78,7 @@ public class DocumentService {
             throw new IllegalStateException("读取上传文件失败", e);
         }
         try {
-            fileValidator.validateTextContent(Files.readAllBytes(temp.path()));
+            fileValidator.validateContent(ext, temp.path());
         } catch (IOException e) {
             storage.deleteQuietly(temp.path());
             throw new IllegalStateException("读取临时文件失败", e);

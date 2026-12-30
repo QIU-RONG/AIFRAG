@@ -31,6 +31,10 @@ public class DocumentChunker {
     }
 
     public List<ParentDraft> chunk(String fileExt, String text) {
+        return chunkSections(parseToSections(fileExt, text));
+    }
+
+    public List<Section> parseToSections(String fileExt, String text) {
         if (text == null || text.isBlank()) {
             return List.of();
         }
@@ -39,8 +43,14 @@ public class DocumentChunker {
             normalized = normalized.substring(1);
         }
         boolean markdown = fileExt != null && (fileExt.equalsIgnoreCase("md") || fileExt.equalsIgnoreCase("markdown"));
-        List<Section> sections = markdown ? parseMarkdown(normalized)
+        return markdown ? parseMarkdown(normalized)
                 : List.of(new Section(List.of(), normalized.trim()));
+    }
+
+    public List<ParentDraft> chunkSections(List<Section> sections) {
+        if (sections == null || sections.isEmpty()) {
+            return List.of();
+        }
 
         KbProperties.Document.Chunk chunkCfg = props.getDocument().getChunk();
         int parentTarget = Math.max(100, chunkCfg.getParentTargetTokens());
@@ -348,7 +358,7 @@ public class DocumentChunker {
     private record Heading(int level, String title) {
     }
 
-    private record Section(List<String> headingPath, String body) {
+    public record Section(List<String> headingPath, String body) {
     }
 
     public record ParentDraft(List<String> headingPath, String content, int tokenCount, List<ChildDraft> children) {

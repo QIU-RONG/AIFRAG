@@ -25,7 +25,7 @@ public interface KbDocumentChunkMapper extends BaseMapper<KbDocumentChunk> {
 
     List<ChunkCandidate> hybridSearch(@Param("queryVector") String queryVector,
                                       @Param("kbIds") Long[] kbIds,
-                                      @Param("keywordText") String keywordText,
+                                      @Param("keywords") List<String> keywords,
                                       @Param("vecMinScore") double vecMinScore,
                                       @Param("vectorTopK") int vectorTopK,
                                       @Param("keywordTopK") int keywordTopK,

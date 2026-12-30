@@ -101,6 +101,7 @@ kb:
     worker-queue-capacity: 50
     worker-timeout-seconds: 600
     pending-resubmit-delay-seconds: 10
+    max-pdf-pages: ${KB_MAX_PDF_PAGES:500}
     embedding:
       batch-size: 32
       max-batch-tokens: 6000
@@ -123,8 +124,8 @@ kb:
     keyword-top-k: 20
     fusion-top-k: 15
     hnsw-ef-search: 100
-    # Untuned placeholders. Tune with eval/dataset.jsonl (see README).
-    pg-trgm-threshold: ${KB_PG_TRGM_THRESHOLD:0.01}
+    # pg_trgm.word_similarity_threshold; untuned placeholder, tune with eval/dataset.jsonl.
+    pg-trgm-threshold: ${KB_PG_TRGM_THRESHOLD:0.30}
     vector-min-score: ${KB_VECTOR_MIN_SCORE:0.0}
     rerank:
       url: ${KB_RERANK_URL:}
@@ -136,7 +137,7 @@ kb:
       # vector | hybrid (vector OR keyword, separate thresholds) | rrf | rerank | none
       mode: ${KB_EVIDENCE_MODE:hybrid}
       vector-threshold: ${KB_EVIDENCE_VECTOR_THRESHOLD:0.50}
-      keyword-threshold: ${KB_EVIDENCE_KEYWORD_THRESHOLD:0.02}
+      keyword-threshold: ${KB_EVIDENCE_KEYWORD_THRESHOLD:0.50}
       rrf-threshold: ${KB_EVIDENCE_RRF_THRESHOLD:0.015}
       rerank-threshold: ${KB_EVIDENCE_RERANK_THRESHOLD:0.30}
     max-parents: 4

@@ -35,11 +35,11 @@ class EvidenceJudgeTest {
         assertThat(judge.isSufficient(List.of(weakVector), "hybrid", cfg)).isFalse();
         assertThat(judge.isSufficient(List.of(weakVector), "rrf", cfg)).isTrue();
 
-        ChunkCandidate keywordOnly = candidate(0.10, 0.30, 1, 0.032, null);
+        ChunkCandidate keywordOnly = candidate(0.10, 0.75, 1, 0.032, null);
         assertThat(judge.isSufficient(List.of(keywordOnly), "vector", cfg)).isFalse();
         assertThat(judge.isSufficient(List.of(keywordOnly), "hybrid", cfg)).isTrue();
 
-        ChunkCandidate noisyKeyword = candidate(0.10, 0.001, 1, 0.032, null);
+        ChunkCandidate noisyKeyword = candidate(0.10, 0.25, 1, 0.032, null);
         assertThat(judge.isSufficient(List.of(noisyKeyword), "hybrid", cfg)).isFalse();
     }
 

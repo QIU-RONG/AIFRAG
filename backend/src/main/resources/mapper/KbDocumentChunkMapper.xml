@@ -99,7 +99,7 @@
         LIMIT #{fusionTopK}
     </select>
 
-    <!-- Hybrid recall: pgvector + pg_trgm, fused with Reciprocal Rank Fusion (k=60). -->
+    <!-- Hybrid recall: pgvector + multi-keyword pg_trgm word_similarity, fused with RRF (k=60). -->
     <select id="hybridSearch" resultMap="candidateMap">
         WITH vector_recall AS (
             SELECT
@@ -122,7 +122,7 @@
             ORDER BY c.embedding &lt;=&gt; CAST(#{queryVector} AS vector), c.id
             LIMIT #{vectorTopK}
         ),
-        keyword_recall AS (
+        keyword_matched AS (
             SELECT
                 c.id AS chunk_id,
                 c.kb_id,
@@ -130,16 +130,40 @@
                 c.parent_chunk_id,
                 c.content,
                 c.metadata,
-                similarity(c.content, #{keywordText}) AS kw_score,
-                ROW_NUMBER() OVER (
-                    ORDER BY similarity(c.content, #{keywordText}) DESC, c.id
-                ) AS kw_rank
+                GREATEST(
+                    <foreach collection="keywords" item="kw" separator=", ">
+                        CASE WHEN c.content %&gt; #{kw} THEN word_similarity(#{kw}, c.content)::double precision ELSE 0.0::double precision END
+                    </foreach>
+                ) AS kw_score,
+                (
+                    <foreach collection="keywords" item="kw" separator=" + ">
+                        CASE WHEN c.content %&gt; #{kw} THEN word_similarity(#{kw}, c.content)::double precision ELSE 0.0::double precision END
+                    </foreach>
+                ) AS kw_total_score
             FROM kb_document_chunk c
             JOIN kb_document d ON d.id = c.doc_id AND d.deleted = 0 AND d.parse_status = 2
             WHERE c.kb_id = ANY(#{kbIds, jdbcType=ARRAY, typeHandler=com.kb.persistence.typehandler.LongArrayTypeHandler})
               AND c.chunk_type = 1
-              AND c.content % #{keywordText}
-            ORDER BY similarity(c.content, #{keywordText}) DESC, c.id
+              AND (
+                <foreach collection="keywords" item="kw" separator=" OR ">
+                    c.content %&gt; #{kw}
+                </foreach>
+              )
+        ),
+        keyword_recall AS (
+            SELECT
+                chunk_id,
+                kb_id,
+                doc_id,
+                parent_chunk_id,
+                content,
+                metadata,
+                kw_score,
+                ROW_NUMBER() OVER (
+                    ORDER BY kw_total_score DESC, kw_score DESC, chunk_id
+                ) AS kw_rank
+            FROM keyword_matched
+            ORDER BY kw_total_score DESC, kw_score DESC, chunk_id
             LIMIT #{keywordTopK}
         )
         SELECT

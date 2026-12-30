@@ -302,8 +302,11 @@ public class ChatStreamService {
                 return;
             }
             try {
-                synchronized (handle.sendLock) {
+                handle.sendLock.lock();
+                try {
                     handle.emitter.send(SseEmitter.event().comment("ping"));
+                } finally {
+                    handle.sendLock.unlock();
                 }
             } catch (Exception e) {
                 finalizeStream(handle, "cancelled", "心跳发送失败，客户端连接已断开", e);
@@ -411,8 +414,11 @@ public class ChatStreamService {
     private void sendRawEvent(ChatStreamHandle handle, String name, Object payload) {
         try {
             String json = objectMapper.writeValueAsString(payload);
-            synchronized (handle.sendLock) {
+            handle.sendLock.lock();
+            try {
                 handle.emitter.send(SseEmitter.event().name(name).data(json, MediaType.TEXT_PLAIN));
+            } finally {
+                handle.sendLock.unlock();
             }
         } catch (IOException | IllegalStateException e) {
             // The connection is gone. Treat as cancel if not already finalized.

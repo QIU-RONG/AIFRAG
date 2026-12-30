@@ -42,6 +42,7 @@ public class DocumentProcessingService {
     private final KbDocumentMapper documentMapper;
     private final KbDocumentChunkMapper chunkMapper;
     private final KbSpaceMapper kbSpaceMapper;
+    private final DocumentTextExtractor textExtractor;
     private final DocumentChunker chunker;
     private final FileStorageService fileStorageService;
     private final EmbeddingService embeddingService;
@@ -55,13 +56,14 @@ public class DocumentProcessingService {
     });
 
     public DocumentProcessingService(KbDocumentMapper documentMapper, KbDocumentChunkMapper chunkMapper,
-                                     KbSpaceMapper kbSpaceMapper, DocumentChunker chunker,
-                                     FileStorageService fileStorageService, EmbeddingService embeddingService,
-                                     ObjectMapper objectMapper, KbProperties props,
-                                     PlatformTransactionManager transactionManager) {
+                                     KbSpaceMapper kbSpaceMapper, DocumentTextExtractor textExtractor,
+                                     DocumentChunker chunker, FileStorageService fileStorageService,
+                                     EmbeddingService embeddingService, ObjectMapper objectMapper,
+                                     KbProperties props, PlatformTransactionManager transactionManager) {
         this.documentMapper = documentMapper;
         this.chunkMapper = chunkMapper;
         this.kbSpaceMapper = kbSpaceMapper;
+        this.textExtractor = textExtractor;
         this.chunker = chunker;
         this.fileStorageService = fileStorageService;
         this.embeddingService = embeddingService;
@@ -91,8 +93,9 @@ public class DocumentProcessingService {
                     || !Objects.equals(kb.getEmbeddingDim(), ai.getEmbeddingDim())) {
                 throw new IllegalStateException("知识库向量模型与当前配置不一致，请重建该知识库的向量");
             }
-            String text = fileStorageService.readText(doc.getStoragePath());
-            List<DocumentChunker.ParentDraft> parents = chunker.chunk(doc.getFileExt(), text);
+            List<DocumentChunker.Section> sections = textExtractor.extract(
+                    doc.getFileExt(), fileStorageService.resolve(doc.getStoragePath()));
+            List<DocumentChunker.ParentDraft> parents = chunker.chunkSections(sections);
             if (parents.isEmpty()) {
                 throw new IllegalStateException("文档没有可索引的文本内容");
             }
