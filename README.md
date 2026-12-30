@@ -299,7 +299,7 @@ node scripts/e2e-smoke.mjs --base http://127.0.0.1:8080
 
 ### 评测口径
 
-`eval/run.mjs` 每次运行创建全新评测用户与知识库，上传 `eval/fixtures` 的 9 篇文档（共 48 个切片），对 `dataset.jsonl` 的 60 题（52 可答，其中 11 题关键词型；8 题无关）执行：
+`eval/run.mjs` 每次运行创建全新评测用户与知识库，上传 `eval/fixtures` 的 9 篇文档（共 62 个切片；2026-12-27 基线为 48 个切片），对 `dataset.jsonl` 的 60 题（52 可答，其中 11 题关键词型；8 题无关）执行：
 
 * **Recall@5**：期望事实标记是否出现在 `/api/eval/retrieve` 返回的前 5 个原始子切片候选中。这衡量检索层召回，不受最终 Prompt/父切片去重影响。
 * **拒答正确率**：`--full` 时，统计无关题被拒答、可答题未误拒的比例；同时列出误拒/误答题号。
@@ -320,20 +320,21 @@ node eval/run.mjs --mode hybrid-rerank --full
 
 报告写入 `eval/reports/<mode>-<full|retrieval>-<timestamp>.json/.md`，含逐题 top5 分数、关键词抽取、改写语句、引用、答案和时延。
 
-### 实际验收记录（本次开发机，2026-12-27）
+### 实际验收记录（本次开发机，2026-12-27/28）
 
 > 以下为本机 60 题内部小样本结果，只支持项目内对照，不宣称普遍结论；模型为 `qwen3.5:9b`（`reasoning_effort=none`）+ `bge-m3`（1024 维，Ollama），温度 0.2。`--full` 每题使用独立新会话并先热身。
 
 | 对照 | Recall@5 | 拒答正确率 | 引用标记命中 | TTFT P50/P95 (ms) | 总时延 P50/P95 (ms) | Rerank |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 纯向量（full） | 51/52 | 60/60 | 50/52 | 1882 / 2722 | 3205 / 5856 | 未应用 |
-| 向量 + 关键词 + RRF（full） | 51/52 | 60/60 | 50/52 | 1678 / 1974 | 2665 / 3860 | 未应用 |
+| 纯向量（full，细化标题后） | 52/52 | 60/60 | 51/52 | 1789 / 2127 | 3425 / 6122 | 未应用 |
+| 向量 + 关键词 + RRF（full，细化标题后） | 52/52 | 60/60 | 51/52 | 2406 / 3301 | 6120 / 11607 | 未应用 |
 | 混合 + Rerank | 未运行 | 未运行 | 未运行 | — | — | 未配置真实 Reranker |
 
-* 检索-only 对照（`/api/eval/retrieve`，同一 60 题、9 文档/48 切片）：vector 与 hybrid 的 Recall@5 均为 51/52 = 98.1%；两者都漏检 **Q52**（“重新解析文档使用哪个接口？”，期望事实标记 F47，位于 `troubleshooting.md`）。hybrid 下 25 个问题抽出了关键词（如 `KB_JWT_SECRET`、`KB_EVAL_ENABLED`、`KB_RETRIEVAL_MODE`、`ERR_*`、`ParentDeduplicator` 等），但 `keywordOnlyMarkerHits=0`：本小样本上仍未观察到 pg_trgm 关键词分支带来的额外 top5 召回或排序增益。如实记录，不据此宣称关键词分支普遍有用或无用。
-* 失败样本 Q52 的原因排查方向：`troubleshooting.md` 的“SSE 与消息”小节把多条事实放在同一父子切片内，问题中的“重新解析”与该片段的向量/关键词匹配都较弱，且问题本身不含可抽取的代码型关键词。下一步可通过更细粒度标题/章节切分、扩充评测集或调整改写/关键词策略验证是否能修复；当前评测结果保留真实 miss，不修改期望值掩盖。
+* 基线（60 题、9 文档/48 切片，commit `d66357c`）：vector 与 hybrid 的 Recall@5 均为 51/52 = 98.1%，都漏检 **Q52**（“重新解析文档使用哪个接口？”，期望事实标记 F47）；引用标记命中 50/52。诊断发现 `troubleshooting.md` 的“SSE 与消息”小节把 4 条事实塞在同一父子切片内，目标切片相似度未进前 5，问题也不含可抽取的代码型关键词。
+* 修复与复测（2026-12-28）：只把 `troubleshooting.md` 的事实拆成更细粒度的三级标题小节（问题、期望标记、检索和答流代码均未改），切片从 48 增至 62；Q52 生效为向量第 1 名（约 0.756 相似度），vector 与 hybrid 的 Recall@5 均为 52/52，引用标记命中 51/52，拒答仍为 60/60。说明**更清晰的文档标题结构本身会显著影响检索质量**；这不是算法改动，基线结果保留在 git 历史与旧报告中，不掩盖。
+* 关键词分支：hybrid 下 25 个问题抽出了关键词（如 `KB_JWT_SECRET`、`KB_EVAL_ENABLED`、`KB_RETRIEVAL_MODE`、`ERR_*`、`ParentDeduplicator` 等），但修复前后 `keywordOnlyMarkerHits` 都是 0：本小样本上仍未观察到 pg_trgm 关键词分支带来的额外 top5 召回或排序增益。如实记录，不据此宣称关键词分支普遍有用或无用。
 * 延迟波动说明：本机 Ollama 模型加载/换入存在明显抖动，更早的重复运行曾出现 TTFT P95 约 30.8s（单题 Q13 达约 96s），而缓存稳定后的最终两次运行如上表（每题独立新会话、单轮问题，不做问题改写；TTFT 从服务端开始生成计时）。请以报告文件与你的硬件/缓存状态为准，不把 P50/P95 当作跨机器结论。
-* 实际报告：`eval/reports/vector-full-2026-12-27T13-17-40-771Z.json`、`eval/reports/hybrid-full-2026-12-27T13-20-37-116Z.json`、`eval/reports/vector-retrieval-2026-12-27T13-21-21-494Z.json`、`eval/reports/hybrid-retrieval-2026-12-27T13-21-05-131Z.json`（各有同名 `.md` 摘要）。
+* 实际报告（修复后）：`eval/reports/vector-full-2026-12-28T04-52-54-283Z.json`、`eval/reports/hybrid-full-2026-12-28T04-59-49-428Z.json`（各有同名 `.md` 摘要）；修复前 60 题基线报告见 commit `d66357c`。
 * 端到端：`node scripts/e2e-smoke.mjs` → `E2E SMOKE PASSED`（MD5 秒传、跨用户 404、首事件 `citations`、回答含知识事实、历史落库、多轮改写、`AbortController` 取消后状态 `cancelled` 且半截内容落库、取消后继续提问成功）。
 * 界面：无头 Chrome（Playwright-core 驱动本机 Chrome）实际执行通过——注册、创建知识库、上传并等待解析、问答（含 8099 事实与引用卡片）、停止生成 → 已停止、刷新后历史仍在。截图见 [docs/ui-screenshot.png](docs/ui-screenshot.png)。
 * 构建与测试：`mvn test` 36/36；`mvn verify` 36 单元 + 4 集成全部通过；`npm run build` 成功（仅有大 chunk 提示）；/actuator/health 返回 UP。
