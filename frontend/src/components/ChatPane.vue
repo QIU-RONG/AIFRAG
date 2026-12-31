@@ -15,7 +15,14 @@ const props = defineProps({
   activeCitationIndex: { type: Number, default: null },
 })
 
-const emit = defineEmits(['update:question', 'send', 'stop', 'select-citation', 'edit-session-kbs'])
+const emit = defineEmits([
+  'update:question',
+  'send',
+  'stop',
+  'select-citation',
+  'edit-session-kbs',
+  'export-markdown',
+])
 
 const messagesEl = ref(null)
 
@@ -96,7 +103,19 @@ defineExpose({ scrollToBottom })
           <span>· 点击回答中的 [n] 可定位右侧引用</span>
         </div>
       </div>
-      <div class="mode-badge">POST SSE · 引用溯源</div>
+      <div class="chat-header-actions">
+        <button
+          v-if="activeSession && messages.length"
+          type="button"
+          class="mini-btn"
+          :disabled="streaming"
+          title="将当前对话和引用来源导出为 Markdown 文件"
+          @click="emit('export-markdown')"
+        >
+          导出 MD
+        </button>
+        <div class="mode-badge">POST SSE · 引用溯源</div>
+      </div>
     </div>
 
     <div ref="messagesEl" class="messages">

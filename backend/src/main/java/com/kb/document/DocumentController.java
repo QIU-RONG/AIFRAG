@@ -53,6 +53,11 @@ public class DocumentController {
         return ApiResponse.ok(null);
     }
 
+    @GetMapping("/documents/{id}/chunks")
+    public ApiResponse<DocumentDtos.DocumentChunksView> listChunks(@PathVariable Long id) {
+        return ApiResponse.ok(documentService.listChunks(UserContext.requireUserId(), id));
+    }
+
     @GetMapping("/documents/chunks/{chunkId}")
     public ApiResponse<DocumentDtos.ChunkDetailView> chunkDetail(@PathVariable Long chunkId) {
         return ApiResponse.ok(documentService.getChunkDetail(UserContext.requireUserId(), chunkId));

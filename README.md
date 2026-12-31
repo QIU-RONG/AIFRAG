@@ -42,8 +42,8 @@
 │   ├── pom.xml
 │   └── src/main/java/com/kb
 │       ├── config/                   # KbProperties、显式 AI Bean、Web/CORS
-│       ├── common/                   # ApiResponse、ApiException、全局异常
-│       ├── security/                 # JWT、鉴权过滤器、归属权校验、AuthController
+│       ├── common/                   # ApiResponse、ApiException、全局异常、Micrometer 业务指标
+│       ├── security/                 # JWT、RequestId/安全头/限流过滤器、归属权校验、AuthController
 │       ├── document/                 # 上传校验、MD5 幂等、切片、异步处理、恢复、KB/文档接口
 │       ├── persistence/              # 实体、Mapper、TypeHandler
 │       ├── rag/                      # 改写、关键词抽取、Embedding、混合检索、Rerank、证据判断、Prompt、RagService
@@ -52,9 +52,9 @@
 │   │   ├── application.yml
 │   │   ├── application-local.yml.example
 │   │   └── mapper/                   # MyBatis XML（状态机与核心检索 SQL）
-│   └── src/test/                     # 61 个单元测试 + 7 个真实服务集成测试
+│   └── src/test/                     # 66 个单元测试 + 7 个真实服务集成测试
 │   └── Dockerfile                    # 多阶段生产镜像（非 root JRE 21）
-├── frontend/                         # Vue 3 + Vite + Element Plus 三栏界面（10 个 Vitest 单测）
+├── frontend/                         # Vue 3 + Vite + Element Plus 三栏界面（13 个 Vitest 单测）
 │   ├── Dockerfile                    # 多阶段生产镜像（Node 24 + Nginx 1.27）
 │   └── nginx.conf                    # 静态缓存 + /api SSE 禁缓冲反代 + 安全响应头
 ├── sql/init.sql                      # 扩展、表、索引、约束
@@ -155,7 +155,7 @@ KB_EMBEDDING_DIM=1024
 
 ```bash
 cd backend
-mvn test                    # 61 个单元测试，不需要外部服务
+mvn test                    # 66 个单元测试，不需要外部服务
 mvn spring-boot:run         # http://127.0.0.1:8080
 ```
 
@@ -179,11 +179,11 @@ Tomcat 的 multipart 临时/工作目录默认放在 `./data/tomcat`（`KB_TOMCA
 ```bash
 cd frontend
 npm install
-npm test                    # 10 个 Vitest 单元测试
+npm test                    # 13 个 Vitest 单元测试
 npm run dev                 # http://127.0.0.1:5173
 ```
 
-Vite 将 `/api` 代理到 `http://127.0.0.1:8080`。打开页面后注册/登录 → 新建知识库 → 多选或拖拽上传 `.md/.markdown/.txt/.pdf/.docx` → 等待文档状态变为「已完成」→ 勾选知识库 → 新建对话 → 提问。回答支持安全的 Markdown 与代码高亮渲染，点击正文 `[n]` 可定位右侧引用卡片并展开完整父切片原文与命中词高亮；输入框右侧「停止生成」触发前端 `AbortController` 并调用取消接口。
+Vite 将 `/api` 代理到 `http://127.0.0.1:8080`。打开页面后注册/登录 → 新建知识库 → 多选或拖拽上传 `.md/.markdown/.txt/.pdf/.docx` → 等待文档状态变为「已完成」（可点击「切片」检视文档父/子切片与搜索高亮）→ 勾选知识库 → 新建对话 → 提问（支持随时调整会话绑定知识库与一键导出对话为 Markdown）。回答支持安全的 Markdown 与代码高亮渲染，点击正文 `[n]` 可定位右侧引用卡片并展开完整父切片原文与命中词高亮；输入框右侧「停止生成」触发前端 `AbortController` 并调用取消接口。
 
 ### 5. 本机 Reranker（可选）
 
@@ -278,7 +278,7 @@ node eval/run.mjs --mode hybrid-rerank --full   # 需先启动本机或远端 Re
 
 * 极简 JWT（HS256，JJWT 0.12.6）+ BCrypt；`JwtAuthFilter` 仅放行注册/登录；`/actuator/health` 在 `/api/*` 过滤器之外。仓库不再内置固定 JWT 密钥：未设置 `KB_JWT_SECRET` 时进程内生成随机 48 字节临时密钥（重启后旧 token 失效，适合本地开发）；生产必须设置 ≥32 字节随机值以保持 token 跨重启有效并避免可预测密钥。
 * 统一 `OwnershipService` 校验知识库、文档、会话归属；`chat_session.kb_ids` 中每个知识库都验证属于当前用户且向量空间与当前配置一致；禁止仅依赖前端参数。跨用户访问返回 404。
-* **接口限流与安全响应头**：`SecurityHeadersFilter` 为所有 `/api/*` 响应添加 `X-Content-Type-Options: nosniff`、`X-Frame-Options: DENY`、`Referrer-Policy: no-referrer` 与 `Permissions-Policy`；`RateLimitFilter` 基于 Redis 原子 Lua 固定窗口脚本（Redis 不可用时自动降级到进程内窗口）对登录/注册（按 IP，默认 30/min）、流式问答（按用户，默认 60/min）、上传（按用户，默认 30/min）与其余接口（默认 300/min）限流并返回 `429`、`Retry-After` 与 `X-RateLimit-*`；默认不信任 `X-Forwarded-For`（防 IP 伪造，仅在反代后通过 `KB_TRUST_PROXY_HEADERS=true` 启用）。
+* **接口限流、安全响应头与可观测性**：`RequestIdFilter` 为每个 `/api/*` 请求透传或生成安全的 `X-Request-Id` 响应头并写入 SLF4J MDC 日志；`SecurityHeadersFilter` 添加 `X-Content-Type-Options: nosniff`、`X-Frame-Options: DENY`、`Referrer-Policy: no-referrer` 与 `Permissions-Policy`；`RateLimitFilter` 基于 Redis 原子 Lua 固定窗口脚本（Redis 不可用时自动降级到进程内窗口）对登录/注册（按 IP，默认 30/min）、流式问答（按用户，默认 60/min）、上传（按用户，默认 30/min）与其余接口（默认 300/min）限流并返回 `429`、`Retry-After` 与 `X-RateLimit-*`；默认不信任 `X-Forwarded-For`（防 IP 伪造，仅在反代后通过 `KB_TRUST_PROXY_HEADERS=true` 启用）。`KbMetrics` 通过 Micrometer 采集 `aifrag.rag.retrieval.*`、`aifrag.document.parse.*` 与 `aifrag.document.chunks.created` 指标，默认仅暴露 `health,info` 端点，运维可按需设置 `KB_ACTUATOR_ENDPOINTS=health,info,metrics`。
 * 文件存储路径由服务端生成并校验必须位于存储根目录之内；上传支持 Markdown/TXT UTF-8 文本、文本型 PDF 与 Word (`.docx`)，并对魔数头、ZIP 结构与 Zip Bomb 上限做前置校验。
 
 ## API 概览
@@ -294,6 +294,8 @@ node eval/run.mjs --mode hybrid-rerank --full   # 需先启动本机或远端 Re
 | GET/POST | `/api/kbs/{kbId}/documents` | 文档列表 / multipart 上传（`file`，可选 `retryFailed`） |
 | POST | `/api/documents/{id}/retry` | 失败重试 |
 | POST | `/api/documents/{id}/reparse` | 重新解析 |
+| GET | `/api/documents/{id}/chunks` | 检视文档全部父/子切片与统计（跳过向量列，校验归属权） |
+| GET | `/api/documents/chunks/{chunkId}` | 按需获取单个父/子切片原文详情（跨租户 404） |
 | DELETE | `/api/documents/{id}` | 软删文档并清理切片、向量、文件 |
 | GET/POST | `/api/chat/sessions` | 会话列表 / 新建（`title?`, `kbIds`） |
 | PATCH/DELETE | `/api/chat/sessions/{id}` | 更新 / 删除会话 |
@@ -327,6 +329,7 @@ node eval/run.mjs --mode hybrid-rerank --full   # 需先启动本机或远端 Re
 | `KB_EVAL_ENABLED` | `false` | 启用 `/api/eval/retrieve` 评测接口 |
 | `KB_RATE_LIMIT_ENABLED` / `KB_TRUST_PROXY_HEADERS` | `true` / `false` | 开关接口限流；仅在可信反向代理后开启 `KB_TRUST_PROXY_HEADERS` |
 | `KB_RATE_LIMIT_AUTH_PER_MIN` / `CHAT` / `UPLOAD` / `GENERAL` | `30` / `60` / `30` / `300` | 登录注册(IP)、流式问答(用户)、上传(用户)、通用接口每分钟限流上限 |
+| `KB_ACTUATOR_ENDPOINTS` | `health,info` | Actuator 暴露端点；需拉取 Micrometer 业务指标时可设为 `health,info,metrics` |
 | `POSTGRES_PASSWORD` / `REDIS_PASSWORD` | `aifrag` / `aifrag` | 仅 Compose 使用；后端对应 `DB_PASSWORD` / `REDIS_PASSWORD` |
 
 其余内部参数（工作线程池、队列容量、超时、切片 token 目标/上限/重叠、批大小、重试次数、Prompt/上下文预算、Rerank TopN 等）见 `application.yml` 的 `kb.document.*`、`kb.rag.*`、`kb.chat.*`。
@@ -337,11 +340,13 @@ node eval/run.mjs --mode hybrid-rerank --full   # 需先启动本机或远端 Re
 
 ```bash
 cd backend
-mvn test          # 单元测试（41 个，全部通过）
-mvn verify        # 单元 + 真实服务集成测试（6 个，全部通过；需 PostgreSQL/pgvector、Redis、Ollama 可用）
+mvn test          # 单元测试（66 个，全部通过）
+mvn verify        # 单元 + 真实服务集成测试（7 个，全部通过；需 PostgreSQL/pgvector、Redis、Ollama 可用）
+cd ../frontend
+npm test          # 前端 Vitest 单元测试（13 个，全部通过）
 ```
 
-* 单元测试覆盖：Token 估算/截断与代理对安全、Markdown/TXT 父子切片与重叠、文件校验、关键词抽取与 LLM 回退、证据判断（多策略/独立阈值）、Prompt 注入中和与预算、Embedding 批处理/维度校验/重试分类、问题改写回退、Rerank 排序与失败保持 RRF、JWT、TypeHandler JSONB/vector、文档队列拒绝后可重提/重复提交去重/看门狗中断、恢复扫描策略（启动标记中断消息、周期扫描、异常隔离）。
+* 单元测试覆盖：Token 估算/截断与代理对安全、Markdown/TXT/PDF/DOCX 解析与父子切片重叠、文件魔数与 Zip Bomb 校验、关键词抽取与 LLM 回退、证据判断（多策略/独立阈值）、关键词/问句居中摘录（`ExcerptBuilder`）、Prompt 注入中和与预算、Embedding 批处理/维度校验/重试分类、问题改写回退、Rerank 排序与失败保持 RRF、JWT、RequestId/安全头/Redis Lua 限流及本地降级、Micrometer 业务指标、TypeHandler JSONB/vector、文档切片检视与跨租户隔离、文档队列拒绝后可重提/重复提交去重/看门狗中断、恢复扫描策略；前端单测覆盖安全 Markdown 渲染与防 XSS、`[n]` 引用转换、文本高亮分段、格式工具与对话 Markdown 导出。
 * 集成测试（`InfrastructureIT`、`RagFlowIT`、`RecoveryIT`）在真实 PostgreSQL 16.2 + pgvector 0.8.7 + pg_trgm 1.6、Redis、Ollama 上通过：扩展版本/Redis/Embedding 维度连通性；向量/KW/数组 `ANY`/JSONB/父子关系映射；上传→异步入库→MD5 去重→检索→跨用户隔离→引用快照→删除后 `sourceDeleted`；超时「解析中」任务恢复与人工重试；启动时把 `generating` 聊天消息标记为 `failed`（保留已有内容）、孤儿 pending 文档与可重试失败文档被恢复扫描重新入队并完成。
 * 本次开发机上测试命令实际执行于 Maven 3.9.15 与上述本机服务，结果见下文「实际验收记录」。
 
@@ -426,24 +431,25 @@ node eval/run.mjs --mode hybrid-rerank --full
 
 * 基线（60 题、9 文档/48 切片，commit `d66357c`）：vector 与 hybrid 的 Recall@5 均为 51/52 = 98.1%，都漏检 **Q52**（“重新解析文档使用哪个接口？”，期望事实标记 F47）；引用标记命中 50/52。诊断发现 `troubleshooting.md` 的“SSE 与消息”小节把 4 条事实塞在同一父子切片内，目标切片相似度未进前 5，问题也不含可抽取的代码型关键词。
 * 修复与复测（2026-12-28）：只把 `troubleshooting.md` 的事实拆成更细粒度的三级标题小节（问题、期望标记、检索和答流代码均未改），切片从 48 增至 62；Q52 生效为向量第 1 名（约 0.756 相似度），vector 与 hybrid 的 Recall@5 均为 52/52，引用标记命中 51/52，拒答仍为 60/60。说明**更清晰的文档标题结构本身会显著影响检索质量**；这不是算法改动，基线结果保留在 git 历史与旧报告中，不掩盖。
-* 关键词分支：hybrid 下 25 个问题抽出了关键词（如 `KB_JWT_SECRET`、`KB_EVAL_ENABLED`、`KB_RETRIEVAL_MODE`、`ERR_*`、`ParentDeduplicator` 等），但修复前后 `keywordOnlyMarkerHits` 都是 0：本小样本上仍未观察到 pg_trgm 关键词分支带来的额外 top5 召回或排序增益。如实记录，不据此宣称关键词分支普遍有用或无用。
+* 关键词分支（2026-12-31 多关键词 `word_similarity` 升级复测，报告 `eval/reports/hybrid-retrieval-2026-12-31T03-02-04-129Z.{json,md}`）：将整句相似度升级为多关键词 `c.content %> kw` + `word_similarity(kw, c.content)` 后，60 题 `hybrid` 检索保持 Recall@5 `52/52 (100%)`、Top-1 `49/52 (94.2%)`、拒答准确率 `60/60 (100%)`；25 道含技术关键词的题目关键词分支 `25/25 (100%)` 命中，命中切片平均 `kwScore` 从旧版 `0.2541` 提升至 `1.0000`（8 道无关题最高 `kwScore=0`），检索延迟 P50 降至 `57 ms`。
 * Rerank 对照结论（2026-12-30）：本机真实 Reranker 已被调用（`rerankApplied=true`），但在这 60 题合成样本上 Recall@5、拒答正确率、引用标记命中与无 Rerank 的两组完全相同，TTFT/总时延反而增加约 1s。这是本次小样本的真实结果，不据此宣称 Rerank 普遍无效或无增益；真实数据上需重新评测 `KB_EVIDENCE_RERANK_THRESHOLD` 与收益。
 * 延迟波动说明：本机 Ollama 模型加载/换入存在明显抖动，更早的重复运行曾出现 TTFT P95 约 30.8s（单题 Q13 达约 96s），而缓存稳定后的最终三次运行如上表（每题独立新会话、单轮问题，不做问题改写；TTFT 从服务端开始生成计时）。请以报告文件与你的硬件/缓存状态为准，不把 P50/P95 当作跨机器结论。
-* 实际报告（修复后三组，2026-12-30）：`eval/reports/vector-full-2026-12-30T08-46-49-819Z.json`、`eval/reports/hybrid-full-2026-12-30T08-50-20-063Z.json`、`eval/reports/hybrid-rerank-full-2026-12-30T08-56-43-592Z.json`（各有同名 `.md` 摘要）；修复前 60 题基线报告见 commit `d66357c`。
+* 实际报告（修复后三组，2026-12-30，及多关键词升级检索复测，2026-12-31）：`eval/reports/vector-full-2026-12-30T08-46-49-819Z.json`、`eval/reports/hybrid-full-2026-12-30T08-50-20-063Z.json`、`eval/reports/hybrid-rerank-full-2026-12-30T08-56-43-592Z.json`、`eval/reports/hybrid-retrieval-2026-12-31T03-02-04-129Z.json`（各有同名 `.md` 摘要）；修复前 60 题基线报告见 commit `d66357c`。
 * 端到端：`node scripts/e2e-smoke.mjs` → `E2E SMOKE PASSED`（MD5 秒传、跨用户 404、首事件 `citations`、回答含知识事实、历史落库、多轮改写、`AbortController` 取消后状态 `cancelled` 且半截内容落库、取消后继续提问成功）。
 * 界面：无头 Chrome（Playwright-core 驱动本机 Chrome）实际执行通过——注册、创建知识库、上传并等待解析、问答（含 8099 事实与引用卡片）、停止生成 → 已停止、刷新后历史仍在。截图见 [docs/ui-screenshot.png](docs/ui-screenshot.png)。
 * 压力与恢复（2026-12-30）：`scripts/stress.mjs` 全部阶段通过（队列打满与恢复有后端日志证据）；`scripts/restart-recovery.mjs` 真实强制终止/重启通过，具体数据见「压力与崩溃恢复测试」及 `stress/reports/`。
-* 构建与测试：`mvn test` 41/41；`mvn verify` 41 单元 + 6 集成全部通过；`npm run build` 成功（仅有大 chunk 提示）；/actuator/health 返回 UP。
+* 构建与测试：`mvn test` 66/66；`mvn verify` 单元 + 7 集成测试；`npm --prefix frontend test` 13/13；`npm --prefix frontend run build` 通过（Element Plus 按需引入 + Vite 8 Rolldown 分包，0 大包警告）；`/actuator/health` 返回 `UP`。
 
 ## CI 与备份
 
 ### GitHub Actions
 
-`.github/workflows/ci.yml` 在 push / pull request 时运行三个 Job：
+`.github/workflows/ci.yml` 在 push / pull request 时运行四个 Job：
 
-1. `backend-unit`：JDK 21，`mvn -B test`（41 个单元测试，不依赖外部服务）。
-2. `frontend-build`：Node 24，`npm ci && npm run build`。
-3. `compose-and-integration`：执行 `docker compose config -q` 和 `docker compose up -d --wait`，真实启动 `pgvector/pgvector:pg16` 与 `redis:7-alpine`，检查 `vector` 版本 ≥ 0.8.0 和 `pg_trgm`，启动 `scripts/fake-embedding-server.mjs`（仅 CI/测试用的确定性 token-hash 1024 维 Embedding 服务，无语义理解），再运行 `mvn -B verify`（41 单元 + 6 真实数据库/Redis 集成测试）。这样 CI 不需要 Ollama，但仍验证了 Compose、建表脚本、pgvector/pg_trgm、TypeHandler、异步入库、检索与恢复链路。
+1. `backend-unit`：JDK 21，`mvn -B test`（66 个单元测试，不依赖外部服务）。
+2. `frontend-build`：Node 24，`npm ci && npm test && npm run build`（13 个 Vitest 单测 + Vite 生产构建）。
+3. `compose-and-integration`：执行 `docker compose config -q`、`docker compose --profile app config -q` 和 `docker compose up -d --wait`，真实启动 `pgvector/pgvector:pg16` 与 `redis:7-alpine`，检查 `vector` 版本 ≥ 0.8.0 和 `pg_trgm`，启动 `scripts/fake-embedding-server.mjs`（仅 CI/测试用的确定性 token-hash 1024 维 Embedding 服务，无语义理解），再运行 `mvn -B verify`（单元 + 7 个真实数据库/Redis 集成测试）。这样 CI 不需要 Ollama，但仍验证了 Compose、建表脚本、pgvector/pg_trgm、TypeHandler、异步入库、检索与恢复链路。
+4. `docker-image-build`：在 `ubuntu-latest` 实机构建 `backend/Dockerfile` 与 `frontend/Dockerfile` 生产镜像，保障全栈 Compose 部署可复现。
 
 说明：该工作流已在 GitHub Actions 远端实际运行通过。最近一次为 2026-12-30（run [52728477617](https://github.com/QIU-RONG/AIFRAG/actions/runs/52728477617)，提交 `7fc8da7`）：`backend-unit`、`frontend-build`、`compose-and-integration` 三个 Job 全部 success；其中 `compose-and-integration` 在本机之外的真实 Docker 环境完成了 `docker compose up -d --wait`、pgvector/pg_trgm 版本检查、确定性 Embedding 服务启动和 `mvn -B verify`（41 单元 + 6 集成）。此前 2026-12-27 的 run [52113394500](https://github.com/QIU-RONG/AIFRAG/actions/runs/52113394500) 也通过。集成测试在 CI 的确定性 Embedding 服务下通过（6/6），本机使用真实 Ollama 的 `mvn verify` 也通过（6/6）。E2E 冒烟、无头界面、真实模型评测和压力/崩溃恢复脚本仍需要真实运行中的后端/模型，不在 CI 第三步中。
 
@@ -506,7 +512,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\restore.ps1 `
 ## 已知限制与可后置扩展
 
 * 文档解析已支持 UTF-8 的 Markdown/TXT、文本型 PDF（Apache PDFBox，按页生成 `第 N 页` 路径，默认上限 500 页 `KB_MAX_PDF_PAGES`，加密或纯图片扫描件会明确报错）与 Word `.docx`（Apache POI，保留 Word 标题层级与表格内容）；纯图片扫描件 PDF OCR 与旧版二进制 `.doc` 仍可后置扩展。
-* 未实现超长对话异步摘要（`chat_session.summary` 字段保留）、MinIO/OSS 存储切换、多实例分布式调度锁与复杂限流；文档任务状态抢占依赖单库条件更新，适合个人/单实例场景。
+* 未实现超长对话异步摘要（`chat_session.summary` 字段保留）、MinIO/OSS 存储切换与多实例分布式任务调度锁；文档任务状态抢占依赖单库条件更新，适合个人/单实例场景（接口限流已通过 Redis 原子 Lua + 本地降级实现）。
 * 无真实 Tokenizer，`TokenEstimator` 是近似口径（CJK 1/字、非 CJK 约 4 字符/token）；接入真实 tokenizer 后预算会更准确。
 * 本机真实 Reranker（FastEmbed ONNX `BAAI/bge-reranker-v2-m3-int8`）已接入并完成 60 题三组对照：`rerankApplied=true`，但在这批合成样本上 Recall@5/拒答/引用指标未提升、延迟增加约 1s；是否在真实知识库启用 Rerank 应基于真实数据重评。远端服务可按同一协议配置。
 * `pg_trgm` 关键词分支与向量检索在小样本上未见额外召回增益（见下节）；是否保留/调参应以你的数据评测为准，默认配置保留该分支且可关闭。

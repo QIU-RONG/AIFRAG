@@ -2,6 +2,7 @@ package com.kb.config;
 
 import com.kb.security.JwtAuthFilter;
 import com.kb.security.RateLimitFilter;
+import com.kb.security.RequestIdFilter;
 import com.kb.security.SecurityHeadersFilter;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
@@ -20,11 +21,19 @@ public class WebConfig {
                 registry.addMapping("/api/**")
                         .allowedOrigins(props.getCors().getAllowedOrigins().toArray(String[]::new))
                         .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
-                        .allowedHeaders("Authorization", "Content-Type", "Accept")
-                        .exposedHeaders("Content-Type", "X-RateLimit-Limit", "X-RateLimit-Remaining", "Retry-After")
+                        .allowedHeaders("Authorization", "Content-Type", "Accept", "X-Request-Id")
+                        .exposedHeaders("Content-Type", "X-Request-Id", "X-RateLimit-Limit", "X-RateLimit-Remaining", "Retry-After")
                         .maxAge(3600);
             }
         };
+    }
+
+    @Bean
+    public FilterRegistrationBean<RequestIdFilter> requestIdFilterRegistration(RequestIdFilter filter) {
+        FilterRegistrationBean<RequestIdFilter> registration = new FilterRegistrationBean<>(filter);
+        registration.addUrlPatterns("/api/*");
+        registration.setOrder(1);
+        return registration;
     }
 
     @Bean

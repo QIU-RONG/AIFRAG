@@ -16,6 +16,8 @@ import ChatPane from './ChatPane.vue'
 import CitationsPanel from './CitationsPanel.vue'
 import CreateKbDialog from './CreateKbDialog.vue'
 import SessionKbDialog from './SessionKbDialog.vue'
+import DocChunksDialog from './DocChunksDialog.vue'
+import { buildExportFilename, downloadMarkdown, formatConversationMarkdown } from '../utils/export'
 
 const props = defineProps({ user: { type: Object, required: true } })
 const emit = defineEmits(['logout'])
@@ -43,6 +45,8 @@ const editingKb = ref(null)
 const savingKb = ref(false)
 const sessionKbDialogVisible = ref(false)
 const savingSessionKbs = ref(false)
+const chunksDialogVisible = ref(false)
+const inspectingDoc = ref(null)
 const chatPaneRef = ref(null)
 
 let abortController = null
@@ -411,6 +415,24 @@ function openSessionKbDialog() {
   sessionKbDialogVisible.value = true
 }
 
+function openDocChunks(doc) {
+  inspectingDoc.value = doc
+  chunksDialogVisible.value = true
+}
+
+function exportConversation() {
+  if (!activeSession.value || !messages.value.length) return
+  const markdown = formatConversationMarkdown({
+    session: activeSession.value,
+    kbNames: sessionKbNames.value,
+    messages: messages.value,
+    exportedAt: new Date(),
+  })
+  const filename = buildExportFilename(activeSession.value.title)
+  downloadMarkdown(filename, markdown)
+  ElMessage.success(`已导出 ${filename}`)
+}
+
 async function saveSessionKbs(kbIds) {
   if (!activeSession.value) return
   savingSessionKbs.value = true
@@ -600,6 +622,7 @@ onBeforeUnmount(() => {
       @select-kb="selectKbForDocs"
       @delete-kb="deleteKb"
       @upload-files="uploadFiles"
+      @inspect-doc="openDocChunks"
       @retry-doc="retryDoc"
       @delete-doc="deleteDoc"
       @create-session="createSession"
@@ -623,6 +646,7 @@ onBeforeUnmount(() => {
       @stop="stopGeneration"
       @select-citation="handleSelectCitation"
       @edit-session-kbs="openSessionKbDialog"
+      @export-markdown="exportConversation"
     />
 
     <CitationsPanel
@@ -648,4 +672,6 @@ onBeforeUnmount(() => {
     :selected-ids="activeSession?.kbIds || []"
     @submit="saveSessionKbs"
   />
+
+  <DocChunksDialog v-model="chunksDialogVisible" :doc="inspectingDoc" />
 </template>

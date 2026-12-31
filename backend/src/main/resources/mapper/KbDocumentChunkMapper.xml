@@ -204,6 +204,14 @@
         ORDER BY chunk_index
     </select>
 
+    <select id="selectOverviewByDocId" resultMap="chunkMap">
+        SELECT id, kb_id, doc_id, parent_chunk_id, chunk_type, chunk_index, token_count,
+               content, metadata, created_at
+        FROM kb_document_chunk
+        WHERE doc_id = #{docId}
+        ORDER BY chunk_index
+    </select>
+
     <select id="selectDetailById" resultMap="chunkMap">
         SELECT id, kb_id, doc_id, parent_chunk_id, chunk_type, chunk_index, token_count,
                content, metadata, created_at

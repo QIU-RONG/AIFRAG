@@ -23,6 +23,7 @@ const emit = defineEmits([
   'update:checkedKbIds',
   'delete-kb',
   'upload-files',
+  'inspect-doc',
   'retry-doc',
   'delete-doc',
   'create-session',
@@ -182,6 +183,13 @@ function onDrop(event) {
             </div>
             <div v-if="doc.errorMsg" class="doc-error" :title="doc.errorMsg">{{ doc.errorMsg }}</div>
             <div class="doc-actions">
+              <button
+                v-if="doc.parseStatus === 2 && doc.chunkCount > 0"
+                class="mini-btn"
+                @click="emit('inspect-doc', doc)"
+              >
+                切片
+              </button>
               <button
                 v-if="doc.parseStatus === 3 || doc.parseStatus === 0"
                 class="mini-btn"

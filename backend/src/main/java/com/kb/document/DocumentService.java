@@ -288,6 +288,44 @@ public class DocumentService {
                 chunk.getTokenCount() == null ? 0 : chunk.getTokenCount());
     }
 
+    public DocumentDtos.DocumentChunksView listChunks(Long userId, Long documentId) {
+        KbDocument doc = ownershipService.requireDocument(userId, documentId);
+        List<KbDocumentChunk> rows = chunkMapper.selectOverviewByDocId(documentId);
+        int parentCount = 0;
+        int childCount = 0;
+        int parentTokens = 0;
+        int allTokens = 0;
+        List<DocumentDtos.ChunkSummaryView> views = new ArrayList<>(rows.size());
+        for (KbDocumentChunk chunk : rows) {
+            int type = chunk.getChunkType() == null ? 0 : chunk.getChunkType();
+            int tokens = chunk.getTokenCount() == null ? 0 : chunk.getTokenCount();
+            allTokens += tokens;
+            if (type == 0) {
+                parentCount++;
+                parentTokens += tokens;
+            } else {
+                childCount++;
+            }
+            views.add(new DocumentDtos.ChunkSummaryView(
+                    chunk.getId(),
+                    chunk.getParentChunkId(),
+                    type,
+                    chunk.getChunkIndex() == null ? 0 : chunk.getChunkIndex(),
+                    extractHeadingPath(chunk.getMetadata()),
+                    chunk.getContent() == null ? "" : chunk.getContent(),
+                    tokens));
+        }
+        return new DocumentDtos.DocumentChunksView(
+                doc.getId(),
+                doc.getKbId(),
+                doc.getFileName(),
+                doc.getParseStatus() == null ? 0 : doc.getParseStatus(),
+                parentCount,
+                childCount,
+                parentCount > 0 ? parentTokens : allTokens,
+                views);
+    }
+
     private List<String> extractHeadingPath(JsonNode metadata) {
         if (metadata == null) {
             return List.of();

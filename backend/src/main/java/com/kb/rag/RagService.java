@@ -2,6 +2,7 @@ package com.kb.rag;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.kb.common.ApiException;
+import com.kb.common.KbMetrics;
 import com.kb.config.KbProperties;
 import com.kb.document.TokenEstimator;
 import com.kb.persistence.entity.KbDocument;
@@ -17,6 +18,7 @@ import com.kb.rag.model.RetrievalOutcome;
 import com.kb.security.OwnershipService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
@@ -51,6 +53,7 @@ public class RagService {
     private final OwnershipService ownershipService;
     private final TokenEstimator estimator;
     private final KbProperties props;
+    private final KbMetrics metrics;
 
     public RagService(QueryRewriter queryRewriter, KeywordExtractor keywordExtractor,
                       EmbeddingService embeddingService, HybridRetriever hybridRetriever,
@@ -58,6 +61,18 @@ public class RagService {
                       PromptBuilder promptBuilder, KbDocumentChunkMapper chunkMapper,
                       KbDocumentMapper documentMapper, OwnershipService ownershipService,
                       TokenEstimator estimator, KbProperties props) {
+        this(queryRewriter, keywordExtractor, embeddingService, hybridRetriever, rerankService,
+                evidenceJudge, promptBuilder, chunkMapper, documentMapper, ownershipService,
+                estimator, props, KbMetrics.noop());
+    }
+
+    @Autowired
+    public RagService(QueryRewriter queryRewriter, KeywordExtractor keywordExtractor,
+                      EmbeddingService embeddingService, HybridRetriever hybridRetriever,
+                      RerankService rerankService, EvidenceJudge evidenceJudge,
+                      PromptBuilder promptBuilder, KbDocumentChunkMapper chunkMapper,
+                      KbDocumentMapper documentMapper, OwnershipService ownershipService,
+                      TokenEstimator estimator, KbProperties props, KbMetrics metrics) {
         this.queryRewriter = queryRewriter;
         this.keywordExtractor = keywordExtractor;
         this.embeddingService = embeddingService;
@@ -70,6 +85,7 @@ public class RagService {
         this.ownershipService = ownershipService;
         this.estimator = estimator;
         this.props = props;
+        this.metrics = metrics == null ? KbMetrics.noop() : metrics;
     }
 
     public RetrievalOutcome retrieve(Long userId, String question, List<DialogueMessage> history,
@@ -142,7 +158,9 @@ public class RagService {
         if (!sufficient) {
             outcome.setRefused(true);
             outcome.setRefusalReason(candidates.isEmpty() ? "no_candidates" : "evidence_below_threshold");
-            outcome.setRetrievalMs(System.currentTimeMillis() - start);
+            long elapsed = System.currentTimeMillis() - start;
+            outcome.setRetrievalMs(elapsed);
+            metrics.recordRetrieval(effectiveMode, true, outcome.getRefusalReason(), elapsed);
             return outcome;
         }
 
@@ -202,7 +220,9 @@ public class RagService {
             outcome.setRefusalReason("context_budget_exceeded");
             outcome.getCitations().clear();
         }
-        outcome.setRetrievalMs(System.currentTimeMillis() - start);
+        long elapsed = System.currentTimeMillis() - start;
+        outcome.setRetrievalMs(elapsed);
+        metrics.recordRetrieval(effectiveMode, outcome.isRefused(), outcome.getRefusalReason(), elapsed);
         return outcome;
     }
 

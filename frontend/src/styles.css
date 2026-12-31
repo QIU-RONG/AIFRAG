@@ -1242,6 +1242,126 @@ button {
   background: #fdecec;
 }
 
+.chat-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.chunks-summary-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.chunks-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chunks-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.chunks-tabs {
+  display: flex;
+  gap: 6px;
+}
+
+.chunks-search {
+  width: 240px;
+  margin: 0;
+}
+
+.chunks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 58vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.chunk-card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: #fcfdff;
+}
+
+.chunk-card.is-parent {
+  border-left: 3px solid var(--accent);
+  background: #f8faff;
+}
+
+.chunk-card.is-child {
+  margin-left: 14px;
+  border-left: 3px solid #cbd5e1;
+}
+
+.chunk-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 7px;
+}
+
+.chunk-card-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chunk-index-pill {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+  border-radius: 6px;
+  padding: 1px 6px;
+}
+
+.chunk-card-path {
+  font-size: 11px;
+  color: var(--muted);
+  word-break: break-word;
+}
+
+.chunk-card-content {
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: #243047;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.chunks-dialog-state {
+  text-align: center;
+  padding: 36px 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.chunks-dialog-error {
+  text-align: center;
+  padding: 36px 12px;
+  color: var(--danger);
+  font-size: 13px;
+}
+
 @media (max-width: 1120px) {
   .app-shell {
     grid-template-columns: 270px minmax(0, 1fr) 290px;

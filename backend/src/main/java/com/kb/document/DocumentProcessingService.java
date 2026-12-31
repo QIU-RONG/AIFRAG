@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.kb.common.KbMetrics;
 import com.kb.config.KbProperties;
 import com.kb.persistence.entity.KbDocument;
 import com.kb.persistence.entity.KbDocumentChunk;
@@ -16,6 +17,7 @@ import com.kb.rag.EmbeddingService;
 import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -49,6 +51,7 @@ public class DocumentProcessingService {
     private final ObjectMapper objectMapper;
     private final KbProperties props;
     private final TransactionTemplate transactionTemplate;
+    private final KbMetrics metrics;
     private final ScheduledExecutorService heartbeatScheduler = Executors.newSingleThreadScheduledExecutor(r -> {
         Thread t = new Thread(r, "doc-task-heartbeat");
         t.setDaemon(true);
@@ -60,6 +63,17 @@ public class DocumentProcessingService {
                                      DocumentChunker chunker, FileStorageService fileStorageService,
                                      EmbeddingService embeddingService, ObjectMapper objectMapper,
                                      KbProperties props, PlatformTransactionManager transactionManager) {
+        this(documentMapper, chunkMapper, kbSpaceMapper, textExtractor, chunker, fileStorageService,
+                embeddingService, objectMapper, props, transactionManager, KbMetrics.noop());
+    }
+
+    @Autowired
+    public DocumentProcessingService(KbDocumentMapper documentMapper, KbDocumentChunkMapper chunkMapper,
+                                     KbSpaceMapper kbSpaceMapper, DocumentTextExtractor textExtractor,
+                                     DocumentChunker chunker, FileStorageService fileStorageService,
+                                     EmbeddingService embeddingService, ObjectMapper objectMapper,
+                                     KbProperties props, PlatformTransactionManager transactionManager,
+                                     KbMetrics metrics) {
         this.documentMapper = documentMapper;
         this.chunkMapper = chunkMapper;
         this.kbSpaceMapper = kbSpaceMapper;
@@ -70,6 +84,7 @@ public class DocumentProcessingService {
         this.objectMapper = objectMapper;
         this.props = props;
         this.transactionTemplate = new TransactionTemplate(transactionManager);
+        this.metrics = metrics == null ? KbMetrics.noop() : metrics;
     }
 
     public void process(Long docId) {
@@ -83,6 +98,7 @@ public class DocumentProcessingService {
             return;
         }
         ScheduledFuture<?> heartbeat = startTaskHeartbeat(docId);
+        long start = System.currentTimeMillis();
         try {
             KbSpace kb = kbSpaceMapper.selectById(doc.getKbId());
             if (kb == null) {
@@ -147,12 +163,12 @@ public class DocumentProcessingService {
             }
 
             // One transaction: replace old chunks and flip status to completed.
-            transactionTemplate.executeWithoutResult(status -> {
+            Boolean completed = transactionTemplate.execute(status -> {
                 KbDocument locked = documentMapper.selectByIdForUpdate(docId);
                 if (locked == null || (locked.getDeleted() != null && locked.getDeleted() != 0)) {
                     // Document was deleted while we were embedding; leave no orphan chunks.
                     chunkMapper.deleteByDocId(docId);
-                    return;
+                    return false;
                 }
                 if (locked.getParseStatus() == null || locked.getParseStatus() != 1) {
                     throw new IllegalStateException("文档状态已变化，终止写入");
@@ -165,8 +181,13 @@ public class DocumentProcessingService {
                 if (updated == 0) {
                     throw new IllegalStateException("文档状态已变化，回滚写入");
                 }
+                return true;
             });
+            if (Boolean.TRUE.equals(completed)) {
+                metrics.recordDocumentParse(doc.getFileExt(), true, chunks.size(), System.currentTimeMillis() - start);
+            }
         } catch (Exception e) {
+            metrics.recordDocumentParse(doc.getFileExt(), false, 0, System.currentTimeMillis() - start);
             boolean interrupted = Thread.interrupted();
             String message = (interrupted ? "解析任务被中断或超时: " : "") + rootMessage(e);
             if (message.length() > 1000) {

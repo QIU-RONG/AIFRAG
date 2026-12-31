@@ -40,4 +40,25 @@ public final class DocumentDtos {
             String content,
             int tokenCount) {
     }
+
+    public record ChunkSummaryView(
+            @JsonSerialize(using = ToStringSerializer.class) Long id,
+            @JsonSerialize(using = ToStringSerializer.class) Long parentChunkId,
+            int chunkType,
+            int chunkIndex,
+            List<String> headingPath,
+            String content,
+            int tokenCount) {
+    }
+
+    public record DocumentChunksView(
+            @JsonSerialize(using = ToStringSerializer.class) Long docId,
+            @JsonSerialize(using = ToStringSerializer.class) Long kbId,
+            String fileName,
+            int parseStatus,
+            int parentCount,
+            int childCount,
+            int totalTokens,
+            List<ChunkSummaryView> chunks) {
+    }
 }
