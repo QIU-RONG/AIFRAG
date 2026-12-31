@@ -1,6 +1,7 @@
 package com.kb.chat;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.kb.common.DistributedLockService;
 import com.kb.config.KbProperties;
 import com.kb.persistence.entity.ChatMessage;
 import com.kb.persistence.entity.ChatSession;
@@ -11,10 +12,13 @@ import com.kb.rag.LlmText;
 import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -28,6 +32,8 @@ import java.util.concurrent.Executors;
 public class ChatSummaryService {
 
     private static final Logger log = LoggerFactory.getLogger(ChatSummaryService.class);
+    private static final String SUMMARY_LOCK_PREFIX = "kb:lock:chat:summary:";
+    private static final Duration SUMMARY_LOCK_TTL = Duration.ofSeconds(120);
     private static final int MAX_OVERFLOW_INCREMENT = 12;
     private static final int MAX_OVERFLOW_INITIAL = 20;
     private static final int MAX_SINGLE_MESSAGE_CHARS = 500;
@@ -43,15 +49,24 @@ public class ChatSummaryService {
     private final ChatMessageMapper messageMapper;
     private final LlmGateway llmGateway;
     private final KbProperties props;
+    private final DistributedLockService lockService;
     private final Set<Long> inFlightSessions = ConcurrentHashMap.newKeySet();
     private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
 
     public ChatSummaryService(ChatSessionMapper sessionMapper, ChatMessageMapper messageMapper,
                               LlmGateway llmGateway, KbProperties props) {
+        this(sessionMapper, messageMapper, llmGateway, props, DistributedLockService.localOnly());
+    }
+
+    @Autowired
+    public ChatSummaryService(ChatSessionMapper sessionMapper, ChatMessageMapper messageMapper,
+                              LlmGateway llmGateway, KbProperties props,
+                              DistributedLockService lockService) {
         this.sessionMapper = sessionMapper;
         this.messageMapper = messageMapper;
         this.llmGateway = llmGateway;
         this.props = props;
+        this.lockService = lockService == null ? DistributedLockService.localOnly() : lockService;
     }
 
     @PreDestroy
@@ -88,6 +103,11 @@ public class ChatSummaryService {
      */
     boolean refreshSummarySync(Long sessionId) {
         if (sessionId == null || !props.getChat().isSummaryEnabled()) {
+            return false;
+        }
+        String lockKey = SUMMARY_LOCK_PREFIX + sessionId;
+        String lockToken = UUID.randomUUID().toString();
+        if (!lockService.tryLock(lockKey, lockToken, SUMMARY_LOCK_TTL)) {
             return false;
         }
         try {
@@ -155,6 +175,8 @@ public class ChatSummaryService {
         } catch (Exception e) {
             log.warn("Async chat summary failed for session {}: {}", sessionId, e.toString());
             return false;
+        } finally {
+            lockService.unlock(lockKey, lockToken);
         }
     }
 

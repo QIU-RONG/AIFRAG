@@ -85,6 +85,8 @@ public class KbProperties {
         private int workerTimeoutSeconds = 600;
         private int pendingResubmitDelaySeconds = 10;
         private int maxPdfPages = 500;
+        /** Set to false during multi-instance rolling restarts to avoid failing active peer streams. */
+        private boolean startupFailGeneratingMessages = true;
         private Embedding embedding = new Embedding();
         private Chunk chunk = new Chunk();
 

@@ -56,6 +56,7 @@ public class ChatStreamService {
 
     private final OwnershipService ownershipService;
     private final ChatStreamRegistry registry;
+    private final ChatCancelBus cancelBus;
     private final ChatMemoryService memoryService;
     private final ChatSummaryService summaryService;
     private final RagService ragService;
@@ -78,19 +79,20 @@ public class ChatStreamService {
                              PromptBuilder promptBuilder, ChatSessionMapper sessionMapper,
                              ChatMessageMapper messageMapper, ObjectMapper objectMapper,
                              KbProperties props, PlatformTransactionManager transactionManager) {
-        this(ownershipService, registry, memoryService, null, ragService, llmGateway,
+        this(ownershipService, registry, ChatCancelBus.noop(), memoryService, null, ragService, llmGateway,
                 promptBuilder, sessionMapper, messageMapper, objectMapper, props, transactionManager);
     }
 
     @Autowired
     public ChatStreamService(OwnershipService ownershipService, ChatStreamRegistry registry,
-                             ChatMemoryService memoryService, ChatSummaryService summaryService,
-                             RagService ragService, LlmGateway llmGateway,
+                             ChatCancelBus cancelBus, ChatMemoryService memoryService,
+                             ChatSummaryService summaryService, RagService ragService, LlmGateway llmGateway,
                              PromptBuilder promptBuilder, ChatSessionMapper sessionMapper,
                              ChatMessageMapper messageMapper, ObjectMapper objectMapper,
                              KbProperties props, PlatformTransactionManager transactionManager) {
         this.ownershipService = ownershipService;
         this.registry = registry;
+        this.cancelBus = cancelBus == null ? ChatCancelBus.noop() : cancelBus;
         this.memoryService = memoryService;
         this.summaryService = summaryService;
         this.ragService = ragService;
@@ -101,6 +103,7 @@ public class ChatStreamService {
         this.objectMapper = objectMapper;
         this.props = props;
         this.transactionTemplate = new TransactionTemplate(transactionManager);
+        this.cancelBus.registerLocalHandler(this::cancelLocal);
     }
 
     @PreDestroy
@@ -414,12 +417,38 @@ public class ChatStreamService {
         if (message == null || !message.getUserId().equals(userId)) {
             throw ApiException.notFound("消息不存在");
         }
-        ChatStreamHandle handle = registry.get(messageId);
-        if (handle != null && handle.userId.equals(userId)) {
-            finalizeStream(handle, "cancelled", "用户取消生成", null);
+        if (cancelLocal(userId, messageId)) {
+            ChatMessage latest = messageMapper.selectById(messageId);
+            return new ChatDtos.CancelView(messageId, latest == null ? message.getStatus() : latest.getStatus());
+        }
+        // Stream may be owned by a peer instance: broadcast cancel over Redis Pub/Sub
+        // and briefly poll DB so the caller observes the settled status.
+        if ("generating".equals(message.getStatus())) {
+            cancelBus.publishCancel(userId, messageId);
+            for (int i = 0; i < 12; i++) {
+                try {
+                    Thread.sleep(50);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
+                ChatMessage polled = messageMapper.selectById(messageId);
+                if (polled != null && !"generating".equals(polled.getStatus())) {
+                    return new ChatDtos.CancelView(messageId, polled.getStatus());
+                }
+            }
         }
         ChatMessage latest = messageMapper.selectById(messageId);
         return new ChatDtos.CancelView(messageId, latest == null ? message.getStatus() : latest.getStatus());
+    }
+
+    boolean cancelLocal(Long userId, Long messageId) {
+        ChatStreamHandle handle = registry.get(messageId);
+        if (handle != null && handle.userId.equals(userId)) {
+            finalizeStream(handle, "cancelled", "用户取消生成", null);
+            return true;
+        }
+        return false;
     }
 
     private void sendEvent(ChatStreamHandle handle, String name, Object payload) {

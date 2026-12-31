@@ -117,6 +117,7 @@ kb:
     worker-timeout-seconds: 600
     pending-resubmit-delay-seconds: 10
     max-pdf-pages: ${KB_MAX_PDF_PAGES:500}
+    startup-fail-generating-messages: ${KB_STARTUP_FAIL_GENERATING:true}
     embedding:
       batch-size: 32
       max-batch-tokens: 6000
