@@ -137,6 +137,10 @@ public class KbProperties {
         private long heartbeatMs = 15000;
         private int maxQuestionChars = 4000;
         private long memoryTtlHours = 24;
+        private boolean summaryEnabled = true;
+        private int summaryTriggerMessages = 14;
+        private int summaryRefreshInterval = 4;
+        private int summaryMaxChars = 600;
     }
 
     @Data

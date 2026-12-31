@@ -90,6 +90,11 @@ public class RagService {
 
     public RetrievalOutcome retrieve(Long userId, String question, List<DialogueMessage> history,
                                      Long[] kbIds, String modeOverride) {
+        return retrieve(userId, question, history, null, kbIds, modeOverride);
+    }
+
+    public RetrievalOutcome retrieve(Long userId, String question, List<DialogueMessage> history,
+                                     String sessionSummary, Long[] kbIds, String modeOverride) {
         long start = System.currentTimeMillis();
         List<KbSpace> spaces = ownershipService.requireQueryableKbs(userId,
                 kbIds == null ? List.of() : Arrays.asList(kbIds));
@@ -103,7 +108,7 @@ public class RagService {
         boolean vectorOnly = "vector".equals(requestedMode);
         boolean rerankRequested = "hybrid-rerank".equals(requestedMode);
 
-        String rewritten = queryRewriter.rewrite(question, history == null ? List.of() : history);
+        String rewritten = queryRewriter.rewrite(question, history == null ? List.of() : history, sessionSummary);
         List<String> keywords = vectorOnly ? List.of() : keywordExtractor.extract(rewritten);
 
         float[] queryVector = embeddingService.embedQuery(rewritten);

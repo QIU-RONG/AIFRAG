@@ -33,19 +33,35 @@ public class QueryRewriter {
     }
 
     public String rewrite(String question, List<DialogueMessage> history) {
-        if (!props.getRag().isRewriteEnabled() || history == null || history.isEmpty()) {
+        return rewrite(question, history, null);
+    }
+
+    public String rewrite(String question, List<DialogueMessage> history, String sessionSummary) {
+        boolean hasHistory = history != null && !history.isEmpty();
+        boolean hasSummary = sessionSummary != null && !sessionSummary.isBlank();
+        if (!props.getRag().isRewriteEnabled() || (!hasHistory && !hasSummary)) {
             return question;
         }
         try {
-            StringBuilder prompt = new StringBuilder("对话历史：\n");
-            int start = Math.max(0, history.size() - 8);
-            for (DialogueMessage message : history.subList(start, history.size())) {
-                String content = message.content() == null ? "" : message.content();
-                if (content.length() > 800) {
-                    content = content.substring(0, 800) + "…";
+            StringBuilder prompt = new StringBuilder();
+            if (hasSummary) {
+                String trimmedSummary = sessionSummary.trim();
+                if (trimmedSummary.length() > 600) {
+                    trimmedSummary = trimmedSummary.substring(0, 600) + "…";
                 }
-                prompt.append("user".equals(message.role()) ? "用户：" : "助手：")
-                        .append(content).append('\n');
+                prompt.append("早期对话摘要：\n").append(trimmedSummary).append("\n\n");
+            }
+            if (hasHistory) {
+                prompt.append("近期对话历史：\n");
+                int start = Math.max(0, history.size() - 8);
+                for (DialogueMessage message : history.subList(start, history.size())) {
+                    String content = message.content() == null ? "" : message.content();
+                    if (content.length() > 800) {
+                        content = content.substring(0, 800) + "…";
+                    }
+                    prompt.append("user".equals(message.role()) ? "用户：" : "助手：")
+                            .append(content).append('\n');
+                }
             }
             prompt.append("\n当前问题：").append(question);
             String rewritten = LlmText.stripThinkAndFences(llmGateway.complete(SYSTEM, prompt.toString()));

@@ -3,12 +3,14 @@ package com.kb.rag;
 import com.kb.config.KbProperties;
 import com.kb.rag.model.DialogueMessage;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -45,5 +47,19 @@ class QueryRewriterTest {
         QueryRewriter disabled = new QueryRewriter(second, props);
         assertThat(disabled.rewrite("原问题", List.of(new DialogueMessage("user", "历史")))).isEqualTo("原问题");
         verifyNoInteractions(second);
+    }
+
+    @Test
+    void includesSessionSummaryWhenRewritingFollowUp() {
+        when(gateway.complete(anyString(), anyString())).thenReturn("KB_JWT_SECRET 的最小长度是多少？");
+        String rewritten = rewriter.rewrite(
+                "它的最小长度是多少？",
+                List.of(),
+                "早期对话讨论了 JWT 配置项 KB_JWT_SECRET。");
+
+        assertThat(rewritten).isEqualTo("KB_JWT_SECRET 的最小长度是多少？");
+        ArgumentCaptor<String> promptCaptor = ArgumentCaptor.forClass(String.class);
+        verify(gateway).complete(anyString(), promptCaptor.capture());
+        assertThat(promptCaptor.getValue()).contains("早期对话摘要：", "KB_JWT_SECRET");
     }
 }

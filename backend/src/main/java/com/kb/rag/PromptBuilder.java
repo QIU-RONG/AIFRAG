@@ -59,14 +59,33 @@ public class PromptBuilder {
     }
 
     public List<Message> build(String question, RetrievalOutcome outcome, List<DialogueMessage> history) {
-        String userContent = renderReferences(outcome.getPassages())
+        return build(question, outcome, history, null);
+    }
+
+    public List<Message> build(String question, RetrievalOutcome outcome,
+                               List<DialogueMessage> history, String sessionSummary) {
+        String baseUserContent = renderReferences(outcome.getPassages())
                 + "\n\n<question>\n" + question + "\n</question>\n\n"
                 + "请只依据上述参考资料回答。使用资料时在句末标注 [编号]；资料不足时请明确说明没有足够依据。";
         List<Message> messages = new ArrayList<>();
         messages.add(new SystemMessage(SYSTEM_PROMPT));
 
         int budget = props.getRag().getPromptTokenBudget();
-        int used = estimator.estimate(SYSTEM_PROMPT) + estimator.estimate(userContent);
+        int used = estimator.estimate(SYSTEM_PROMPT) + estimator.estimate(baseUserContent);
+        String userContent = baseUserContent;
+        if (sessionSummary != null && !sessionSummary.isBlank()) {
+            String summaryBlock = "\n\n<conversation_summary>\n"
+                    + sanitizeReferences(sessionSummary.trim())
+                    + "\n</conversation_summary>";
+            int summaryTokens = estimator.estimate(summaryBlock);
+            if (used + summaryTokens <= budget) {
+                userContent = renderReferences(outcome.getPassages())
+                        + summaryBlock
+                        + "\n\n<question>\n" + question + "\n</question>\n\n"
+                        + "请只依据上述参考资料回答（早期对话摘要仅用于理解上下文，不可作为事实依据）。使用资料时在句末标注 [编号]；资料不足时请明确说明没有足够依据。";
+                used = estimator.estimate(SYSTEM_PROMPT) + estimator.estimate(userContent);
+            }
+        }
         List<Message> historyMessages = new ArrayList<>();
         if (history != null) {
             for (int i = history.size() - 1; i >= 0; i--) {

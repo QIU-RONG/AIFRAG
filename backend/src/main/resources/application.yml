@@ -155,6 +155,10 @@ kb:
     heartbeat-ms: 15000
     max-question-chars: 4000
     memory-ttl-hours: 24
+    summary-enabled: ${KB_CHAT_SUMMARY_ENABLED:true}
+    summary-trigger-messages: 14
+    summary-refresh-interval: 4
+    summary-max-chars: 600
   cors:
     allowed-origins:
       - http://localhost:5173

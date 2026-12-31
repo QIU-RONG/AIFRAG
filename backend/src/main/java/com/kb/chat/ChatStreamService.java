@@ -23,6 +23,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.metadata.Usage;
 import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -56,6 +57,7 @@ public class ChatStreamService {
     private final OwnershipService ownershipService;
     private final ChatStreamRegistry registry;
     private final ChatMemoryService memoryService;
+    private final ChatSummaryService summaryService;
     private final RagService ragService;
     private final LlmGateway llmGateway;
     private final PromptBuilder promptBuilder;
@@ -76,9 +78,21 @@ public class ChatStreamService {
                              PromptBuilder promptBuilder, ChatSessionMapper sessionMapper,
                              ChatMessageMapper messageMapper, ObjectMapper objectMapper,
                              KbProperties props, PlatformTransactionManager transactionManager) {
+        this(ownershipService, registry, memoryService, null, ragService, llmGateway,
+                promptBuilder, sessionMapper, messageMapper, objectMapper, props, transactionManager);
+    }
+
+    @Autowired
+    public ChatStreamService(OwnershipService ownershipService, ChatStreamRegistry registry,
+                             ChatMemoryService memoryService, ChatSummaryService summaryService,
+                             RagService ragService, LlmGateway llmGateway,
+                             PromptBuilder promptBuilder, ChatSessionMapper sessionMapper,
+                             ChatMessageMapper messageMapper, ObjectMapper objectMapper,
+                             KbProperties props, PlatformTransactionManager transactionManager) {
         this.ownershipService = ownershipService;
         this.registry = registry;
         this.memoryService = memoryService;
+        this.summaryService = summaryService;
         this.ragService = ragService;
         this.llmGateway = llmGateway;
         this.promptBuilder = promptBuilder;
@@ -186,8 +200,9 @@ public class ChatStreamService {
             if (handle.finished.get()) {
                 return;
             }
+            String sessionSummary = session.getSummary();
             RetrievalOutcome outcome = ragService.retrieve(handle.userId, handle.question, history,
-                    session.getKbIds(), modeOverride);
+                    sessionSummary, session.getKbIds(), modeOverride);
             if (handle.finished.get()) {
                 return;
             }
@@ -214,7 +229,7 @@ public class ChatStreamService {
                 return;
             }
 
-            List<Message> messages = promptBuilder.build(handle.question, outcome, history);
+            List<Message> messages = promptBuilder.build(handle.question, outcome, history, sessionSummary);
             Flux<ChatResponse> flux = llmGateway.stream(messages);
             Disposable subscription = flux.subscribe(
                     response -> onChunk(handle, response),
@@ -362,6 +377,9 @@ public class ChatStreamService {
         try {
             if ("success".equals(status) && !content.isBlank()) {
                 memoryService.append(handle.userId, handle.sessionId, "assistant", content);
+                if (summaryService != null) {
+                    summaryService.triggerIfNeeded(handle.sessionId);
+                }
             }
         } finally {
             // Release the session slot only after the database row and Redis window

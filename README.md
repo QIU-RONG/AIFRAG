@@ -11,7 +11,7 @@
 | 第 3 阶段：异步入库与基础 RAG | Markdown/TXT 上传、流式 MD5 幂等分支（完成/进行中/失败显式重试）、状态条件抢占、启动与定时恢复、失败重试上限、Markdown 结构感知父子切片、批量向量化与有限指数退避、纯向量问答与引用 |
 | 第 4 阶段：检索精度升级 | 标题路径 metadata、Hybrid 召回与 RRF、父切片去重、父切片上下文与 Prompt Token 预算、可配置 Rerank 适配器、可配置拒答策略、引用卡片与可展开定位信息 |
 | 第 5 阶段：工程收尾与评测 | 前端中断 + 后端取消感知 + 半截内容 `cancelled` 落库、全局异常、上传安全校验、60 题小样本评测集与脚本、README 与启动说明 |
-| 可后置扩展 | 扫描件 PDF OCR、旧版 `.doc`、对话摘要、对象存储、Agentic RAG 未实现（README 末尾列明）；文本型 PDF 与 Word (`.docx`) 已接入 |
+| 可后置扩展 | 扫描件 PDF OCR、旧版 `.doc`、对象存储、Agentic RAG 未实现（README 末尾列明）；文本型 PDF、Word (`.docx`) 与超长对话异步摘要已接入 |
 
 ## 技术栈与版本核验
 
@@ -52,9 +52,9 @@
 │   │   ├── application.yml
 │   │   ├── application-local.yml.example
 │   │   └── mapper/                   # MyBatis XML（状态机与核心检索 SQL）
-│   └── src/test/                     # 66 个单元测试 + 7 个真实服务集成测试
+│   └── src/test/                     # 72 个单元测试 + 7 个真实服务集成测试
 │   └── Dockerfile                    # 多阶段生产镜像（非 root JRE 21）
-├── frontend/                         # Vue 3 + Vite + Element Plus 三栏界面（13 个 Vitest 单测）
+├── frontend/                         # Vue 3 + Vite + Element Plus 三栏界面（18 个 Vitest 单测）
 │   ├── Dockerfile                    # 多阶段生产镜像（Node 24 + Nginx 1.27）
 │   └── nginx.conf                    # 静态缓存 + /api SSE 禁缓冲反代 + 安全响应头
 ├── sql/init.sql                      # 扩展、表、索引、约束
@@ -155,7 +155,7 @@ KB_EMBEDDING_DIM=1024
 
 ```bash
 cd backend
-mvn test                    # 66 个单元测试，不需要外部服务
+mvn test                    # 72 个单元测试，不需要外部服务
 mvn spring-boot:run         # http://127.0.0.1:8080
 ```
 
@@ -179,7 +179,7 @@ Tomcat 的 multipart 临时/工作目录默认放在 `./data/tomcat`（`KB_TOMCA
 ```bash
 cd frontend
 npm install
-npm test                    # 13 个 Vitest 单元测试
+npm test                    # 18 个 Vitest 单元测试（含 Vue 组件交互测试）
 npm run dev                 # http://127.0.0.1:5173
 ```
 
@@ -273,6 +273,7 @@ node eval/run.mjs --mode hybrid-rerank --full   # 需先启动本机或远端 Re
 * 每条用户/助手消息先以 `generating` 落库再开始检索；检索完成即先持久化引用快照。结束、失败、取消都通过同一个 `AtomicBoolean` 完成的幂等终结器：取消订阅 Reactor `Disposable`（关闭上游模型流）、停止心跳、移除活跃登记、写回正文/状态/引用/耗时/可用 Token 统计。客户端断开（`onError/onCompletion`）、心跳发送失败、超时与显式 `POST /api/chat/messages/{messageId}/cancel` 都收敛到该终结器；取消时半截正文保存、状态为 `cancelled`，usage 可能为空。
 * 前端 `AbortController.abort()` 后会在必要时轮询会话找到 `generating` 的助手消息并调用取消接口，随后重新拉取历史核对最终状态；停止后可继续在同一会话提问。
 * Redis 滑动窗口 key 为 `chat:window:{userId}:{sessionId}`，保存最近 `window-size` 条成功消息（JSON），带 TTL；Redis 未命中/不可用时从数据库 `status=success` 的消息回填，保证刷新页面/重启后历史不丢失。仅成功回答的助手文本追加进窗口。
+* **超长对话异步摘要**：`ChatSummaryService` 在会话成功消息数达到 `summary-trigger-messages`（默认 14，超过滑窗 `window-size=12`）时，在虚拟线程中异步压缩滑窗外的早期对话并节流刷新写入 `chat_session.summary`（同会话去重、失败静默不影响主问答）；后续查询改写与 `PromptBuilder` 会将消毒后的 `<conversation_summary>` 注入上下文（在预算内且不覆盖参考资料事实边界）。
 
 ### 安全与权限
 
@@ -327,6 +328,7 @@ node eval/run.mjs --mode hybrid-rerank --full   # 需先启动本机或远端 Re
 | `KB_EVIDENCE_VECTOR_THRESHOLD` / `KB_EVIDENCE_KEYWORD_THRESHOLD` / `KB_EVIDENCE_RRF_THRESHOLD` / `KB_EVIDENCE_RERANK_THRESHOLD` | `0.50` / `0.50` / `0.015` / `0.30` | 全部为待评测初值，换模型/数据必须重评 |
 | `KB_RERANK_URL` / `KB_RERANK_API_KEY` / `KB_RERANK_MODEL` | 空 | 配置后配合 `KB_RETRIEVAL_MODE=hybrid-rerank` 启用 Rerank；本机服务用 `http://127.0.0.1:9997/v1/rerank`、API Key 留空 |
 | `KB_EVAL_ENABLED` | `false` | 启用 `/api/eval/retrieve` 评测接口 |
+| `KB_CHAT_SUMMARY_ENABLED` | `true` | 开启超长对话异步摘要（默认超过 14 条成功消息触发，按步长刷新 `chat_session.summary`） |
 | `KB_RATE_LIMIT_ENABLED` / `KB_TRUST_PROXY_HEADERS` | `true` / `false` | 开关接口限流；仅在可信反向代理后开启 `KB_TRUST_PROXY_HEADERS` |
 | `KB_RATE_LIMIT_AUTH_PER_MIN` / `CHAT` / `UPLOAD` / `GENERAL` | `30` / `60` / `30` / `300` | 登录注册(IP)、流式问答(用户)、上传(用户)、通用接口每分钟限流上限 |
 | `KB_ACTUATOR_ENDPOINTS` | `health,info` | Actuator 暴露端点；需拉取 Micrometer 业务指标时可设为 `health,info,metrics` |
@@ -340,13 +342,13 @@ node eval/run.mjs --mode hybrid-rerank --full   # 需先启动本机或远端 Re
 
 ```bash
 cd backend
-mvn test          # 单元测试（66 个，全部通过）
+mvn test          # 单元测试（72 个，全部通过）
 mvn verify        # 单元 + 真实服务集成测试（7 个，全部通过；需 PostgreSQL/pgvector、Redis、Ollama 可用）
 cd ../frontend
-npm test          # 前端 Vitest 单元测试（13 个，全部通过）
+npm test          # 前端 Vitest 单元测试（18 个，含 Vue 组件交互测试，全部通过）
 ```
 
-* 单元测试覆盖：Token 估算/截断与代理对安全、Markdown/TXT/PDF/DOCX 解析与父子切片重叠、文件魔数与 Zip Bomb 校验、关键词抽取与 LLM 回退、证据判断（多策略/独立阈值）、关键词/问句居中摘录（`ExcerptBuilder`）、Prompt 注入中和与预算、Embedding 批处理/维度校验/重试分类、问题改写回退、Rerank 排序与失败保持 RRF、JWT、RequestId/安全头/Redis Lua 限流及本地降级、Micrometer 业务指标、TypeHandler JSONB/vector、文档切片检视与跨租户隔离、文档队列拒绝后可重提/重复提交去重/看门狗中断、恢复扫描策略；前端单测覆盖安全 Markdown 渲染与防 XSS、`[n]` 引用转换、文本高亮分段、格式工具与对话 Markdown 导出。
+* 单元测试覆盖：Token 估算/截断与代理对安全、Markdown/TXT/PDF/DOCX 解析与父子切片重叠、文件魔数与 Zip Bomb 校验、关键词抽取与 LLM 回退、证据判断（多策略/独立阈值）、关键词/问句居中摘录（`ExcerptBuilder`）、Prompt 注入中和/摘要注入与预算、Embedding 批处理/维度校验/重试分类、问题改写（含摘要）与回退、超长对话异步摘要与节流、Rerank 排序与失败保持 RRF、JWT、RequestId/安全头/Redis Lua 限流及本地降级、Micrometer 业务指标、TypeHandler JSONB/vector、文档切片检视与跨租户隔离、文档队列拒绝后可重提/重复提交去重/看门狗中断、恢复扫描策略；前端单测覆盖安全 Markdown 渲染与防 XSS、`[n]` 引用转换、文本高亮分段、格式工具、对话 Markdown 导出，以及 `ChatPane`/`CitationsPanel`/`DocChunksDialog`/`KbSidebar` Vue 组件交互测试。
 * 集成测试（`InfrastructureIT`、`RagFlowIT`、`RecoveryIT`）在真实 PostgreSQL 16.2 + pgvector 0.8.7 + pg_trgm 1.6、Redis、Ollama 上通过：扩展版本/Redis/Embedding 维度连通性；向量/KW/数组 `ANY`/JSONB/父子关系映射；上传→异步入库→MD5 去重→检索→跨用户隔离→引用快照→删除后 `sourceDeleted`；超时「解析中」任务恢复与人工重试；启动时把 `generating` 聊天消息标记为 `failed`（保留已有内容）、孤儿 pending 文档与可重试失败文档被恢复扫描重新入队并完成。
 * 本次开发机上测试命令实际执行于 Maven 3.9.15 与上述本机服务，结果见下文「实际验收记录」。
 
@@ -438,7 +440,7 @@ node eval/run.mjs --mode hybrid-rerank --full
 * 端到端：`node scripts/e2e-smoke.mjs` → `E2E SMOKE PASSED`（MD5 秒传、跨用户 404、首事件 `citations`、回答含知识事实、历史落库、多轮改写、`AbortController` 取消后状态 `cancelled` 且半截内容落库、取消后继续提问成功）。
 * 界面：无头 Chrome（Playwright-core 驱动本机 Chrome）实际执行通过——注册、创建知识库、上传并等待解析、问答（含 8099 事实与引用卡片）、停止生成 → 已停止、刷新后历史仍在。截图见 [docs/ui-screenshot.png](docs/ui-screenshot.png)。
 * 压力与恢复（2026-12-30）：`scripts/stress.mjs` 全部阶段通过（队列打满与恢复有后端日志证据）；`scripts/restart-recovery.mjs` 真实强制终止/重启通过，具体数据见「压力与崩溃恢复测试」及 `stress/reports/`。
-* 构建与测试：`mvn test` 66/66；`mvn verify` 单元 + 7 集成测试；`npm --prefix frontend test` 13/13；`npm --prefix frontend run build` 通过（Element Plus 按需引入 + Vite 8 Rolldown 分包，0 大包警告）；`/actuator/health` 返回 `UP`。
+* 构建与测试：`mvn test` 72/72；`mvn verify` 单元 + 7 集成测试；`npm --prefix frontend test` 18/18（4 个工具测试 + 4 个 Vue 组件交互测试）；`npm --prefix frontend run build` 通过（Element Plus 按需引入 + Vite 8 Rolldown 分包，0 大包警告）；`/actuator/health` 返回 `UP`。
 
 ## CI 与备份
 
@@ -446,8 +448,8 @@ node eval/run.mjs --mode hybrid-rerank --full
 
 `.github/workflows/ci.yml` 在 push / pull request 时运行四个 Job：
 
-1. `backend-unit`：JDK 21，`mvn -B test`（66 个单元测试，不依赖外部服务）。
-2. `frontend-build`：Node 24，`npm ci && npm test && npm run build`（13 个 Vitest 单测 + Vite 生产构建）。
+1. `backend-unit`：JDK 21，`mvn -B test`（72 个单元测试，不依赖外部服务）。
+2. `frontend-build`：Node 24，`npm ci && npm test && npm run build`（18 个 Vitest 单测与组件测试 + Vite 生产构建）。
 3. `compose-and-integration`：执行 `docker compose config -q`、`docker compose --profile app config -q` 和 `docker compose up -d --wait`，真实启动 `pgvector/pgvector:pg16` 与 `redis:7-alpine`，检查 `vector` 版本 ≥ 0.8.0 和 `pg_trgm`，启动 `scripts/fake-embedding-server.mjs`（仅 CI/测试用的确定性 token-hash 1024 维 Embedding 服务，无语义理解），再运行 `mvn -B verify`（单元 + 7 个真实数据库/Redis 集成测试）。这样 CI 不需要 Ollama，但仍验证了 Compose、建表脚本、pgvector/pg_trgm、TypeHandler、异步入库、检索与恢复链路。
 4. `docker-image-build`：在 `ubuntu-latest` 实机构建 `backend/Dockerfile` 与 `frontend/Dockerfile` 生产镜像，保障全栈 Compose 部署可复现。
 
@@ -512,7 +514,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\restore.ps1 `
 ## 已知限制与可后置扩展
 
 * 文档解析已支持 UTF-8 的 Markdown/TXT、文本型 PDF（Apache PDFBox，按页生成 `第 N 页` 路径，默认上限 500 页 `KB_MAX_PDF_PAGES`，加密或纯图片扫描件会明确报错）与 Word `.docx`（Apache POI，保留 Word 标题层级与表格内容）；纯图片扫描件 PDF OCR 与旧版二进制 `.doc` 仍可后置扩展。
-* 未实现超长对话异步摘要（`chat_session.summary` 字段保留）、MinIO/OSS 存储切换与多实例分布式任务调度锁；文档任务状态抢占依赖单库条件更新，适合个人/单实例场景（接口限流已通过 Redis 原子 Lua + 本地降级实现）。
+* 未实现 MinIO/OSS 存储切换与多实例分布式任务调度锁；文档任务状态抢占依赖单库条件更新，适合个人/单实例场景（接口限流已通过 Redis 原子 Lua + 本地降级实现，超长对话异步摘要已通过 `chat_session.summary` 实现）。
 * 无真实 Tokenizer，`TokenEstimator` 是近似口径（CJK 1/字、非 CJK 约 4 字符/token）；接入真实 tokenizer 后预算会更准确。
 * 本机真实 Reranker（FastEmbed ONNX `BAAI/bge-reranker-v2-m3-int8`）已接入并完成 60 题三组对照：`rerankApplied=true`，但在这批合成样本上 Recall@5/拒答/引用指标未提升、延迟增加约 1s；是否在真实知识库启用 Rerank 应基于真实数据重评。远端服务可按同一协议配置。
 * `pg_trgm` 关键词分支与向量检索在小样本上未见额外召回增益（见下节）；是否保留/调参应以你的数据评测为准，默认配置保留该分支且可关闭。

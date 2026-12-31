@@ -156,7 +156,7 @@ const filteredChunks = computed(() => {
               v-for="(seg, idx) in splitHighlightSegments(chunk.content, activeKeywords)"
               :key="idx"
             >
-              <mark v-if="seg.match" class="cite-mark">{{ seg.text }}</mark>
+              <mark v-if="seg.matched" class="cite-mark">{{ seg.text }}</mark>
               <template v-else>{{ seg.text }}</template>
             </template>
           </div>
