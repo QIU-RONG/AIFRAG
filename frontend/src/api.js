@@ -52,6 +52,7 @@ export async function apiRequest(path, { method = 'GET', body, form, auth = true
 
 export const apiGet = (path) => apiRequest(path)
 export const apiPost = (path, body) => apiRequest(path, { method: 'POST', body })
+export const apiPut = (path, body) => apiRequest(path, { method: 'PUT', body })
 export const apiPatch = (path, body) => apiRequest(path, { method: 'PATCH', body })
 export const apiDelete = (path) => apiRequest(path, { method: 'DELETE' })
 

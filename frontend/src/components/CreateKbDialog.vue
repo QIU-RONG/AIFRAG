@@ -1,13 +1,16 @@
 <script setup>
-import { reactive, watch } from 'vue'
+import { computed, reactive, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
   loading: { type: Boolean, default: false },
+  initialKb: { type: Object, default: null },
 })
 
 const emit = defineEmits(['update:modelValue', 'submit'])
+
+const isEdit = computed(() => Boolean(props.initialKb?.id))
 
 const form = reactive({
   name: '',
@@ -15,13 +18,14 @@ const form = reactive({
 })
 
 watch(
-  () => props.modelValue,
-  (visible) => {
+  () => [props.modelValue, props.initialKb],
+  ([visible, kb]) => {
     if (visible) {
-      form.name = ''
-      form.description = ''
+      form.name = kb?.name || ''
+      form.description = kb?.description || ''
     }
   },
+  { immediate: true },
 )
 
 function close() {
@@ -35,6 +39,7 @@ function submit() {
     return
   }
   emit('submit', {
+    id: props.initialKb?.id || null,
     name,
     description: form.description.trim() || undefined,
   })
@@ -44,7 +49,7 @@ function submit() {
 <template>
   <el-dialog
     :model-value="modelValue"
-    title="新建知识库"
+    :title="isEdit ? '编辑知识库' : '新建知识库'"
     width="440px"
     append-to-body
     @update:model-value="emit('update:modelValue', $event)"
@@ -64,7 +69,9 @@ function submit() {
     </el-form>
     <template #footer>
       <el-button @click="close">取消</el-button>
-      <el-button type="primary" :loading="loading" @click="submit">创建</el-button>
+      <el-button type="primary" :loading="loading" @click="submit">
+        {{ isEdit ? '保存' : '创建' }}
+      </el-button>
     </template>
   </el-dialog>
 </template>

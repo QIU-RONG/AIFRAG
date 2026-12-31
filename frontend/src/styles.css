@@ -271,6 +271,13 @@ button {
   text-overflow: ellipsis;
 }
 
+.item-actions {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  flex: none;
+}
+
 .icon-btn {
   border: none;
   background: transparent;
@@ -285,6 +292,35 @@ button {
 .icon-btn:hover {
   color: var(--danger);
   background: #fdecec;
+}
+
+.icon-btn.edit:hover {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.docs-dropzone {
+  margin-top: 10px;
+  padding: 4px;
+  border: 1.5px dashed transparent;
+  border-radius: 12px;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.docs-dropzone.is-dragover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.drop-banner {
+  margin: 6px 2px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #e1e8ff;
+  color: var(--accent-dark);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
 }
 
 .hint {

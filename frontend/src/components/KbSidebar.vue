@@ -10,6 +10,7 @@ const props = defineProps({
   checkedKbIds: { type: Array, default: () => [] },
   docs: { type: Array, default: () => [] },
   uploading: { type: Boolean, default: false },
+  uploadProgress: { type: String, default: '' },
   sessions: { type: Array, default: () => [] },
   activeSessionId: { type: [String, Number, null], default: null },
   streaming: { type: Boolean, default: false },
@@ -17,19 +18,22 @@ const props = defineProps({
 
 const emit = defineEmits([
   'open-create-kb',
+  'edit-kb',
   'select-kb',
   'update:checkedKbIds',
   'delete-kb',
-  'upload-file',
+  'upload-files',
   'retry-doc',
   'delete-doc',
   'create-session',
   'select-session',
+  'rename-session',
   'delete-session',
   'logout',
 ])
 
 const fileInput = ref(null)
+const dragOver = ref(false)
 
 const selectedKb = computed(() => props.kbs.find((k) => k.id === props.selectedKbId) || null)
 
@@ -47,10 +51,32 @@ function triggerUpload() {
 }
 
 function onFileChange(event) {
-  const file = event.target.files?.[0]
+  const files = Array.from(event.target.files || [])
   event.target.value = ''
-  if (!file) return
-  emit('upload-file', file)
+  if (!files.length) return
+  emit('upload-files', files)
+}
+
+function onDragOver(event) {
+  if (!props.selectedKbId || props.uploading) return
+  event.preventDefault()
+  dragOver.value = true
+}
+
+function onDragLeave(event) {
+  if (!event.currentTarget.contains(event.relatedTarget)) {
+    dragOver.value = false
+  }
+}
+
+function onDrop(event) {
+  event.preventDefault()
+  dragOver.value = false
+  if (!props.selectedKbId || props.uploading) return
+  const files = Array.from(event.dataTransfer?.files || [])
+  if (files.length) {
+    emit('upload-files', files)
+  }
 }
 </script>
 
@@ -90,25 +116,37 @@ function onFileChange(event) {
             <div class="kb-name">{{ kb.name }}</div>
             <div class="kb-meta">{{ kb.embeddingModel }} · {{ kb.embeddingDim }}d</div>
           </div>
-          <button class="icon-btn" title="删除知识库" @click.stop="emit('delete-kb', kb)">✕</button>
+          <div class="item-actions">
+            <button class="icon-btn edit" title="编辑知识库" @click.stop="emit('edit-kb', kb)">✎</button>
+            <button class="icon-btn" title="删除知识库" @click.stop="emit('delete-kb', kb)">✕</button>
+          </div>
         </div>
 
-        <template v-if="selectedKb">
+        <div
+          v-if="selectedKb"
+          class="docs-dropzone"
+          :class="{ 'is-dragover': dragOver }"
+          @dragover="onDragOver"
+          @dragleave="onDragLeave"
+          @drop="onDrop"
+        >
           <div class="docs-head">
             <span>文档 · {{ selectedKb.name }}</span>
             <button class="mini-btn primary" :disabled="uploading" @click="triggerUpload">
-              {{ uploading ? '上传中…' : '+ 上传' }}
+              {{ uploading ? (uploadProgress || '上传中…') : '+ 上传' }}
             </button>
             <input
               ref="fileInput"
               type="file"
+              multiple
               accept=".md,.markdown,.txt,.pdf,.docx,text/markdown,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
               hidden
               @change="onFileChange"
             />
           </div>
+          <div v-if="dragOver" class="drop-banner">松开即可批量上传到「{{ selectedKb.name }}」</div>
           <div v-if="!docs.length" class="hint">
-            支持 Markdown / TXT / PDF / DOCX，最大 10MB；上传后自动异步解析。
+            支持多选或拖拽 Markdown / TXT / PDF / DOCX（单文件 ≤ 10MB），上传后自动异步解析。
           </div>
           <div v-for="doc in docs" :key="doc.id" class="doc-item">
             <div class="doc-top">
@@ -140,7 +178,7 @@ function onFileChange(event) {
               <button class="mini-btn" @click="emit('delete-doc', doc)">删除</button>
             </div>
           </div>
-        </template>
+        </div>
       </div>
 
       <div class="side-section">
@@ -167,7 +205,10 @@ function onFileChange(event) {
               {{ fmtDate(session.updatedAt) }} · {{ (session.kbIds || []).length }} 个知识库
             </div>
           </div>
-          <button class="icon-btn" title="删除会话" @click.stop="emit('delete-session', session)">✕</button>
+          <div class="item-actions">
+            <button class="icon-btn edit" title="重命名会话" @click.stop="emit('rename-session', session)">✎</button>
+            <button class="icon-btn" title="删除会话" @click.stop="emit('delete-session', session)">✕</button>
+          </div>
         </div>
       </div>
     </div>

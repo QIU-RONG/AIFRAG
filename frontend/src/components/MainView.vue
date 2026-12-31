@@ -4,7 +4,9 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   apiDelete,
   apiGet,
+  apiPatch,
   apiPost,
+  apiPut,
   apiRequest,
   cancelMessage,
   streamChat,
@@ -31,10 +33,12 @@ const citationHighlightSeq = ref(0)
 const question = ref('')
 const streaming = ref(false)
 const uploading = ref(false)
+const uploadProgress = ref('')
 const docsLoading = ref(false)
 const messagesLoading = ref(false)
 const kbDialogVisible = ref(false)
-const creatingKb = ref(false)
+const editingKb = ref(null)
+const savingKb = ref(false)
 const chatPaneRef = ref(null)
 
 let abortController = null
@@ -217,20 +221,73 @@ async function deleteSession(session) {
   }
 }
 
-async function createKb(payload) {
-  creatingKb.value = true
+async function renameSession(session) {
+  let title
   try {
-    const kb = await apiPost('/kbs', payload)
-    kbDialogVisible.value = false
-    await loadKbs()
-    selectedKbId.value = kb.id
-    if (!checkedKbIds.value.includes(kb.id)) checkedKbIds.value.push(kb.id)
-    await loadDocs()
-    ElMessage.success('知识库已创建')
+    const res = await ElMessageBox.prompt('请输入新的会话标题', '重命名会话', {
+      inputValue: session.title || '',
+      inputPlaceholder: '不超过 200 个字符',
+      confirmButtonText: '保存',
+      cancelButtonText: '取消',
+      inputValidator: (val) => {
+        if (!val || !val.trim()) return '标题不能为空'
+        if (val.trim().length > 200) return '标题不能超过 200 个字符'
+        return true
+      },
+    })
+    title = res.value.trim()
+  } catch {
+    return
+  }
+  if (title === session.title) return
+  try {
+    const updated = await apiPatch(`/chat/sessions/${session.id}`, { title })
+    const idx = sessions.value.findIndex((s) => s.id === session.id)
+    if (idx >= 0) sessions.value[idx] = updated
+    ElMessage.success('会话已重命名')
   } catch (e) {
-    ElMessage.error(e.message || '创建知识库失败')
+    ElMessage.error(e.message || '重命名失败')
+  }
+}
+
+function openCreateKb() {
+  editingKb.value = null
+  kbDialogVisible.value = true
+}
+
+function openEditKb(kb) {
+  editingKb.value = kb
+  kbDialogVisible.value = true
+}
+
+async function saveKb(payload) {
+  savingKb.value = true
+  try {
+    if (payload.id) {
+      await apiPut(`/kbs/${payload.id}`, {
+        name: payload.name,
+        description: payload.description,
+      })
+      kbDialogVisible.value = false
+      editingKb.value = null
+      await loadKbs()
+      ElMessage.success('知识库已更新')
+    } else {
+      const kb = await apiPost('/kbs', {
+        name: payload.name,
+        description: payload.description,
+      })
+      kbDialogVisible.value = false
+      await loadKbs()
+      selectedKbId.value = kb.id
+      if (!checkedKbIds.value.includes(kb.id)) checkedKbIds.value.push(kb.id)
+      await loadDocs()
+      ElMessage.success('知识库已创建')
+    }
+  } catch (e) {
+    ElMessage.error(e.message || (payload.id ? '更新知识库失败' : '创建知识库失败'))
   } finally {
-    creatingKb.value = false
+    savingKb.value = false
   }
 }
 
@@ -260,28 +317,58 @@ function selectKbForDocs(kb) {
   selectedKbId.value = kb.id
 }
 
-async function uploadFile(file) {
+async function uploadFiles(files) {
   if (!selectedKbId.value) {
     ElMessage.warning('请先选择知识库')
     return
   }
+  const list = Array.from(files || [])
+  if (!list.length) return
   uploading.value = true
+  let okCount = 0
+  let infoCount = 0
+  const errors = []
   try {
-    const form = new FormData()
-    form.append('file', file)
-    const result = await apiRequest(`/kbs/${selectedKbId.value}/documents`, { method: 'POST', form })
-    if (result.action === 'failed_requires_retry') {
-      ElMessage.warning(result.message || '内容已存在但解析失败，请在文档列表中重试')
-    } else if (result.action === 'in_progress') {
-      ElMessage.info(result.message || '内容已存在，任务正在进行中')
-    } else {
-      ElMessage.success(result.message || '上传成功')
+    for (let i = 0; i < list.length; i++) {
+      const file = list[i]
+      uploadProgress.value = list.length > 1 ? `${i + 1}/${list.length}` : '上传中…'
+      try {
+        const form = new FormData()
+        form.append('file', file)
+        const result = await apiRequest(`/kbs/${selectedKbId.value}/documents`, { method: 'POST', form })
+        if (list.length === 1) {
+          if (result.action === 'failed_requires_retry') {
+            ElMessage.warning(result.message || '内容已存在但解析失败，请在文档列表中重试')
+          } else if (result.action === 'in_progress') {
+            ElMessage.info(result.message || '内容已存在，任务正在进行中')
+          } else {
+            ElMessage.success(result.message || '上传成功')
+          }
+        } else if (result.action === 'failed_requires_retry' || result.action === 'in_progress') {
+          infoCount++
+        } else {
+          okCount++
+        }
+      } catch (e) {
+        errors.push(`${file.name}: ${e.message || '上传失败'}`)
+      }
+    }
+    if (list.length > 1) {
+      if (errors.length === 0) {
+        const extra = infoCount ? `，${infoCount} 个已存在` : ''
+        ElMessage.success(`批量上传完成：${okCount} 个已入队${extra}`)
+      } else {
+        ElMessage.warning(
+          `批量上传完成：${okCount} 成功，${errors.length} 失败（${errors[0]}）`,
+        )
+      }
+    } else if (errors.length) {
+      ElMessage.error(errors[0])
     }
     await loadDocs()
-  } catch (e) {
-    ElMessage.error(e.message || '上传失败')
   } finally {
     uploading.value = false
+    uploadProgress.value = ''
   }
 }
 
@@ -471,17 +558,20 @@ onBeforeUnmount(() => {
       v-model:checked-kb-ids="checkedKbIds"
       :docs="docs"
       :uploading="uploading"
+      :upload-progress="uploadProgress"
       :sessions="sessions"
       :active-session-id="activeSessionId"
       :streaming="streaming"
-      @open-create-kb="kbDialogVisible = true"
+      @open-create-kb="openCreateKb"
+      @edit-kb="openEditKb"
       @select-kb="selectKbForDocs"
       @delete-kb="deleteKb"
-      @upload-file="uploadFile"
+      @upload-files="uploadFiles"
       @retry-doc="retryDoc"
       @delete-doc="deleteDoc"
       @create-session="createSession"
       @select-session="selectSession"
+      @rename-session="renameSession"
       @delete-session="deleteSession"
       @logout="emit('logout')"
     />
@@ -511,7 +601,8 @@ onBeforeUnmount(() => {
 
   <CreateKbDialog
     v-model="kbDialogVisible"
-    :loading="creatingKb"
-    @submit="createKb"
+    :loading="savingKb"
+    :initial-kb="editingKb"
+    @submit="saveKb"
   />
 </template>

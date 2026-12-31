@@ -194,7 +194,7 @@ public class RagService {
             }
             outcome.getPassages().add(new ContextPassage(index, doc.getId(), doc.getFileName(), headingPath,
                     content, tokens));
-            outcome.getCitations().add(citation(index, candidate, doc, parent, headingPath));
+            outcome.getCitations().add(citation(index, candidate, doc, parent, headingPath, keywords, rewritten));
         }
 
         if (outcome.getPassages().isEmpty()) {
@@ -207,7 +207,8 @@ public class RagService {
     }
 
     private Citation citation(int index, ChunkCandidate candidate, KbDocument doc,
-                              KbDocumentChunk parent, List<String> headingPath) {
+                              KbDocumentChunk parent, List<String> headingPath,
+                              List<String> keywords, String query) {
         Citation citation = new Citation();
         citation.setIndex(index);
         citation.setDocId(doc.getId());
@@ -215,7 +216,8 @@ public class RagService {
         citation.setDocName(doc.getFileName());
         citation.setChunkId(candidate.getChunkId());
         citation.setParentChunkId(parent != null ? parent.getId() : candidate.getParentChunkId());
-        citation.setExcerpt(excerpt(candidate.getContent(), props.getRag().getCitationExcerptChars()));
+        citation.setExcerpt(ExcerptBuilder.build(
+                candidate.getContent(), keywords, query, props.getRag().getCitationExcerptChars()));
         citation.setHeadingPath(new ArrayList<>(headingPath));
         citation.setParentTokenCount(parent != null ? parent.getTokenCount() : estimator.estimate(candidate.getContent()));
         citation.setVecScore(candidate.getVecScore());
@@ -240,20 +242,5 @@ public class RagService {
             }
         }
         return path;
-    }
-
-    private String excerpt(String content, int maxChars) {
-        if (content == null) {
-            return "";
-        }
-        String text = content.trim();
-        if (text.length() <= maxChars) {
-            return text;
-        }
-        int end = Math.max(1, maxChars - 1);
-        if (end < text.length() && Character.isHighSurrogate(text.charAt(end - 1))) {
-            end--;
-        }
-        return text.substring(0, end) + "…";
     }
 }
