@@ -52,10 +52,13 @@
 │   │   ├── application.yml
 │   │   ├── application-local.yml.example
 │   │   └── mapper/                   # MyBatis XML（状态机与核心检索 SQL）
-│   └── src/test/                     # 41 个单元测试 + 6 个真实服务集成测试
-├── frontend/                         # Vue 3 + Vite + Element Plus 三栏界面
+│   └── src/test/                     # 61 个单元测试 + 7 个真实服务集成测试
+│   └── Dockerfile                    # 多阶段生产镜像（非 root JRE 21）
+├── frontend/                         # Vue 3 + Vite + Element Plus 三栏界面（10 个 Vitest 单测）
+│   ├── Dockerfile                    # 多阶段生产镜像（Node 24 + Nginx 1.27）
+│   └── nginx.conf                    # 静态缓存 + /api SSE 禁缓冲反代 + 安全响应头
 ├── sql/init.sql                      # 扩展、表、索引、约束
-├── docker-compose.yml                # PostgreSQL(pgvector) + Redis
+├── docker-compose.yml                # 默认启 PG+Redis；--profile app 一键启全栈
 ├── eval/
 │   ├── fixtures/                     # 9 篇评测小知识库
 │   ├── dataset.jsonl                 # 60 题（52 可答，其中 11 题关键词型；8 无关）
@@ -77,7 +80,25 @@
 
 ## 快速开始
 
-### 1. 启动基础设施
+### 0. 一键全栈 Docker Compose 部署（推荐）
+
+`docker-compose.yml` 通过 `profiles: ["app"]` 将全栈应用与开发底座解耦：默认 `docker compose up -d` 仅启动 PostgreSQL + Redis（便于本地调试与 CI），加上 `--profile app` 即可一键构建并启动 **PostgreSQL + Redis + Spring Boot 后端 + Nginx 前端**：
+
+```bash
+cp .env.example .env
+# 建议先在 .env 中设置随机 32 字节以上的 KB_JWT_SECRET
+docker compose --profile app up -d --build
+docker compose --profile app ps
+```
+
+启动后访问前端：`http://127.0.0.1:5173`（可通过 `.env` 中的 `FRONTEND_PORT` / `BACKEND_PORT` 调整）。
+
+* **容器内访问宿主机 Ollama**：`backend` 已配置 `extra_hosts: host.docker.internal:host-gateway`，默认 `DOCKER_CHAT_BASE_URL` / `DOCKER_EMBEDDING_BASE_URL` 指向 `http://host.docker.internal:11434`（请确保宿主机 Ollama 监听非仅 loopback 地址或允许容器访问）；若使用云端 OpenAI 兼容服务，直接填入对应 HTTPS 根地址即可。
+* **Nginx SSE 与上传调优**：[frontend/nginx.conf](frontend/nginx.conf) 已配置 `client_max_body_size 15m`、`/api/` 反向代理 `proxy_buffering off` 与 `proxy_read_timeout 300s`，保障 POST SSE 逐字流式推送不被缓冲。
+* **反向代理与限流**：全栈编排默认 `DOCKER_TRUST_PROXY_HEADERS=true`，由后端信任 Nginx 转发的 `X-Forwarded-For` / `X-Real-IP` 按真实客户端 IP 限流。
+* 停止全栈：`docker compose --profile app down`（加 `-v` 会清空数据库与上传文件卷，仅限开发环境）。
+
+### 1. 仅启动基础设施（本地开发模式）
 
 前置：Docker Compose。先准备环境变量（`.env` 仅用于 Compose 变量替换，Spring Boot 不会自动读取它；不设置时 Compose 与后端默认值一致）：
 
@@ -134,7 +155,7 @@ KB_EMBEDDING_DIM=1024
 
 ```bash
 cd backend
-mvn test                    # 41 个单元测试，不需要外部服务
+mvn test                    # 61 个单元测试，不需要外部服务
 mvn spring-boot:run         # http://127.0.0.1:8080
 ```
 
@@ -158,10 +179,11 @@ Tomcat 的 multipart 临时/工作目录默认放在 `./data/tomcat`（`KB_TOMCA
 ```bash
 cd frontend
 npm install
+npm test                    # 10 个 Vitest 单元测试
 npm run dev                 # http://127.0.0.1:5173
 ```
 
-Vite 将 `/api` 代理到 `http://127.0.0.1:8080`。打开页面后注册/登录 → 新建知识库 → 上传 `.md/.markdown/.txt` → 等待文档状态变为「已完成」→ 勾选知识库 → 新建对话 → 提问。右侧面板展示引用卡片，输入框右侧的「停止生成」会触发前端 `AbortController` 并调用取消接口。
+Vite 将 `/api` 代理到 `http://127.0.0.1:8080`。打开页面后注册/登录 → 新建知识库 → 多选或拖拽上传 `.md/.markdown/.txt/.pdf/.docx` → 等待文档状态变为「已完成」→ 勾选知识库 → 新建对话 → 提问。回答支持安全的 Markdown 与代码高亮渲染，点击正文 `[n]` 可定位右侧引用卡片并展开完整父切片原文与命中词高亮；输入框右侧「停止生成」触发前端 `AbortController` 并调用取消接口。
 
 ### 5. 本机 Reranker（可选）
 

@@ -35,6 +35,94 @@ services:
       retries: 20
     restart: unless-stopped
 
+  # Full-stack application services (opt-in via: docker compose --profile app up -d --build)
+  # Default `docker compose up -d` starts only postgres + redis for local dev and CI.
+  backend:
+    profiles: ["app"]
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: aifrag-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      SERVER_PORT: 8080
+      DB_URL: jdbc:postgresql://postgres:5432/aifrag
+      DB_USERNAME: aifrag
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-aifrag}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-aifrag}
+      KB_JWT_SECRET: ${KB_JWT_SECRET:-}
+      # Inside containers, 127.0.0.1 refers to the container itself; default to host.docker.internal for host Ollama.
+      KB_CHAT_BASE_URL: ${DOCKER_CHAT_BASE_URL:-http://host.docker.internal:11434}
+      KB_CHAT_API_KEY: ${KB_CHAT_API_KEY:-ollama}
+      KB_CHAT_MODEL: ${KB_CHAT_MODEL:-qwen3.5:9b}
+      KB_CHAT_REASONING_EFFORT: ${KB_CHAT_REASONING_EFFORT:-none}
+      KB_EMBEDDING_BASE_URL: ${DOCKER_EMBEDDING_BASE_URL:-http://host.docker.internal:11434}
+      KB_EMBEDDING_API_KEY: ${KB_EMBEDDING_API_KEY:-ollama}
+      KB_EMBEDDING_MODEL: ${KB_EMBEDDING_MODEL:-bge-m3:latest}
+      KB_EMBEDDING_DIM: ${KB_EMBEDDING_DIM:-1024}
+      KB_RETRIEVAL_MODE: ${KB_RETRIEVAL_MODE:-hybrid}
+      KB_REWRITE_ENABLED: ${KB_REWRITE_ENABLED:-true}
+      KB_KEYWORD_EXTRACTION_ENABLED: ${KB_KEYWORD_EXTRACTION_ENABLED:-true}
+      KB_KEYWORD_EXTRACTION_MODE: ${KB_KEYWORD_EXTRACTION_MODE:-heuristic}
+      KB_PG_TRGM_THRESHOLD: ${KB_PG_TRGM_THRESHOLD:-0.30}
+      KB_VECTOR_MIN_SCORE: ${KB_VECTOR_MIN_SCORE:-0.0}
+      KB_EVIDENCE_MODE: ${KB_EVIDENCE_MODE:-hybrid}
+      KB_EVIDENCE_VECTOR_THRESHOLD: ${KB_EVIDENCE_VECTOR_THRESHOLD:-0.50}
+      KB_EVIDENCE_KEYWORD_THRESHOLD: ${KB_EVIDENCE_KEYWORD_THRESHOLD:-0.50}
+      KB_EVIDENCE_RRF_THRESHOLD: ${KB_EVIDENCE_RRF_THRESHOLD:-0.015}
+      KB_EVIDENCE_RERANK_THRESHOLD: ${KB_EVIDENCE_RERANK_THRESHOLD:-0.30}
+      KB_RERANK_URL: ${KB_RERANK_URL:-}
+      KB_RERANK_API_KEY: ${KB_RERANK_API_KEY:-}
+      KB_RERANK_MODEL: ${KB_RERANK_MODEL:-}
+      KB_EVAL_ENABLED: ${KB_EVAL_ENABLED:-false}
+      KB_MAX_PDF_PAGES: ${KB_MAX_PDF_PAGES:-500}
+      KB_RATE_LIMIT_ENABLED: ${KB_RATE_LIMIT_ENABLED:-true}
+      # Backend sits behind the frontend Nginx reverse proxy in full-stack Compose.
+      KB_TRUST_PROXY_HEADERS: ${DOCKER_TRUST_PROXY_HEADERS:-true}
+      KB_RATE_LIMIT_AUTH_PER_MIN: ${KB_RATE_LIMIT_AUTH_PER_MIN:-30}
+      KB_RATE_LIMIT_CHAT_PER_MIN: ${KB_RATE_LIMIT_CHAT_PER_MIN:-60}
+      KB_RATE_LIMIT_UPLOAD_PER_MIN: ${KB_RATE_LIMIT_UPLOAD_PER_MIN:-30}
+      KB_RATE_LIMIT_GENERAL_PER_MIN: ${KB_RATE_LIMIT_GENERAL_PER_MIN:-300}
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    volumes:
+      - backend_data:/app/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      start_period: 30s
+      retries: 6
+    restart: unless-stopped
+
+  frontend:
+    profiles: ["app"]
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: aifrag-frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT:-5173}:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/healthz >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 3s
+      start_period: 5s
+      retries: 5
+    restart: unless-stopped
+
 volumes:
   pg_data:
   redis_data:
+  backend_data:
