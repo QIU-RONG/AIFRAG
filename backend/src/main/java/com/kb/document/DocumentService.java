@@ -97,9 +97,10 @@ public class DocumentService {
             return handleExisting(existing, retryFailed);
         }
 
+        String contentType = fileValidator.contentType(ext);
         String storagePath;
         try {
-            storagePath = storage.persist(temp, kbId, ext);
+            storagePath = storage.persist(temp, kbId, ext, contentType);
         } catch (RuntimeException e) {
             storage.deleteQuietly(temp.path());
             throw e;
@@ -112,7 +113,7 @@ public class DocumentService {
         doc.setUserId(userId);
         doc.setFileName(fileName);
         doc.setFileExt(ext);
-        doc.setContentType(fileValidator.contentType(ext));
+        doc.setContentType(contentType);
         doc.setFileSize(temp.size());
         doc.setFileMd5(temp.md5());
         doc.setStoragePath(storagePath);

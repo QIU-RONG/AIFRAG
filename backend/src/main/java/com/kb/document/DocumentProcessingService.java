@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.kb.common.KbMetrics;
 import com.kb.config.KbProperties;
+import com.kb.document.storage.ObjectStorageBackend;
 import com.kb.persistence.entity.KbDocument;
 import com.kb.persistence.entity.KbDocumentChunk;
 import com.kb.persistence.entity.KbSpace;
@@ -109,8 +110,10 @@ public class DocumentProcessingService {
                     || !Objects.equals(kb.getEmbeddingDim(), ai.getEmbeddingDim())) {
                 throw new IllegalStateException("知识库向量模型与当前配置不一致，请重建该知识库的向量");
             }
-            List<DocumentChunker.Section> sections = textExtractor.extract(
-                    doc.getFileExt(), fileStorageService.resolve(doc.getStoragePath()));
+            List<DocumentChunker.Section> sections;
+            try (ObjectStorageBackend.ReadableObject readable = fileStorageService.openForRead(doc.getStoragePath())) {
+                sections = textExtractor.extract(doc.getFileExt(), readable.path());
+            }
             List<DocumentChunker.ParentDraft> parents = chunker.chunkSections(sections);
             if (parents.isEmpty()) {
                 throw new IllegalStateException("文档没有可索引的文本内容");

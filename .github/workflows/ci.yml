@@ -55,6 +55,7 @@ jobs:
         run: |
           docker compose config -q
           docker compose --profile app config -q
+          docker compose --profile s3 --profile app config -q
           docker compose up -d --wait
           docker compose ps
       - name: Verify pgvector >= 0.8.0 and pg_trgm
@@ -112,4 +113,5 @@ jobs:
       - name: Validate full-stack compose config and build production images
         run: |
           docker compose --profile app config -q
+          docker compose --profile s3 --profile app config -q
           docker compose --profile app build backend frontend

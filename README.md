@@ -11,7 +11,7 @@
 | 第 3 阶段：异步入库与基础 RAG | Markdown/TXT 上传、流式 MD5 幂等分支（完成/进行中/失败显式重试）、状态条件抢占、启动与定时恢复、失败重试上限、Markdown 结构感知父子切片、批量向量化与有限指数退避、纯向量问答与引用 |
 | 第 4 阶段：检索精度升级 | 标题路径 metadata、Hybrid 召回与 RRF、父切片去重、父切片上下文与 Prompt Token 预算、可配置 Rerank 适配器、可配置拒答策略、引用卡片与可展开定位信息 |
 | 第 5 阶段：工程收尾与评测 | 前端中断 + 后端取消感知 + 半截内容 `cancelled` 落库、全局异常、上传安全校验、60 题小样本评测集与脚本、README 与启动说明 |
-| 可后置扩展 | 扫描件 PDF OCR、旧版 `.doc`、对象存储、Agentic RAG 未实现（README 末尾列明）；文本型 PDF、Word (`.docx`) 与超长对话异步摘要已接入 |
+| 可后置扩展 | 扫描件 PDF OCR、旧版 `.doc`、Agentic RAG 未实现（README 末尾列明）；文本型 PDF、Word (`.docx`)、超长对话异步摘要与 S3/MinIO/OSS/R2 对象存储已接入 |
 
 ## 技术栈与版本核验
 
@@ -44,7 +44,7 @@
 │       ├── config/                   # KbProperties、显式 AI Bean、Web/CORS
 │       ├── common/                   # ApiResponse、ApiException、全局异常、Micrometer 业务指标
 │       ├── security/                 # JWT、RequestId/安全头/限流过滤器、归属权校验、AuthController
-│       ├── document/                 # 上传校验、MD5 幂等、切片、异步处理、恢复、KB/文档接口
+│       ├── document/                 # 上传校验、MD5 幂等、本地/S3 对象存储、切片、异步处理、恢复、KB/文档接口
 │       ├── persistence/              # 实体、Mapper、TypeHandler
 │       ├── rag/                      # 改写、关键词抽取、Embedding、混合检索、Rerank、证据判断、Prompt、RagService
 │       └── chat/                     # 会话/消息、Redis 窗口、SSE 生命周期、取消、Eval 接口
@@ -52,13 +52,13 @@
 │   │   ├── application.yml
 │   │   ├── application-local.yml.example
 │   │   └── mapper/                   # MyBatis XML（状态机与核心检索 SQL）
-│   └── src/test/                     # 72 个单元测试 + 7 个真实服务集成测试
+│   └── src/test/                     # 77 个单元测试 + 7 个真实服务集成测试
 │   └── Dockerfile                    # 多阶段生产镜像（非 root JRE 21）
 ├── frontend/                         # Vue 3 + Vite + Element Plus 三栏界面（18 个 Vitest 单测）
 │   ├── Dockerfile                    # 多阶段生产镜像（Node 24 + Nginx 1.27）
 │   └── nginx.conf                    # 静态缓存 + /api SSE 禁缓冲反代 + 安全响应头
 ├── sql/init.sql                      # 扩展、表、索引、约束
-├── docker-compose.yml                # 默认启 PG+Redis；--profile app 一键启全栈
+├── docker-compose.yml                # 默认启 PG+Redis；--profile app 启全栈；--profile s3 加启 MinIO 对象存储
 ├── eval/
 │   ├── fixtures/                     # 9 篇评测小知识库
 │   ├── dataset.jsonl                 # 60 题（52 可答，其中 11 题关键词型；8 无关）
@@ -96,6 +96,7 @@ docker compose --profile app ps
 * **容器内访问宿主机 Ollama**：`backend` 已配置 `extra_hosts: host.docker.internal:host-gateway`，默认 `DOCKER_CHAT_BASE_URL` / `DOCKER_EMBEDDING_BASE_URL` 指向 `http://host.docker.internal:11434`（请确保宿主机 Ollama 监听非仅 loopback 地址或允许容器访问）；若使用云端 OpenAI 兼容服务，直接填入对应 HTTPS 根地址即可。
 * **Nginx SSE 与上传调优**：[frontend/nginx.conf](frontend/nginx.conf) 已配置 `client_max_body_size 15m`、`/api/` 反向代理 `proxy_buffering off` 与 `proxy_read_timeout 300s`，保障 POST SSE 逐字流式推送不被缓冲。
 * **反向代理与限流**：全栈编排默认 `DOCKER_TRUST_PROXY_HEADERS=true`，由后端信任 Nginx 转发的 `X-Forwarded-For` / `X-Real-IP` 按真实客户端 IP 限流。
+* **启用 MinIO 对象存储（可选）**：在 `.env` 中设置 `KB_STORAGE_TYPE=s3` 后执行 `docker compose --profile s3 --profile app up -d --build`，会额外拉起 MinIO（API `9000`、控制台 `9001`）并自动建桶；若接入阿里云 OSS / AWS S3 / Cloudflare R2，直接填 `KB_S3_ENDPOINT`、`KB_S3_BUCKET`、`KB_S3_ACCESS_KEY`、`KB_S3_SECRET_KEY` 与 `KB_S3_PATH_STYLE` 即可（零额外 SDK 依赖，内置标准 AWS SigV4 签名）。
 * 停止全栈：`docker compose --profile app down`（加 `-v` 会清空数据库与上传文件卷，仅限开发环境）。
 
 ### 1. 仅启动基础设施（本地开发模式）
@@ -155,7 +156,7 @@ KB_EMBEDDING_DIM=1024
 
 ```bash
 cd backend
-mvn test                    # 72 个单元测试，不需要外部服务
+mvn test                    # 77 个单元测试，不需要外部服务
 mvn spring-boot:run         # http://127.0.0.1:8080
 ```
 
@@ -315,7 +316,11 @@ node eval/run.mjs --mode hybrid-rerank --full   # 需先启动本机或远端 Re
 | `DB_USERNAME` / `DB_PASSWORD` | `aifrag` / `aifrag` | 数据库账号/密码（Compose 使用 `POSTGRES_PASSWORD`） |
 | `REDIS_HOST` / `REDIS_PORT` / `REDIS_PASSWORD` | `127.0.0.1` / `6379` / `aifrag` | Redis 连接 |
 | `KB_JWT_SECRET` | 空（未设置时进程内随机生成） | JWT 签名密钥；设置时必须 ≥ 32 字节，未设置时每次启动随机生成、重启后 token 失效 |
-| `KB_STORAGE_ROOT` | `./data/files` | 上传文件存储根目录 |
+| `KB_STORAGE_TYPE` | `local` | 文件存储后端：`local`（本地磁盘）或 `s3`（MinIO / AWS S3 / OSS / R2 兼容，原生 AWS SigV4） |
+| `KB_STORAGE_ROOT` | `./data/files` | 本地存储根目录（S3 模式下亦用于上传/下载临时缓冲目录） |
+| `KB_S3_ENDPOINT` / `KB_S3_REGION` / `KB_S3_BUCKET` | 空 / `us-east-1` / `aifrag` | S3 兼容服务端点、区域与桶名（`KB_STORAGE_TYPE=s3` 时生效） |
+| `KB_S3_ACCESS_KEY` / `KB_S3_SECRET_KEY` / `KB_S3_KEY_PREFIX` | 空 | S3 访问密钥与可选对象键前缀 |
+| `KB_S3_PATH_STYLE` / `KB_S3_AUTO_CREATE_BUCKET` | `true` / `true` | Path-Style（MinIO 推荐 `true`，OSS 虚拟主机可设 `false`）与自动建桶开关 |
 | `KB_TOMCAT_BASEDIR` | `./data/tomcat` | Tomcat 上传临时目录与工作目录（避免依赖可能被系统清理的临时目录） |
 | `KB_CHAT_BASE_URL` / `KB_CHAT_API_KEY` / `KB_CHAT_MODEL` | `http://127.0.0.1:11434` / `ollama` / `qwen3.5:9b` | 对话模型（base-url 不带 `/v1`） |
 | `KB_EMBEDDING_BASE_URL` / `KB_EMBEDDING_API_KEY` / `KB_EMBEDDING_MODEL` / `KB_EMBEDDING_DIM` | `http://127.0.0.1:11434` / `ollama` / `bge-m3:latest` / `1024` | 向量模型与维度（必须与表结构一致） |
@@ -342,13 +347,13 @@ node eval/run.mjs --mode hybrid-rerank --full   # 需先启动本机或远端 Re
 
 ```bash
 cd backend
-mvn test          # 单元测试（72 个，全部通过）
+mvn test          # 单元测试（77 个，全部通过）
 mvn verify        # 单元 + 真实服务集成测试（7 个，全部通过；需 PostgreSQL/pgvector、Redis、Ollama 可用）
 cd ../frontend
 npm test          # 前端 Vitest 单元测试（18 个，含 Vue 组件交互测试，全部通过）
 ```
 
-* 单元测试覆盖：Token 估算/截断与代理对安全、Markdown/TXT/PDF/DOCX 解析与父子切片重叠、文件魔数与 Zip Bomb 校验、关键词抽取与 LLM 回退、证据判断（多策略/独立阈值）、关键词/问句居中摘录（`ExcerptBuilder`）、Prompt 注入中和/摘要注入与预算、Embedding 批处理/维度校验/重试分类、问题改写（含摘要）与回退、超长对话异步摘要与节流、Rerank 排序与失败保持 RRF、JWT、RequestId/安全头/Redis Lua 限流及本地降级、Micrometer 业务指标、TypeHandler JSONB/vector、文档切片检视与跨租户隔离、文档队列拒绝后可重提/重复提交去重/看门狗中断、恢复扫描策略；前端单测覆盖安全 Markdown 渲染与防 XSS、`[n]` 引用转换、文本高亮分段、格式工具、对话 Markdown 导出，以及 `ChatPane`/`CitationsPanel`/`DocChunksDialog`/`KbSidebar` Vue 组件交互测试。
+* 单元测试覆盖：Token 估算/截断与代理对安全、Markdown/TXT/PDF/DOCX 解析与父子切片重叠、文件魔数与 Zip Bomb 校验、AWS SigV4 官方签名向量与 S3/MinIO 对象存储全生命周期、关键词抽取与 LLM 回退、证据判断（多策略/独立阈值）、关键词/问句居中摘录（`ExcerptBuilder`）、Prompt 注入中和/摘要注入与预算、Embedding 批处理/维度校验/重试分类、问题改写（含摘要）与回退、超长对话异步摘要与节流、Rerank 排序与失败保持 RRF、JWT、RequestId/安全头/Redis Lua 限流及本地降级、Micrometer 业务指标、TypeHandler JSONB/vector、文档切片检视与跨租户隔离、文档队列拒绝后可重提/重复提交去重/看门狗中断、恢复扫描策略；前端单测覆盖安全 Markdown 渲染与防 XSS、`[n]` 引用转换、文本高亮分段、格式工具、对话 Markdown 导出，以及 `ChatPane`/`CitationsPanel`/`DocChunksDialog`/`KbSidebar` Vue 组件交互测试。
 * 集成测试（`InfrastructureIT`、`RagFlowIT`、`RecoveryIT`）在真实 PostgreSQL 16.2 + pgvector 0.8.7 + pg_trgm 1.6、Redis、Ollama 上通过：扩展版本/Redis/Embedding 维度连通性；向量/KW/数组 `ANY`/JSONB/父子关系映射；上传→异步入库→MD5 去重→检索→跨用户隔离→引用快照→删除后 `sourceDeleted`；超时「解析中」任务恢复与人工重试；启动时把 `generating` 聊天消息标记为 `failed`（保留已有内容）、孤儿 pending 文档与可重试失败文档被恢复扫描重新入队并完成。
 * 本次开发机上测试命令实际执行于 Maven 3.9.15 与上述本机服务，结果见下文「实际验收记录」。
 
@@ -440,7 +445,7 @@ node eval/run.mjs --mode hybrid-rerank --full
 * 端到端：`node scripts/e2e-smoke.mjs` → `E2E SMOKE PASSED`（MD5 秒传、跨用户 404、首事件 `citations`、回答含知识事实、历史落库、多轮改写、`AbortController` 取消后状态 `cancelled` 且半截内容落库、取消后继续提问成功）。
 * 界面：无头 Chrome（Playwright-core 驱动本机 Chrome）实际执行通过——注册、创建知识库、上传并等待解析、问答（含 8099 事实与引用卡片）、停止生成 → 已停止、刷新后历史仍在。截图见 [docs/ui-screenshot.png](docs/ui-screenshot.png)。
 * 压力与恢复（2026-12-30）：`scripts/stress.mjs` 全部阶段通过（队列打满与恢复有后端日志证据）；`scripts/restart-recovery.mjs` 真实强制终止/重启通过，具体数据见「压力与崩溃恢复测试」及 `stress/reports/`。
-* 构建与测试：`mvn test` 72/72；`mvn verify` 单元 + 7 集成测试；`npm --prefix frontend test` 18/18（4 个工具测试 + 4 个 Vue 组件交互测试）；`npm --prefix frontend run build` 通过（Element Plus 按需引入 + Vite 8 Rolldown 分包，0 大包警告）；`/actuator/health` 返回 `UP`。
+* 构建与测试：`mvn test` 77/77；`mvn verify` 单元 + 7 集成测试；`npm --prefix frontend test` 18/18（4 个工具测试 + 4 个 Vue 组件交互测试）；`npm --prefix frontend run build` 通过（Element Plus 按需引入 + Vite 8 Rolldown 分包，0 大包警告）；`/actuator/health` 返回 `UP`。
 
 ## CI 与备份
 
@@ -448,7 +453,7 @@ node eval/run.mjs --mode hybrid-rerank --full
 
 `.github/workflows/ci.yml` 在 push / pull request 时运行四个 Job：
 
-1. `backend-unit`：JDK 21，`mvn -B test`（72 个单元测试，不依赖外部服务）。
+1. `backend-unit`：JDK 21，`mvn -B test`（77 个单元测试，不依赖外部服务）。
 2. `frontend-build`：Node 24，`npm ci && npm test && npm run build`（18 个 Vitest 单测与组件测试 + Vite 生产构建）。
 3. `compose-and-integration`：执行 `docker compose config -q`、`docker compose --profile app config -q` 和 `docker compose up -d --wait`，真实启动 `pgvector/pgvector:pg16` 与 `redis:7-alpine`，检查 `vector` 版本 ≥ 0.8.0 和 `pg_trgm`，启动 `scripts/fake-embedding-server.mjs`（仅 CI/测试用的确定性 token-hash 1024 维 Embedding 服务，无语义理解），再运行 `mvn -B verify`（单元 + 7 个真实数据库/Redis 集成测试）。这样 CI 不需要 Ollama，但仍验证了 Compose、建表脚本、pgvector/pg_trgm、TypeHandler、异步入库、检索与恢复链路。
 4. `docker-image-build`：在 `ubuntu-latest` 实机构建 `backend/Dockerfile` 与 `frontend/Dockerfile` 生产镜像，保障全栈 Compose 部署可复现。
@@ -514,7 +519,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\restore.ps1 `
 ## 已知限制与可后置扩展
 
 * 文档解析已支持 UTF-8 的 Markdown/TXT、文本型 PDF（Apache PDFBox，按页生成 `第 N 页` 路径，默认上限 500 页 `KB_MAX_PDF_PAGES`，加密或纯图片扫描件会明确报错）与 Word `.docx`（Apache POI，保留 Word 标题层级与表格内容）；纯图片扫描件 PDF OCR 与旧版二进制 `.doc` 仍可后置扩展。
-* 未实现 MinIO/OSS 存储切换与多实例分布式任务调度锁；文档任务状态抢占依赖单库条件更新，适合个人/单实例场景（接口限流已通过 Redis 原子 Lua + 本地降级实现，超长对话异步摘要已通过 `chat_session.summary` 实现）。
+* 文档任务状态抢占依赖单库条件更新（暂未引入多实例分布式任务调度锁），适合个人/中小团队单实例部署；接口限流（Redis 原子 Lua + 本地降级）、超长对话异步摘要（`chat_session.summary`）与 S3/MinIO/OSS/R2 对象存储（`KB_STORAGE_TYPE=s3`）均已实现。
 * 无真实 Tokenizer，`TokenEstimator` 是近似口径（CJK 1/字、非 CJK 约 4 字符/token）；接入真实 tokenizer 后预算会更准确。
 * 本机真实 Reranker（FastEmbed ONNX `BAAI/bge-reranker-v2-m3-int8`）已接入并完成 60 题三组对照：`rerankApplied=true`，但在这批合成样本上 Recall@5/拒答/引用指标未提升、延迟增加约 1s；是否在真实知识库启用 Rerank 应基于真实数据重评。远端服务可按同一协议配置。
 * `pg_trgm` 关键词分支与向量检索在小样本上未见额外召回增益（见下节）；是否保留/调参应以你的数据评测为准，默认配置保留该分支且可关闭。

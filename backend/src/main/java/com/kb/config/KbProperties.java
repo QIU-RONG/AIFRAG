@@ -33,8 +33,25 @@ public class KbProperties {
 
     @Data
     public static class Storage {
+        /** local | s3 */
+        private String type = "local";
         private String root = "./data/files";
         private long maxFileBytes = 10L * 1024 * 1024;
+        private S3 s3 = new S3();
+
+        @Data
+        public static class S3 {
+            private String endpoint = "";
+            private String region = "us-east-1";
+            private String bucket = "aifrag";
+            private String accessKey = "";
+            private String secretKey = "";
+            private String keyPrefix = "";
+            private boolean pathStyleAccess = true;
+            private boolean autoCreateBucket = true;
+            private int connectTimeoutMs = 10000;
+            private int requestTimeoutMs = 60000;
+        }
     }
 
     @Data

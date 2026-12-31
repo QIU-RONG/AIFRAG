@@ -84,6 +84,15 @@ services:
       KB_RERANK_MODEL: ${KB_RERANK_MODEL:-}
       KB_EVAL_ENABLED: ${KB_EVAL_ENABLED:-false}
       KB_MAX_PDF_PAGES: ${KB_MAX_PDF_PAGES:-500}
+      KB_STORAGE_TYPE: ${KB_STORAGE_TYPE:-local}
+      KB_S3_ENDPOINT: ${KB_S3_ENDPOINT:-http://minio:9000}
+      KB_S3_REGION: ${KB_S3_REGION:-us-east-1}
+      KB_S3_BUCKET: ${KB_S3_BUCKET:-aifrag}
+      KB_S3_ACCESS_KEY: ${KB_S3_ACCESS_KEY:-aifrag-minio}
+      KB_S3_SECRET_KEY: ${KB_S3_SECRET_KEY:-aifrag-minio-secret}
+      KB_S3_KEY_PREFIX: ${KB_S3_KEY_PREFIX:-}
+      KB_S3_PATH_STYLE: ${KB_S3_PATH_STYLE:-true}
+      KB_S3_AUTO_CREATE_BUCKET: ${KB_S3_AUTO_CREATE_BUCKET:-true}
       KB_RATE_LIMIT_ENABLED: ${KB_RATE_LIMIT_ENABLED:-true}
       # Backend sits behind the frontend Nginx reverse proxy in full-stack Compose.
       KB_TRUST_PROXY_HEADERS: ${DOCKER_TRUST_PROXY_HEADERS:-true}
@@ -122,7 +131,29 @@ services:
       retries: 5
     restart: unless-stopped
 
+  # Optional S3-compatible object storage (opt-in via: docker compose --profile s3 --profile app up -d --build)
+  minio:
+    profiles: ["s3"]
+    image: minio/minio:latest
+    container_name: aifrag-minio
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${KB_S3_ACCESS_KEY:-aifrag-minio}
+      MINIO_ROOT_PASSWORD: ${KB_S3_SECRET_KEY:-aifrag-minio-secret}
+    ports:
+      - "${MINIO_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:9000/minio/health/live || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
 volumes:
   pg_data:
   redis_data:
   backend_data:
+  minio_data:
