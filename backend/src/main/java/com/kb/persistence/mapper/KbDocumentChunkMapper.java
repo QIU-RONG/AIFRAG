@@ -34,4 +34,6 @@ public interface KbDocumentChunkMapper extends BaseMapper<KbDocumentChunk> {
     List<KbDocumentChunk> selectParentsByIds(@Param("ids") List<Long> ids);
 
     List<KbDocumentChunk> selectByDocId(@Param("docId") Long docId);
+
+    KbDocumentChunk selectDetailById(@Param("id") Long id);
 }

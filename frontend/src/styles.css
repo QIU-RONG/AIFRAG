@@ -323,6 +323,24 @@ button {
   text-align: center;
 }
 
+.side-filter-input {
+  width: 100%;
+  margin: 6px 0 4px;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.side-filter-input:focus {
+  border-color: var(--accent);
+}
+
 .hint {
   color: var(--muted);
   font-size: 12px;
@@ -512,6 +530,51 @@ button {
   border-radius: 999px;
   padding: 2px 8px;
   font-size: 11px;
+}
+
+.kb-edit-trigger {
+  border: 1px dashed #c8d3f6;
+  background: transparent;
+  color: var(--accent);
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: 0.15s ease;
+}
+
+.kb-edit-trigger:hover:not(:disabled) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.kb-edit-trigger:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.session-kb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.session-kb-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.15s ease;
+}
+
+.session-kb-option:hover {
+  border-color: #c7d2f8;
+  background: var(--panel-soft);
 }
 
 .mode-badge {
@@ -1102,6 +1165,61 @@ button {
   word-break: break-word;
   border-left: 2px solid #dbe3fb;
   padding-left: 9px;
+}
+
+.cite-mark {
+  background: #fff1b8;
+  color: #5c3c00;
+  border-radius: 3px;
+  padding: 0 2px;
+  font-weight: 600;
+}
+
+.citation-expand-row {
+  margin-top: 7px;
+}
+
+.citation-expand-btn {
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 0;
+  cursor: pointer;
+}
+
+.citation-expand-btn:hover {
+  color: var(--accent-dark);
+  text-decoration: underline;
+}
+
+.citation-parent-box {
+  margin-top: 6px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  border: 1px solid #dfe6f7;
+  background: #fff;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.citation-parent-content {
+  font-size: 12px;
+  line-height: 1.68;
+  color: #253047;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.citation-parent-state {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.citation-parent-error {
+  font-size: 11.5px;
+  color: var(--danger);
 }
 
 .citation-foot {

@@ -52,4 +52,9 @@ public class DocumentController {
         documentService.delete(UserContext.requireUserId(), id);
         return ApiResponse.ok(null);
     }
+
+    @GetMapping("/documents/chunks/{chunkId}")
+    public ApiResponse<DocumentDtos.ChunkDetailView> chunkDetail(@PathVariable Long chunkId) {
+        return ApiResponse.ok(documentService.getChunkDetail(UserContext.requireUserId(), chunkId));
+    }
 }

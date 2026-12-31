@@ -1,8 +1,11 @@
 <script setup>
-import { nextTick, ref, watch } from 'vue'
+import { nextTick, reactive, ref, watch } from 'vue'
+import { apiGet } from '../api'
+import { splitHighlightSegments } from '../utils/highlight'
 
 const props = defineProps({
   citations: { type: Array, default: () => [] },
+  keywords: { type: Array, default: () => [] },
   activeCitationIndex: { type: Number, default: null },
   highlightSeq: { type: Number, default: 0 },
 })
@@ -11,7 +14,48 @@ const emit = defineEmits(['select-index'])
 
 const bodyEl = ref(null)
 const pulseIndex = ref(null)
+const expandedMap = reactive({})
+const chunkCache = reactive({})
+const loadingMap = reactive({})
+const errorMap = reactive({})
 let pulseTimer = null
+
+function targetChunkId(citation) {
+  return citation.parentChunkId || citation.chunkId || null
+}
+
+async function toggleFullParent(citation) {
+  const chunkId = targetChunkId(citation)
+  if (!chunkId) return
+  const key = String(chunkId)
+
+  if (expandedMap[key]) {
+    expandedMap[key] = false
+    return
+  }
+
+  expandedMap[key] = true
+  if (chunkCache[key] || loadingMap[key]) return
+
+  loadingMap[key] = true
+  errorMap[key] = ''
+  try {
+    chunkCache[key] = await apiGet(`/documents/chunks/${chunkId}`)
+  } catch (e) {
+    errorMap[key] = e.message || '加载父切片原文失败'
+  } finally {
+    loadingMap[key] = false
+  }
+}
+
+watch(
+  () => props.citations,
+  () => {
+    for (const key of Object.keys(expandedMap)) {
+      delete expandedMap[key]
+    }
+  },
+)
 
 watch(
   () => [props.activeCitationIndex, props.highlightSeq],
@@ -39,7 +83,7 @@ watch(
         <span v-if="citations.length" class="citations-count">{{ citations.length }}</span>
       </div>
       <div class="citations-sub">
-        命中子切片摘录 + 父切片定位；点击回答中的 [n] 可快速定位对应卡片。
+        命中子切片摘录 + 父切片定位；点击回答中的 [n] 可快速定位，支持展开完整父切片原文。
       </div>
     </div>
     <div ref="bodyEl" class="citations-body">
@@ -66,7 +110,45 @@ watch(
             </div>
           </div>
         </div>
-        <div class="citation-excerpt">{{ c.excerpt }}</div>
+        <div class="citation-excerpt">
+          <template v-for="(seg, idx) in splitHighlightSegments(c.excerpt, keywords)" :key="idx">
+            <mark v-if="seg.matched" class="cite-mark">{{ seg.text }}</mark>
+            <template v-else>{{ seg.text }}</template>
+          </template>
+        </div>
+
+        <div v-if="!c.sourceDeleted && targetChunkId(c)" class="citation-expand-row">
+          <button
+            type="button"
+            class="citation-expand-btn"
+            @click.stop="toggleFullParent(c)"
+          >
+            {{ expandedMap[String(targetChunkId(c))] ? '收起父切片原文' : '展开父切片原文' }}
+          </button>
+        </div>
+
+        <div
+          v-if="targetChunkId(c) && expandedMap[String(targetChunkId(c))]"
+          class="citation-parent-box"
+          @click.stop
+        >
+          <div v-if="loadingMap[String(targetChunkId(c))]" class="citation-parent-state">
+            正在加载完整父切片…
+          </div>
+          <div v-else-if="errorMap[String(targetChunkId(c))]" class="citation-parent-error">
+            {{ errorMap[String(targetChunkId(c))] }}
+          </div>
+          <div v-else-if="chunkCache[String(targetChunkId(c))]" class="citation-parent-content">
+            <template
+              v-for="(seg, idx) in splitHighlightSegments(chunkCache[String(targetChunkId(c))].content, keywords)"
+              :key="idx"
+            >
+              <mark v-if="seg.matched" class="cite-mark">{{ seg.text }}</mark>
+              <template v-else>{{ seg.text }}</template>
+            </template>
+          </div>
+        </div>
+
         <div class="citation-foot">
           <span v-if="c.sourceDeleted" class="score-tag tag-deleted">原文档已删除</span>
           <span v-if="c.parentTokenCount" class="score-tag">父切片 {{ c.parentTokenCount }} tokens</span>

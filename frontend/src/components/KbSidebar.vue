@@ -34,8 +34,22 @@ const emit = defineEmits([
 
 const fileInput = ref(null)
 const dragOver = ref(false)
+const docFilter = ref('')
+const sessionFilter = ref('')
 
 const selectedKb = computed(() => props.kbs.find((k) => k.id === props.selectedKbId) || null)
+
+const filteredDocs = computed(() => {
+  const kw = docFilter.value.trim().toLowerCase()
+  if (!kw) return props.docs
+  return props.docs.filter((d) => (d.fileName || '').toLowerCase().includes(kw))
+})
+
+const filteredSessions = computed(() => {
+  const kw = sessionFilter.value.trim().toLowerCase()
+  if (!kw) return props.sessions
+  return props.sessions.filter((s) => (s.title || '').toLowerCase().includes(kw))
+})
 
 const checkedModel = computed({
   get: () => props.checkedKbIds,
@@ -145,10 +159,18 @@ function onDrop(event) {
             />
           </div>
           <div v-if="dragOver" class="drop-banner">松开即可批量上传到「{{ selectedKb.name }}」</div>
+          <input
+            v-if="docs.length >= 4"
+            v-model="docFilter"
+            type="search"
+            class="side-filter-input"
+            placeholder="筛选文档名…"
+          />
           <div v-if="!docs.length" class="hint">
             支持多选或拖拽 Markdown / TXT / PDF / DOCX（单文件 ≤ 10MB），上传后自动异步解析。
           </div>
-          <div v-for="doc in docs" :key="doc.id" class="doc-item">
+          <div v-else-if="!filteredDocs.length" class="hint">没有匹配的文档</div>
+          <div v-for="doc in filteredDocs" :key="doc.id" class="doc-item">
             <div class="doc-top">
               <span class="doc-name" :title="doc.fileName">{{ doc.fileName }}</span>
               <el-tag :type="docStatus(doc.parseStatus).type" size="small" effect="light">
@@ -191,9 +213,17 @@ function onDrop(event) {
         <div class="hint" style="padding-top: 2px">
           勾选上方知识库后新建对话；每次提问都会校验会话归属。
         </div>
+        <input
+          v-if="sessions.length >= 4"
+          v-model="sessionFilter"
+          type="search"
+          class="side-filter-input"
+          placeholder="筛选会话标题…"
+        />
         <div v-if="!sessions.length" class="empty-block">暂无对话</div>
+        <div v-else-if="!filteredSessions.length" class="hint">没有匹配的对话</div>
         <div
-          v-for="session in sessions"
+          v-for="session in filteredSessions"
           :key="session.id"
           class="session-item"
           :class="{ active: activeSessionId === session.id }"

@@ -2,9 +2,11 @@ package com.kb.document;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.kb.common.ApiException;
 import com.kb.config.KbProperties;
 import com.kb.persistence.entity.KbDocument;
+import com.kb.persistence.entity.KbDocumentChunk;
 import com.kb.persistence.mapper.KbDocumentChunkMapper;
 import com.kb.persistence.mapper.KbDocumentMapper;
 import com.kb.security.OwnershipService;
@@ -21,6 +23,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -263,6 +266,43 @@ public class DocumentService {
         } else {
             storage.deleteQuietly(storagePath);
         }
+    }
+
+    public DocumentDtos.ChunkDetailView getChunkDetail(Long userId, Long chunkId) {
+        if (chunkId == null) {
+            throw ApiException.badRequest("chunkId 不能为空");
+        }
+        KbDocumentChunk chunk = chunkMapper.selectDetailById(chunkId);
+        if (chunk == null || chunk.getDocId() == null) {
+            throw ApiException.notFound("切片不存在");
+        }
+        KbDocument doc = ownershipService.requireDocument(userId, chunk.getDocId());
+        return new DocumentDtos.ChunkDetailView(
+                chunk.getId(),
+                doc.getId(),
+                doc.getKbId(),
+                doc.getFileName(),
+                chunk.getChunkType() == null ? 0 : chunk.getChunkType(),
+                extractHeadingPath(chunk.getMetadata()),
+                chunk.getContent() == null ? "" : chunk.getContent(),
+                chunk.getTokenCount() == null ? 0 : chunk.getTokenCount());
+    }
+
+    private List<String> extractHeadingPath(JsonNode metadata) {
+        if (metadata == null) {
+            return List.of();
+        }
+        JsonNode node = metadata.get("headingPath");
+        if (node == null || !node.isArray()) {
+            return List.of();
+        }
+        List<String> path = new ArrayList<>();
+        for (JsonNode item : node) {
+            if (item.isTextual()) {
+                path.add(item.asText());
+            }
+        }
+        return path;
     }
 
     public DocumentDtos.DocumentView toView(KbDocument doc) {

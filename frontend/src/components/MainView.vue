@@ -15,6 +15,7 @@ import KbSidebar from './KbSidebar.vue'
 import ChatPane from './ChatPane.vue'
 import CitationsPanel from './CitationsPanel.vue'
 import CreateKbDialog from './CreateKbDialog.vue'
+import SessionKbDialog from './SessionKbDialog.vue'
 
 const props = defineProps({ user: { type: Object, required: true } })
 const emit = defineEmits(['logout'])
@@ -27,6 +28,7 @@ const sessions = ref([])
 const activeSessionId = ref(null)
 const messages = ref([])
 const selectedCitations = ref([])
+const selectedCitationKeywords = ref([])
 const selectedCitationMessageId = ref(null)
 const activeCitationIndex = ref(null)
 const citationHighlightSeq = ref(0)
@@ -39,6 +41,8 @@ const messagesLoading = ref(false)
 const kbDialogVisible = ref(false)
 const editingKb = ref(null)
 const savingKb = ref(false)
+const sessionKbDialogVisible = ref(false)
+const savingSessionKbs = ref(false)
 const chatPaneRef = ref(null)
 
 let abortController = null
@@ -117,6 +121,7 @@ async function loadSessions(preferId = null) {
       activeSessionId.value = null
       messages.value = []
       selectedCitations.value = []
+      selectedCitationKeywords.value = []
       activeCitationIndex.value = null
     }
   } catch (e) {
@@ -139,14 +144,17 @@ async function loadMessages(force = false) {
       const selected = list.find((m) => m.id === selectedCitationMessageId.value)
       if (selected) {
         selectedCitations.value = selected.citations || []
+        selectedCitationKeywords.value = selected.keywords || []
       } else {
         const lastAssistant = [...list].reverse().find((m) => m.role === 'assistant')
         if (lastAssistant) {
           selectedCitationMessageId.value = lastAssistant.id
           selectedCitations.value = lastAssistant.citations || []
+          selectedCitationKeywords.value = lastAssistant.keywords || []
         } else {
           selectedCitationMessageId.value = null
           selectedCitations.value = []
+          selectedCitationKeywords.value = []
         }
         activeCitationIndex.value = null
       }
@@ -168,6 +176,7 @@ async function selectSession(id) {
   activeSessionId.value = id
   selectedCitationMessageId.value = null
   selectedCitations.value = []
+  selectedCitationKeywords.value = []
   activeCitationIndex.value = null
   await loadMessages()
 }
@@ -397,10 +406,32 @@ async function deleteDoc(doc) {
   }
 }
 
+function openSessionKbDialog() {
+  if (!activeSession.value || streaming.value) return
+  sessionKbDialogVisible.value = true
+}
+
+async function saveSessionKbs(kbIds) {
+  if (!activeSession.value) return
+  savingSessionKbs.value = true
+  try {
+    const updated = await apiPatch(`/chat/sessions/${activeSession.value.id}`, { kbIds })
+    const idx = sessions.value.findIndex((s) => s.id === updated.id)
+    if (idx >= 0) sessions.value[idx] = updated
+    sessionKbDialogVisible.value = false
+    ElMessage.success('会话知识库绑定已更新')
+  } catch (e) {
+    ElMessage.error(e.message || '更新会话知识库失败')
+  } finally {
+    savingSessionKbs.value = false
+  }
+}
+
 function handleSelectCitation({ message, citationIndex }) {
   if (!message || message.role !== 'assistant') return
   selectedCitationMessageId.value = message.id
   selectedCitations.value = message.citations || []
+  selectedCitationKeywords.value = message.keywords || []
   activeCitationIndex.value = citationIndex ?? null
   if (citationIndex != null) {
     citationHighlightSeq.value++
@@ -454,6 +485,7 @@ async function sendMessage() {
   streaming.value = true
   abortController = new AbortController()
   selectedCitations.value = []
+  selectedCitationKeywords.value = []
   selectedCitationMessageId.value = null
   activeCitationIndex.value = null
   await scrollToBottom()
@@ -471,6 +503,7 @@ async function sendMessage() {
           assistant.effectiveMode = payload.effectiveMode
           selectedCitationMessageId.value = payload.messageId
           selectedCitations.value = assistant.citations
+          selectedCitationKeywords.value = assistant.keywords || []
         },
         delta: (payload) => {
           assistant.content += payload.delta || ''
@@ -589,10 +622,12 @@ onBeforeUnmount(() => {
       @send="sendMessage"
       @stop="stopGeneration"
       @select-citation="handleSelectCitation"
+      @edit-session-kbs="openSessionKbDialog"
     />
 
     <CitationsPanel
       :citations="selectedCitations"
+      :keywords="selectedCitationKeywords"
       :active-citation-index="activeCitationIndex"
       :highlight-seq="citationHighlightSeq"
       @select-index="activeCitationIndex = $event"
@@ -604,5 +639,13 @@ onBeforeUnmount(() => {
     :loading="savingKb"
     :initial-kb="editingKb"
     @submit="saveKb"
+  />
+
+  <SessionKbDialog
+    v-model="sessionKbDialogVisible"
+    :loading="savingSessionKbs"
+    :kbs="kbs"
+    :selected-ids="activeSession?.kbIds || []"
+    @submit="saveSessionKbs"
   />
 </template>

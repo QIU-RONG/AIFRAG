@@ -15,7 +15,7 @@ const props = defineProps({
   activeCitationIndex: { type: Number, default: null },
 })
 
-const emit = defineEmits(['update:question', 'send', 'stop', 'select-citation'])
+const emit = defineEmits(['update:question', 'send', 'stop', 'select-citation', 'edit-session-kbs'])
 
 const messagesEl = ref(null)
 
@@ -84,6 +84,15 @@ defineExpose({ scrollToBottom })
             <span v-for="name in sessionKbNames" :key="name" class="kb-pill">{{ name }}</span>
           </template>
           <span v-else>未绑定知识库</span>
+          <button
+            v-if="activeSession"
+            type="button"
+            class="kb-edit-trigger"
+            :disabled="streaming"
+            @click="emit('edit-session-kbs')"
+          >
+            调整知识库
+          </button>
           <span>· 点击回答中的 [n] 可定位右侧引用</span>
         </div>
       </div>

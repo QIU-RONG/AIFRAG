@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 
 import java.time.OffsetDateTime;
+import java.util.List;
 
 public final class DocumentDtos {
 
@@ -27,5 +28,16 @@ public final class DocumentDtos {
     }
 
     public record UploadView(DocumentView document, boolean deduped, String action, String message) {
+    }
+
+    public record ChunkDetailView(
+            @JsonSerialize(using = ToStringSerializer.class) Long id,
+            @JsonSerialize(using = ToStringSerializer.class) Long docId,
+            @JsonSerialize(using = ToStringSerializer.class) Long kbId,
+            String docName,
+            int chunkType,
+            List<String> headingPath,
+            String content,
+            int tokenCount) {
     }
 }
