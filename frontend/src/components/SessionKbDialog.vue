@@ -1,20 +1,24 @@
-<script setup>
+<script setup lang="ts">
 import { ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
+import type { KbSpace } from '../types/api'
 
-const props = defineProps({
-  modelValue: { type: Boolean, default: false },
-  loading: { type: Boolean, default: false },
-  kbs: { type: Array, default: () => [] },
-  selectedIds: { type: Array, default: () => [] },
-})
+const props = defineProps<{
+  modelValue: boolean
+  loading?: boolean
+  kbs: KbSpace[]
+  selectedIds: string[]
+}>()
 
-const emit = defineEmits(['update:modelValue', 'submit'])
+const emit = defineEmits<{
+  (e: 'update:modelValue', value: boolean): void
+  (e: 'submit', kbIds: string[]): void
+}>()
 
-const localIds = ref([])
+const localIds = ref<string[]>([])
 
 watch(
-  () => [props.modelValue, props.selectedIds],
+  () => [props.modelValue, props.selectedIds] as const,
   ([visible, ids]) => {
     if (visible) {
       localIds.value = Array.isArray(ids) ? [...ids] : []
@@ -40,17 +44,17 @@ function submit() {
   <el-dialog
     :model-value="modelValue"
     title="调整会话知识库"
-    width="420px"
+    width="430px"
     append-to-body
     @update:model-value="emit('update:modelValue', $event)"
   >
-    <div v-if="!kbs.length" class="empty-block">暂无可用知识库</div>
+    <div v-if="!kbs.length" class="empty-state">暂无可用知识库</div>
     <div v-else class="session-kb-list">
       <label v-for="kb in kbs" :key="kb.id" class="session-kb-option">
-        <input v-model="localIds" type="checkbox" class="kb-check" :value="kb.id" />
-        <div class="kb-main">
-          <div class="kb-name">{{ kb.name }}</div>
-          <div class="kb-meta">{{ kb.embeddingModel }} · {{ kb.embeddingDim }}d</div>
+        <input v-model="localIds" type="checkbox" :value="kb.id" />
+        <div>
+          <div class="session-kb-name">{{ kb.name }}</div>
+          <div class="session-kb-meta">{{ kb.embeddingModel }} · {{ kb.embeddingDim }}d</div>
         </div>
       </label>
     </div>

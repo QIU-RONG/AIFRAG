@@ -1,21 +1,31 @@
-function formatTimestamp(isoOrDate) {
+import type { ChatMessage, ChatSession } from '../types/api'
+
+function formatTimestamp(isoOrDate?: string | Date | null): string {
   if (!isoOrDate) return ''
   const date = isoOrDate instanceof Date ? isoOrDate : new Date(isoOrDate)
   if (Number.isNaN(date.getTime())) return String(isoOrDate)
-  const pad = (n) => String(n).padStart(2, '0')
+  const pad = (n: number) => String(n).padStart(2, '0')
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`
 }
 
-export function buildExportFilename(title, date = new Date()) {
-  const safeTitle = String(title || '对话记录')
-    .replace(/[\\/:*?"<>|\r\n]+/g, '_')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, 60) || '对话记录'
+export function buildExportFilename(title?: string | null, date: Date = new Date()): string {
+  const safeTitle =
+    String(title || '对话记录')
+      .replace(/[\\/:*?"<>|\r\n]+/g, '_')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 60) || '对话记录'
   const d = date instanceof Date && !Number.isNaN(date.getTime()) ? date : new Date()
-  const pad = (n) => String(n).padStart(2, '0')
+  const pad = (n: number) => String(n).padStart(2, '0')
   const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`
   return `${safeTitle}-${stamp}.md`
+}
+
+export interface ExportConversationOptions {
+  session?: Pick<ChatSession, 'title'> | null
+  kbNames?: string[]
+  messages?: ChatMessage[]
+  exportedAt?: Date | string
 }
 
 export function formatConversationMarkdown({
@@ -23,9 +33,9 @@ export function formatConversationMarkdown({
   kbNames = [],
   messages = [],
   exportedAt = new Date(),
-} = {}) {
+}: ExportConversationOptions = {}): string {
   const title = (session?.title || '未命名会话').trim()
-  const lines = [`# ${title}`, '']
+  const lines: string[] = [`# ${title}`, '']
   lines.push(`- **导出时间**：${formatTimestamp(exportedAt)}`)
   if (kbNames && kbNames.length) {
     lines.push(`- **绑定知识库**：${kbNames.join('、')}`)
@@ -41,7 +51,11 @@ export function formatConversationMarkdown({
   messages.forEach((msg, idx) => {
     const roleLabel = msg.role === 'user' ? '用户' : '知识库助手'
     const timeStr = msg.createdAt ? ` · ${formatTimestamp(msg.createdAt)}` : ''
-    const statusMap = { cancelled: '（已停止）', failed: '（失败）', generating: '（生成中）' }
+    const statusMap: Record<string, string> = {
+      cancelled: '（已停止）',
+      failed: '（失败）',
+      generating: '（生成中）',
+    }
     const statusTag = msg.role === 'assistant' && statusMap[msg.status] ? ` ${statusMap[msg.status]}` : ''
 
     lines.push(`## ${roleLabel}${statusTag}${timeStr}`, '')
@@ -54,9 +68,10 @@ export function formatConversationMarkdown({
     if (msg.role === 'assistant' && Array.isArray(msg.citations) && msg.citations.length) {
       lines.push('### 参考来源', '')
       for (const c of msg.citations) {
-        const path = Array.isArray(c.headingPath) && c.headingPath.length
-          ? `（${c.headingPath.join(' / ')}）`
-          : ''
+        const path =
+          Array.isArray(c.headingPath) && c.headingPath.length
+            ? `（${c.headingPath.join(' / ')}）`
+            : ''
         const docName = c.docName || '未知文档'
         lines.push(`- **[${c.index}] ${docName}**${path}`)
         if (c.excerpt) {
@@ -77,7 +92,7 @@ export function formatConversationMarkdown({
   return `${lines.join('\n').trimEnd()}\n`
 }
 
-export function downloadMarkdown(filename, content) {
+export function downloadMarkdown(filename: string, content: string): void {
   const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')

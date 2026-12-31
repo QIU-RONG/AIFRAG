@@ -1,4 +1,5 @@
 import { createApp } from 'vue'
+import { createPinia } from 'pinia'
 import {
   ElButton,
   ElDialog,
@@ -16,11 +17,22 @@ import 'element-plus/es/components/input/style/css'
 import 'element-plus/es/components/message/style/css'
 import 'element-plus/es/components/message-box/style/css'
 import 'element-plus/es/components/tag/style/css'
-import './styles.css'
+import 'element-plus/theme-chalk/dark/css-vars.css'
+import './styles/tokens.css'
+import './styles/base.css'
+import './styles/workspace.css'
 import App from './App.vue'
+import { useThemeStore } from './stores/theme'
 
 const app = createApp(App)
+const pinia = createPinia()
+app.use(pinia)
+
 for (const component of [ElButton, ElDialog, ElForm, ElFormItem, ElInput, ElTag]) {
-  app.component(component.name, component)
+  if (component.name) {
+    app.component(component.name, component)
+  }
 }
+
+useThemeStore(pinia).init()
 app.mount('#app')

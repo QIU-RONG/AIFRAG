@@ -1,4 +1,9 @@
-export function fmtDate(value) {
+export interface DocStatusMeta {
+  text: string
+  type: 'info' | 'warning' | 'success' | 'danger'
+}
+
+export function fmtDate(value?: string | number | Date | null): string {
   if (!value) return ''
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return ''
@@ -11,7 +16,7 @@ export function fmtDate(value) {
   })
 }
 
-export function fmtFileSize(bytes) {
+export function fmtFileSize(bytes?: number | string | null): string {
   const num = Number(bytes)
   if (!Number.isFinite(num) || num < 0) return '0 B'
   if (num < 1024) return `${num} B`
@@ -19,7 +24,7 @@ export function fmtFileSize(bytes) {
   return `${(num / (1024 * 1024)).toFixed(2)} MB`
 }
 
-export function docStatus(status) {
+export function docStatus(status: number): DocStatusMeta {
   switch (status) {
     case 0:
       return { text: '待解析', type: 'info' }
@@ -34,7 +39,7 @@ export function docStatus(status) {
   }
 }
 
-export function messageStatus(status) {
+export function messageStatus(status?: string | null): string {
   switch (status) {
     case 'generating':
       return '生成中'

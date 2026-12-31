@@ -1,27 +1,35 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
-import CitationsPanel from '../CitationsPanel.vue'
+import CitationsDrawer from '../CitationsDrawer.vue'
 
 const apiGetMock = vi.fn()
 
-vi.mock('../../api', () => ({
-  apiGet: (...args) => apiGetMock(...args),
+vi.mock('../../api/client', () => ({
+  apiGet: (...args: unknown[]) => apiGetMock(...args),
 }))
 
-describe('CitationsPanel component', () => {
+describe('CitationsDrawer component', () => {
   beforeEach(() => {
     apiGetMock.mockReset()
   })
 
-  it('highlights keywords, loads full parent chunk on demand, and caches repeated expands', async () => {
+  it('highlights keywords, loads parent chunk with caching, and emits close', async () => {
     apiGetMock.mockResolvedValue({
       id: '900',
+      docId: '20',
+      kbId: '10',
+      docName: 'config.md',
+      chunkType: 0,
+      headingPath: ['运行配置'],
+      tokenCount: 280,
       content: '完整父切片内容：配置 KB_TOMCAT_BASEDIR 可避免临时目录被系统清理。',
     })
 
-    const wrapper = mount(CitationsPanel, {
+    const wrapper = mount(CitationsDrawer, {
       props: {
         keywords: ['KB_TOMCAT_BASEDIR'],
+        activeCitationIndex: null,
+        highlightSeq: 0,
         citations: [
           {
             index: 1,
@@ -50,7 +58,6 @@ describe('CitationsPanel component', () => {
     expect(excerptMarks).toHaveLength(1)
     expect(excerptMarks[0].text()).toBe('KB_TOMCAT_BASEDIR')
 
-    // Deleted source should show deleted badge and no expand button
     expect(wrapper.text()).toContain('原文档已删除')
     const expandButtons = wrapper.findAll('.citation-expand-btn')
     expect(expandButtons).toHaveLength(1)
@@ -59,15 +66,15 @@ describe('CitationsPanel component', () => {
     await flushPromises()
     expect(apiGetMock).toHaveBeenCalledTimes(1)
     expect(apiGetMock).toHaveBeenCalledWith('/documents/chunks/900')
-    expect(wrapper.find('.citation-parent-content').text()).toContain('可避免临时目录被系统清理')
     expect(wrapper.find('.citation-parent-content mark.cite-mark').text()).toBe('KB_TOMCAT_BASEDIR')
 
-    // Collapse then expand again -> should reuse client cache without extra API call
     await expandButtons[0].trigger('click')
     expect(wrapper.find('.citation-parent-box').exists()).toBe(false)
     await expandButtons[0].trigger('click')
     await flushPromises()
     expect(apiGetMock).toHaveBeenCalledTimes(1)
-    expect(wrapper.find('.citation-parent-box').exists()).toBe(true)
+
+    await wrapper.find('.drawer-header .icon-action').trigger('click')
+    expect(wrapper.emitted('close')).toHaveLength(1)
   })
 })

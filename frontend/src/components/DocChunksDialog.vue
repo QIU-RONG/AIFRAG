@@ -1,24 +1,28 @@
-<script setup>
+<script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { apiGet } from '../api'
+import { Search } from 'lucide-vue-next'
+import { apiGet } from '../api/client'
 import { splitHighlightSegments } from '../utils/highlight'
+import type { DocumentChunksView, KbDocument } from '../types/api'
 
-const props = defineProps({
-  modelValue: { type: Boolean, default: false },
-  doc: { type: Object, default: null },
-})
+const props = defineProps<{
+  modelValue: boolean
+  doc: Pick<KbDocument, 'id' | 'fileName'> | null
+}>()
 
-const emit = defineEmits(['update:modelValue'])
+const emit = defineEmits<{
+  (e: 'update:modelValue', value: boolean): void
+}>()
 
 const visible = computed({
   get: () => props.modelValue,
-  set: (value) => emit('update:modelValue', value),
+  set: (value: boolean) => emit('update:modelValue', value),
 })
 
 const loading = ref(false)
 const error = ref('')
-const data = ref(null)
-const typeFilter = ref('all') // all | parent | child
+const data = ref<DocumentChunksView | null>(null)
+const typeFilter = ref<'all' | 'parent' | 'child'>('all')
 const search = ref('')
 let reqSeq = 0
 
@@ -31,17 +35,17 @@ async function loadChunks() {
   loading.value = true
   error.value = ''
   try {
-    const res = await apiGet(`/documents/${props.doc.id}/chunks`)
+    const res = await apiGet<DocumentChunksView>(`/documents/${props.doc.id}/chunks`)
     if (seq === reqSeq) data.value = res
-  } catch (e) {
-    if (seq === reqSeq) error.value = e.message || '加载切片失败'
+  } catch (e: any) {
+    if (seq === reqSeq) error.value = e?.message || '加载切片失败'
   } finally {
     if (seq === reqSeq) loading.value = false
   }
 }
 
 watch(
-  () => [props.modelValue, props.doc?.id],
+  () => [props.modelValue, props.doc?.id] as const,
   ([open]) => {
     if (open) {
       typeFilter.value = 'all'
@@ -75,56 +79,59 @@ const filteredChunks = computed(() => {
   <el-dialog
     v-model="visible"
     :title="doc ? `文档切片 · ${doc.fileName}` : '文档切片'"
-    width="760px"
+    width="780px"
     top="6vh"
     destroy-on-close
   >
-    <div v-if="loading" class="chunks-dialog-state">正在加载文档切片…</div>
-    <div v-else-if="error" class="chunks-dialog-error">{{ error }}</div>
+    <div v-if="loading" class="empty-state">正在加载文档切片…</div>
+    <div v-else-if="error" class="message-error">{{ error }}</div>
     <template v-else-if="data">
       <div class="chunks-summary-bar">
         <div class="chunks-stats">
-          <span class="score-tag">父切片 {{ data.parentCount }}</span>
-          <span class="score-tag">子切片 {{ data.childCount }}</span>
-          <span class="score-tag">估算正文 {{ data.totalTokens }} tokens</span>
+          <span class="mono-badge">父切片 {{ data.parentCount }}</span>
+          <span class="mono-badge">子切片 {{ data.childCount }}</span>
+          <span class="mono-badge">估算正文 {{ data.totalTokens }} tokens</span>
         </div>
         <div class="chunks-controls">
           <div class="chunks-tabs">
             <button
               type="button"
-              class="mini-btn"
-              :class="{ primary: typeFilter === 'all' }"
+              class="ui-btn is-sm"
+              :class="{ 'is-active': typeFilter === 'all' }"
               @click="typeFilter = 'all'"
             >
               全部 ({{ (data.chunks || []).length }})
             </button>
             <button
               type="button"
-              class="mini-btn"
-              :class="{ primary: typeFilter === 'parent' }"
+              class="ui-btn is-sm"
+              :class="{ 'is-active': typeFilter === 'parent' }"
               @click="typeFilter = 'parent'"
             >
               父切片 ({{ data.parentCount }})
             </button>
             <button
               type="button"
-              class="mini-btn"
-              :class="{ primary: typeFilter === 'child' }"
+              class="ui-btn is-sm"
+              :class="{ 'is-active': typeFilter === 'child' }"
               @click="typeFilter = 'child'"
             >
               子切片 ({{ data.childCount }})
             </button>
           </div>
-          <input
-            v-model="search"
-            type="search"
-            class="side-filter-input chunks-search"
-            placeholder="搜索切片内容或标题…"
-          />
+          <div class="ui-input-wrap chunks-search-wrap">
+            <span class="ui-input-icon"><Search :size="14" /></span>
+            <input
+              v-model="search"
+              type="search"
+              class="search-field has-icon chunks-search"
+              placeholder="搜索切片内容或标题…"
+            />
+          </div>
         </div>
       </div>
 
-      <div v-if="!filteredChunks.length" class="chunks-dialog-state">
+      <div v-if="!filteredChunks.length" class="empty-state">
         {{ (data.chunks || []).length ? '没有匹配的切片' : '该文档暂无切片' }}
       </div>
 
@@ -138,14 +145,10 @@ const filteredChunks = computed(() => {
           <div class="chunk-card-head">
             <div class="chunk-card-badges">
               <span class="chunk-index-pill">#{{ chunk.chunkIndex }}</span>
-              <el-tag
-                size="small"
-                :type="chunk.chunkType === 0 ? 'primary' : 'info'"
-                effect="light"
-              >
+              <span class="status-pill" :class="chunk.chunkType === 0 ? 'success' : ''">
                 {{ chunk.chunkType === 0 ? '父切片' : '子切片' }}
-              </el-tag>
-              <span class="score-tag">{{ chunk.tokenCount }} tokens</span>
+              </span>
+              <span class="mono-badge">{{ chunk.tokenCount }} tokens</span>
             </div>
             <div v-if="(chunk.headingPath || []).length" class="chunk-card-path">
               {{ chunk.headingPath.join(' / ') }}

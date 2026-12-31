@@ -1,4 +1,4 @@
-# Java + Spring AI 个人知识库 RAG 系统
+# CiteVault · Java + Spring AI 个人知识库 RAG 系统
 
 按《Java-Spring-AI个人知识库RAG系统开发方案（修正版）》实现的个人知识库问答系统：Java 21 + Spring Boot 3 + Spring AI 1.1.x + PostgreSQL/pgvector + Redis + Vue 3。核心链路是「上传与异步入库 → 结构感知父子切片 → 向量 + pg_trgm 混合召回 + RRF → 可选 Rerank → 父切片去重与 Token 预算 → 证据判断 → 防注入 Prompt → POST SSE 流式输出与引用溯源」。
 
@@ -28,7 +28,7 @@
 | 本机验证数据库 | PostgreSQL 16.2 + pgvector **0.8.7**（由 v0.8.7 源码编译）+ pg_trgm 1.6 |
 | 缓存 | Redis（本机 `D:\Redis\redis-server.exe`，密码 `aifrag`）；Compose 使用 `redis:7-alpine` |
 | 本机验证模型 | Ollama `qwen3.5:9b`（chat）+ `bge-m3:latest`（embedding，实际输出 1024 维） |
-| 前端 | Vue 3.5.48 + Element Plus 2.14.10 + Vite 8.4.6 + @vitejs/plugin-vue 6.1.2（Node 24.15.0 / npm 11.12.1） |
+| 前端 | Vue 3.5.48 + TypeScript + Pinia + Element Plus 2.14.10 + Vite 8.4.6 + @vitejs/plugin-vue 6.1.2（Node 24.15.0 / npm 11.12.1） |
 
 > 当前 Spring Boot 4.x / Spring AI 2.x 已是 Maven Central 上的新版本，但本项目按方案锁定在 Spring Boot 3.5.x + Spring AI 1.1.x 兼容线；3.5.16 与 1.1.8 均已实际构建和运行验证。
 >
@@ -54,7 +54,7 @@
 │   │   └── mapper/                   # MyBatis XML（状态机与核心检索 SQL）
 │   └── src/test/                     # 82 个单元测试 + 7 个真实服务集成测试
 │   └── Dockerfile                    # 多阶段生产镜像（非 root JRE 21）
-├── frontend/                         # Vue 3 + Vite + Element Plus 三栏界面（18 个 Vitest 单测）
+├── frontend/                         # Vue 3 + TypeScript + Pinia + Element Plus 工作台（19 个 Vitest 单测）
 │   ├── Dockerfile                    # 多阶段生产镜像（Node 24 + Nginx 1.27）
 │   └── nginx.conf                    # 静态缓存 + /api SSE 禁缓冲反代 + 安全响应头
 ├── sql/init.sql                      # 扩展、表、索引、约束
@@ -180,11 +180,12 @@ Tomcat 的 multipart 临时/工作目录默认放在 `./data/tomcat`（`KB_TOMCA
 ```bash
 cd frontend
 npm install
-npm test                    # 18 个 Vitest 单元测试（含 Vue 组件交互测试）
+npm run typecheck           # vue-tsc --noEmit 严格类型检查
+npm test                    # 19 个 Vitest 单元测试（含 5 个 Vue 组件交互测试）
 npm run dev                 # http://127.0.0.1:5173
 ```
 
-Vite 将 `/api` 代理到 `http://127.0.0.1:8080`。打开页面后注册/登录 → 新建知识库 → 多选或拖拽上传 `.md/.markdown/.txt/.pdf/.docx` → 等待文档状态变为「已完成」（可点击「切片」检视文档父/子切片与搜索高亮）→ 勾选知识库 → 新建对话 → 提问（支持随时调整会话绑定知识库与一键导出对话为 Markdown）。回答支持安全的 Markdown 与代码高亮渲染，点击正文 `[n]` 可定位右侧引用卡片并展开完整父切片原文与命中词高亮；输入框右侧「停止生成」触发前端 `AbortController` 并调用取消接口。
+Vite 将 `/api` 代理到 `http://127.0.0.1:8080`。工作台默认采用深邃技术风（支持一键切换深/浅色主题），左侧负责「问答 / 知识库」视图切换与历史会话管理，中间在独立宽敞的「知识库管理工作台」（多选/拖拽上传、切片检视、一键发起问答）与「问答工作台」（居中阅读列、快捷提问卡片、安全 Markdown 代码高亮与导出 MD）间切换，右侧为可折叠的「引用溯源抽屉」（点击正文 `[n]` 自动展开定位、按需查看完整父切片与命中词高亮）。
 
 ### 5. 本机 Reranker（可选）
 
@@ -352,10 +353,11 @@ cd backend
 mvn test          # 单元测试（82 个，全部通过）
 mvn verify        # 单元 + 真实服务集成测试（7 个，全部通过；需 PostgreSQL/pgvector、Redis、Ollama 可用）
 cd ../frontend
-npm test          # 前端 Vitest 单元测试（18 个，含 Vue 组件交互测试，全部通过）
+npm run typecheck # vue-tsc 严格类型检查
+npm test          # 前端 Vitest 单元测试（19 个，含 5 个 Vue 组件交互测试，全部通过）
 ```
 
-* 单元测试覆盖：Token 估算/截断与代理对安全、Markdown/TXT/PDF/DOCX 解析与父子切片重叠、文件魔数与 Zip Bomb 校验、AWS SigV4 官方签名向量与 S3/MinIO 对象存储全生命周期、关键词抽取与 LLM 回退、证据判断（多策略/独立阈值）、关键词/问句居中摘录（`ExcerptBuilder`）、Prompt 注入中和/摘要注入与预算、Embedding 批处理/维度校验/重试分类、问题改写（含摘要）与回退、超长对话异步摘要与节流、Redis 分布式锁/本地降级与跨实例 SSE 取消/会话互斥/恢复防重、Rerank 排序与失败保持 RRF、JWT、RequestId/安全头/Redis Lua 限流及本地降级、Micrometer 业务指标、TypeHandler JSONB/vector、文档切片检视与跨租户隔离、文档队列拒绝后可重提/重复提交去重/看门狗中断、恢复扫描策略；前端单测覆盖安全 Markdown 渲染与防 XSS、`[n]` 引用转换、文本高亮分段、格式工具、对话 Markdown 导出，以及 `ChatPane`/`CitationsPanel`/`DocChunksDialog`/`KbSidebar` Vue 组件交互测试。
+* 单元测试覆盖：Token 估算/截断与代理对安全、Markdown/TXT/PDF/DOCX 解析与父子切片重叠、文件魔数与 Zip Bomb 校验、AWS SigV4 官方签名向量与 S3/MinIO 对象存储全生命周期、关键词抽取与 LLM 回退、证据判断（多策略/独立阈值）、关键词/问句居中摘录（`ExcerptBuilder`）、Prompt 注入中和/摘要注入与预算、Embedding 批处理/维度校验/重试分类、问题改写（含摘要）与回退、超长对话异步摘要与节流、Redis 分布式锁/本地降级与跨实例 SSE 取消/会话互斥/恢复防重、Rerank 排序与失败保持 RRF、JWT、RequestId/安全头/Redis Lua 限流及本地降级、Micrometer 业务指标、TypeHandler JSONB/vector、文档切片检视与跨租户隔离、文档队列拒绝后可重提/重复提交去重/看门狗中断、恢复扫描策略；前端单测覆盖安全 Markdown 渲染与防 XSS、`[n]` 引用转换、文本高亮分段、格式工具、对话 Markdown 导出，以及 `AppSidebar`/`ChatWorkspace`/`KnowledgeWorkspace`/`CitationsDrawer`/`DocChunksDialog` 5 个 Vue 组件交互测试。
 * 集成测试（`InfrastructureIT`、`RagFlowIT`、`RecoveryIT`）在真实 PostgreSQL 16.2 + pgvector 0.8.7 + pg_trgm 1.6、Redis、Ollama 上通过：扩展版本/Redis/Embedding 维度连通性；向量/KW/数组 `ANY`/JSONB/父子关系映射；上传→异步入库→MD5 去重→检索→跨用户隔离→引用快照→删除后 `sourceDeleted`；超时「解析中」任务恢复与人工重试；启动时把 `generating` 聊天消息标记为 `failed`（保留已有内容）、孤儿 pending 文档与可重试失败文档被恢复扫描重新入队并完成。
 * 本次开发机上测试命令实际执行于 Maven 3.9.15 与上述本机服务，结果见下文「实际验收记录」。
 
@@ -447,7 +449,7 @@ node eval/run.mjs --mode hybrid-rerank --full
 * 端到端：`node scripts/e2e-smoke.mjs` → `E2E SMOKE PASSED`（MD5 秒传、跨用户 404、首事件 `citations`、回答含知识事实、历史落库、多轮改写、`AbortController` 取消后状态 `cancelled` 且半截内容落库、取消后继续提问成功）。
 * 界面：无头 Chrome（Playwright-core 驱动本机 Chrome）实际执行通过——注册、创建知识库、上传并等待解析、问答（含 8099 事实与引用卡片）、停止生成 → 已停止、刷新后历史仍在。截图见 [docs/ui-screenshot.png](docs/ui-screenshot.png)。
 * 压力与恢复（2026-12-30）：`scripts/stress.mjs` 全部阶段通过（队列打满与恢复有后端日志证据）；`scripts/restart-recovery.mjs` 真实强制终止/重启通过，具体数据见「压力与崩溃恢复测试」及 `stress/reports/`。
-* 构建与测试：`mvn test` 82/82；`mvn verify` 单元 + 7 集成测试；`npm --prefix frontend test` 18/18（4 个工具测试 + 4 个 Vue 组件交互测试）；`npm --prefix frontend run build` 通过（Element Plus 按需引入 + Vite 8 Rolldown 分包，0 大包警告）；`/actuator/health` 返回 `UP`。
+* 构建与测试：`mvn test` 82/82；`mvn verify` 单元 + 7 集成测试；`npm --prefix frontend run typecheck` 通过；`npm --prefix frontend test` 19/19（4 个工具测试 + 5 个 Vue 组件交互测试）；`npm --prefix frontend run build` 通过（Element Plus 按需引入 + Vite 8 Rolldown 分包，0 大包警告）；`/actuator/health` 返回 `UP`。
 
 ## CI 与备份
 
@@ -456,7 +458,7 @@ node eval/run.mjs --mode hybrid-rerank --full
 `.github/workflows/ci.yml` 在 push / pull request 时运行四个 Job：
 
 1. `backend-unit`：JDK 21，`mvn -B test`（82 个单元测试，不依赖外部服务）。
-2. `frontend-build`：Node 24，`npm ci && npm test && npm run build`（18 个 Vitest 单测与组件测试 + Vite 生产构建）。
+2. `frontend-build`：Node 24，`npm ci && npm run typecheck && npm test && npm run build`（TypeScript 检查 + 19 个 Vitest 单测与组件测试 + Vite 生产构建）。
 3. `compose-and-integration`：执行 `docker compose config -q`、`docker compose --profile app config -q` 和 `docker compose up -d --wait`，真实启动 `pgvector/pgvector:pg16` 与 `redis:7-alpine`，检查 `vector` 版本 ≥ 0.8.0 和 `pg_trgm`，启动 `scripts/fake-embedding-server.mjs`（仅 CI/测试用的确定性 token-hash 1024 维 Embedding 服务，无语义理解），再运行 `mvn -B verify`（单元 + 7 个真实数据库/Redis 集成测试）。这样 CI 不需要 Ollama，但仍验证了 Compose、建表脚本、pgvector/pg_trgm、TypeHandler、异步入库、检索与恢复链路。
 4. `docker-image-build`：在 `ubuntu-latest` 实机构建 `backend/Dockerfile` 与 `frontend/Dockerfile` 生产镜像，保障全栈 Compose 部署可复现。
 

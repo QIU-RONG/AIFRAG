@@ -1,14 +1,19 @@
-<script setup>
+<script setup lang="ts">
 import { reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
-import { apiRequest, setToken } from '../api'
+import { Moon, Sun } from 'lucide-vue-next'
+import BrandLogo from './BrandLogo.vue'
+import { useAuthStore } from '../stores/auth'
+import { useThemeStore } from '../stores/theme'
 
-const emit = defineEmits(['authenticated'])
-const mode = ref('login')
+const authStore = useAuthStore()
+const themeStore = useThemeStore()
+
+const mode = ref<'login' | 'register'>('login')
 const loading = ref(false)
 const form = reactive({ username: '', password: '', displayName: '' })
 
-function switchMode(next) {
+function switchMode(next: 'login' | 'register') {
   mode.value = next
   form.password = ''
 }
@@ -31,16 +36,15 @@ async function submit() {
   }
   loading.value = true
   try {
-    const body =
-      mode.value === 'login'
-        ? { username, password: form.password }
-        : { username, password: form.password, displayName: form.displayName.trim() || undefined }
-    const data = await apiRequest(`/auth/${mode.value}`, { method: 'POST', body, auth: false })
-    setToken(data.token)
-    ElMessage.success(mode.value === 'login' ? '登录成功' : '注册成功')
-    emit('authenticated', data.user)
-  } catch (e) {
-    ElMessage.error(e.message || '请求失败')
+    if (mode.value === 'login') {
+      await authStore.login(username, form.password)
+      ElMessage.success('登录成功')
+    } else {
+      await authStore.register(username, form.password, form.displayName.trim() || undefined)
+      ElMessage.success('注册成功')
+    }
+  } catch (e: any) {
+    ElMessage.error(e?.message || '请求失败')
   } finally {
     loading.value = false
   }
@@ -49,49 +53,93 @@ async function submit() {
 
 <template>
   <div class="auth-page">
-    <div class="auth-card">
-      <div class="auth-brand">
-        <div class="brand-mark">KB</div>
-        <div class="auth-title">个人知识库 RAG</div>
+    <header class="auth-topbar">
+      <div class="brand-lockup">
+        <BrandLogo :size="32" framed />
+        <span class="brand-title">CiteVault</span>
       </div>
-      <div class="auth-subtitle">
-        结构感知切片 · 混合召回 + RRF · 引用溯源 · SSE 流式回答
+
+      <button
+        type="button"
+        class="ui-btn is-sm is-ghost"
+        @click="themeStore.toggle"
+      >
+        <Sun v-if="themeStore.mode === 'dark'" :size="15" />
+        <Moon v-else :size="15" />
+        <span>{{ themeStore.mode === 'dark' ? '浅色' : '深色' }}</span>
+      </button>
+    </header>
+
+    <main class="auth-center">
+      <div class="auth-card">
+        <div class="auth-card-head">
+          <div style="margin-bottom: 14px">
+            <BrandLogo :size="44" framed />
+          </div>
+          <h1 class="auth-card-title">{{ mode === 'login' ? '登录 CiteVault' : '创建 CiteVault 账号' }}</h1>
+          <p class="auth-card-sub">
+            {{ mode === 'login' ? '进入你的私有溯源知识库工作台' : '上传文档即可构建可核对的个人知识问答库' }}
+          </p>
+        </div>
+
+        <form class="auth-form" @submit.prevent="submit">
+          <div class="auth-field">
+            <label for="auth-username">用户名</label>
+            <input
+              id="auth-username"
+              v-model="form.username"
+              class="auth-text-input"
+              placeholder="输入用户名"
+              autocomplete="username"
+              maxlength="32"
+            />
+          </div>
+
+          <div v-if="mode === 'register'" class="auth-field">
+            <label for="auth-display">显示名称（可选）</label>
+            <input
+              id="auth-display"
+              v-model="form.displayName"
+              class="auth-text-input"
+              placeholder="例如：Alex"
+              maxlength="64"
+            />
+          </div>
+
+          <div class="auth-field">
+            <label for="auth-password">密码</label>
+            <input
+              id="auth-password"
+              v-model="form.password"
+              class="auth-text-input"
+              type="password"
+              placeholder="至少 6 位字符"
+              autocomplete="current-password"
+              maxlength="64"
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="ui-btn is-primary is-lg is-block"
+            style="margin-top: 6px"
+            :disabled="loading"
+          >
+            {{ loading ? '处理中…' : mode === 'login' ? '登录' : '注册并进入' }}
+          </button>
+        </form>
+
+        <div class="auth-switch">
+          {{ mode === 'login' ? '还没有账号？' : '已有账号？' }}
+          <button
+            type="button"
+            class="auth-link"
+            @click="switchMode(mode === 'login' ? 'register' : 'login')"
+          >
+            {{ mode === 'login' ? '立即注册' : '返回登录' }}
+          </button>
+        </div>
       </div>
-      <form class="auth-form" @submit.prevent="submit">
-        <el-input
-          v-model="form.username"
-          size="large"
-          placeholder="用户名"
-          autocomplete="username"
-          maxlength="32"
-        />
-        <el-input
-          v-if="mode === 'register'"
-          v-model="form.displayName"
-          size="large"
-          placeholder="显示名称（可选）"
-          maxlength="64"
-        />
-        <el-input
-          v-model="form.password"
-          size="large"
-          type="password"
-          show-password
-          placeholder="密码（至少 6 位）"
-          autocomplete="current-password"
-          maxlength="64"
-          @keyup.enter="submit"
-        />
-        <el-button type="primary" size="large" native-type="submit" :loading="loading">
-          {{ mode === 'login' ? '登录' : '注册并登录' }}
-        </el-button>
-      </form>
-      <div class="auth-switch">
-        {{ mode === 'login' ? '还没有账号？' : '已有账号？' }}
-        <button type="button" class="link-btn" @click="switchMode(mode === 'login' ? 'register' : 'login')">
-          {{ mode === 'login' ? '注册' : '去登录' }}
-        </button>
-      </div>
-    </div>
+    </main>
   </div>
 </template>

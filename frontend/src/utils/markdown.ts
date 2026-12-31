@@ -1,4 +1,5 @@
 import MarkdownIt from 'markdown-it'
+import type { Token } from 'markdown-it'
 import DOMPurify from 'dompurify'
 import hljs from 'highlight.js/lib/core'
 import bash from 'highlight.js/lib/languages/bash'
@@ -37,7 +38,7 @@ hljs.registerLanguage('yaml', yaml)
 
 const CITE_PATTERN = /\[(\d+)\]/g
 
-function escapeHtml(str) {
+function escapeHtml(str: string): string {
   return String(str)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -52,7 +53,6 @@ const md = new MarkdownIt({
   typographer: false,
 })
 
-// Add target="_blank" and rel="noopener noreferrer" to all links.
 const defaultLinkOpen =
   md.renderer.rules.link_open ||
   ((tokens, idx, options, env, self) => self.renderToken(tokens, idx, options))
@@ -63,15 +63,13 @@ md.renderer.rules.link_open = (tokens, idx, options, env, self) => {
   return defaultLinkOpen(tokens, idx, options, env, self)
 }
 
-// Render fenced code blocks with language badge, highlight.js output, and a copy trigger.
 md.renderer.rules.fence = (tokens, idx) => {
   const token = tokens[idx]
   const rawInfo = (token.info || '').trim()
   const langToken = rawInfo ? rawInfo.split(/\s+/)[0].toLowerCase() : ''
   const code = token.content || ''
 
-  let highlighted
-  let displayLang = langToken
+  let highlighted: string
   if (langToken && hljs.getLanguage(langToken)) {
     try {
       highlighted = hljs.highlight(code, { language: langToken, ignoreIllegals: true }).value
@@ -82,7 +80,7 @@ md.renderer.rules.fence = (tokens, idx) => {
     highlighted = escapeHtml(code)
   }
 
-  const label = displayLang ? escapeHtml(displayLang) : 'text'
+  const label = langToken ? escapeHtml(langToken) : 'text'
   return (
     `<div class="code-block">` +
     `<div class="code-block-head">` +
@@ -94,16 +92,14 @@ md.renderer.rules.fence = (tokens, idx) => {
   )
 }
 
-// Convert [n] in plain inline text tokens (skipping links and code tokens) into clickable citation buttons
-// when n exists in env.citationIndexSet.
 md.core.ruler.after('inline', 'inline_citations', (state) => {
-  const validIndices = state.env?.citationIndexSet
+  const validIndices: Set<number> | undefined = state.env?.citationIndexSet
   if (!validIndices || validIndices.size === 0) return
 
   for (const blockToken of state.tokens) {
     if (blockToken.type !== 'inline' || !Array.isArray(blockToken.children)) continue
 
-    const nextChildren = []
+    const nextChildren: Token[] = []
     let linkDepth = 0
 
     for (const child of blockToken.children) {
@@ -125,7 +121,7 @@ md.core.ruler.after('inline', 'inline_citations', (state) => {
       const text = child.content
       CITE_PATTERN.lastIndex = 0
       let lastIndex = 0
-      let match
+      let match: RegExpExecArray | null
       let matchedAny = false
 
       while ((match = CITE_PATTERN.exec(text)) !== null) {
@@ -199,13 +195,7 @@ const PURIFY_CONFIG = {
   ALLOWED_URI_REGEXP: /^(?:(?:https?|mailto):|[^a-z]|[a-z+.-]+(?:[^a-z+.-:]|$))/i,
 }
 
-/**
- * Render assistant Markdown safely with syntax highlighting and clickable [n] citation links.
- * @param {string} source Raw markdown text.
- * @param {Array<{index: number}>} [citations] Message citations used to validate [n] links.
- * @returns {string} Sanitized HTML.
- */
-export function renderMarkdown(source, citations = []) {
+export function renderMarkdown(source: string | null | undefined, citations: Array<{ index: number }> = []): string {
   if (!source) return ''
   const citationIndexSet = new Set(
     (citations || [])

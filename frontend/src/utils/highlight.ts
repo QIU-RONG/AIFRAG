@@ -1,31 +1,38 @@
-function escapeRegExp(str) {
+export interface HighlightSegment {
+  text: string
+  matched: boolean
+}
+
+function escapeRegExp(str: string): string {
   return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
 /**
  * Split plain text into safe render segments for Vue template highlighting (no v-html).
- * @param {string} text
- * @param {string[]} [keywords]
- * @returns {Array<{ text: string, matched: boolean }>}
  */
-export function splitHighlightSegments(text, keywords = []) {
+export function splitHighlightSegments(
+  text: string | null | undefined,
+  keywords: string[] = [],
+): HighlightSegment[] {
   const source = text == null ? '' : String(text)
   if (!source) return []
 
-  const cleaned = [...new Set(
-    (keywords || [])
-      .map((kw) => String(kw || '').trim())
-      .filter((kw) => kw.length >= 2),
-  )].sort((a, b) => b.length - a.length)
+  const cleaned = [
+    ...new Set(
+      (keywords || [])
+        .map((kw) => String(kw || '').trim())
+        .filter((kw) => kw.length >= 2),
+    ),
+  ].sort((a, b) => b.length - a.length)
 
   if (!cleaned.length) {
     return [{ text: source, matched: false }]
   }
 
   const regex = new RegExp(`(${cleaned.map(escapeRegExp).join('|')})`, 'gi')
-  const segments = []
+  const segments: HighlightSegment[] = []
   let lastIndex = 0
-  let match
+  let match: RegExpExecArray | null
 
   while ((match = regex.exec(source)) !== null) {
     if (match.index > lastIndex) {

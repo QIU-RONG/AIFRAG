@@ -1,32 +1,31 @@
-<script setup>
-import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { apiRequest, clearToken, getToken } from './api'
+<script setup lang="ts">
+import { onBeforeUnmount, onMounted } from 'vue'
+import { useAuthStore } from './stores/auth'
+import { useChatStore } from './stores/chat'
+import { useKbStore } from './stores/kb'
 import AuthView from './components/AuthView.vue'
-import MainView from './components/MainView.vue'
+import BrandLogo from './components/BrandLogo.vue'
+import MainWorkspace from './components/MainWorkspace.vue'
 
-const user = ref(null)
-const booting = ref(true)
+const authStore = useAuthStore()
+const kbStore = useKbStore()
+const chatStore = useChatStore()
 
-function logout() {
-  clearToken()
-  user.value = null
+function handleLogout() {
+  chatStore.reset()
+  kbStore.reset()
+  authStore.logout()
 }
 
 function onUnauthorized() {
-  user.value = null
+  chatStore.reset()
+  kbStore.reset()
+  authStore.handleUnauthorized()
 }
 
 onMounted(async () => {
   window.addEventListener('aifrag-unauthorized', onUnauthorized)
-  if (getToken()) {
-    try {
-      user.value = await apiRequest('/auth/me')
-    } catch {
-      clearToken()
-      user.value = null
-    }
-  }
-  booting.value = false
+  await authStore.bootstrap()
 })
 
 onBeforeUnmount(() => {
@@ -35,9 +34,10 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div v-if="booting" class="auth-page">
-    <div class="hint">正在加载…</div>
+  <div v-if="authStore.booting" class="boot-screen">
+    <BrandLogo :size="44" framed />
+    <div class="boot-text">正在初始化 CiteVault…</div>
   </div>
-  <AuthView v-else-if="!user" @authenticated="(u) => (user = u)" />
-  <MainView v-else :user="user" @logout="logout" />
+  <AuthView v-else-if="!authStore.user" />
+  <MainWorkspace v-else @logout="handleLogout" />
 </template>
